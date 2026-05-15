@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Two Roads to 5G — Standalone, Non-Standalone, and the Architecture That Shapes Everything</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=system-ui,+-apple-system,+sans-serif:wght@400;600;700&family='Georgia',+'Times+New+Roman',+serif:ital,wght@0,400;0,600;1,400&display=swap');
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --page-bg: #0f0f1a;
+    --card-bg: #1a1a2e;
+    --elevated: #252540;
+    --accent: #8b5cf6;
+    --accent-light: #a78bfa;
+    --warm: #f59e0b;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --success: #22c55e;
+    --heading-font: 'system-ui, -apple-system, sans-serif', Georgia, serif;
+    --body-font: ''Georgia', 'Times New Roman', serif', system-ui, sans-serif;
+  }
+
+  body {
+    background: var(--page-bg);
+    color: var(--text-primary);
+    font-family: var(--body-font);
+    line-height: 1.8;
+    font-size: 1.05rem;
+  }
+
+  #progress-bar {
+    position: fixed; top: 0; left: 0; height: 3px; z-index: 100;
+    background: linear-gradient(90deg, var(--accent), var(--accent-light));
+    width: 0%; transition: width 0.2s ease;
+  }
+
+  .container {
+    max-width: 800px; margin: 0 auto; padding: 3rem 1.5rem 4rem;
+  }
+
+  .chapter-header {
+    text-align: center; margin-bottom: 3rem; padding-bottom: 2rem;
+    border-bottom: 1px solid #8b5cf620;
+  }
+  .chapter-label {
+    display: inline-block; font-family: var(--heading-font);
+    font-size: 0.8rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 0.75rem;
+  }
+  .chapter-title {
+    font-family: var(--heading-font); font-size: 2.4rem; font-weight: 700;
+    color: var(--text-primary); line-height: 1.2; margin-bottom: 0.75rem;
+  }
+  .chapter-subtitle {
+    font-size: 1.05rem; color: var(--text-secondary); font-style: italic; max-width: 600px; margin: 0 auto;
+  }
+
+  .hook-box {
+    background: var(--card-bg); border-radius: 12px; padding: 1.75rem;
+    border-left: 3px solid var(--accent); margin-bottom: 2.5rem;
+    box-shadow: 0 4px 24px #8b5cf60d;
+  }
+
+  h2 {
+    font-family: var(--heading-font); font-size: 1.6rem; font-weight: 700;
+    color: var(--text-primary); margin: 2.5rem 0 1rem;
+    padding-bottom: 0.5rem; border-bottom: 2px solid #8b5cf630;
+  }
+  h3 {
+    font-family: var(--heading-font); font-size: 1.25rem; font-weight: 600;
+    color: var(--accent-light); margin: 2rem 0 0.75rem;
+  }
+
+  p { margin-bottom: 1.25rem; color: var(--text-primary); }
+
+  .key-term {
+    background: #f59e0b1a; padding: 2px 6px; border-radius: 4px;
+    color: var(--warm); font-weight: 600;
+  }
+
+  .callout {
+    background: var(--elevated); border-radius: 8px; padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0; border-left: 3px solid var(--accent);
+  }
+  .callout-label {
+    font-size: 0.8rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--accent); margin-bottom: 0.5rem;
+  }
+  .callout p { margin-bottom: 0; color: var(--text-secondary); }
+
+  blockquote {
+    border-left: 3px solid var(--accent); padding: 0.75rem 1.25rem;
+    margin: 1.5rem 0; background: var(--card-bg); border-radius: 0 8px 8px 0;
+  }
+  blockquote p { color: var(--text-secondary); margin-bottom: 0; }
+
+  ul, ol { padding-left: 1.5rem; margin-bottom: 1.25rem; }
+  li { margin-bottom: 0.5rem; color: var(--text-primary); }
+
+  .widget-container {
+    background: var(--card-bg); border: 1px solid #8b5cf620;
+    border-radius: 12px; padding: 1.5rem; margin: 2rem 0;
+    box-shadow: 0 4px 24px #8b5cf60d;
+  }
+
+  .widget-container input[type="range"] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+    border-radius: 3px; background: var(--elevated); outline: none; cursor: pointer;
+  }
+  .widget-container input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 18px; height: 18px;
+    border-radius: 50%; background: var(--accent); cursor: pointer;
+    border: 2px solid var(--accent-light); box-shadow: 0 2px 6px #8b5cf640;
+  }
+  .widget-container input[type="range"]::-moz-range-thumb {
+    width: 18px; height: 18px; border-radius: 50%; background: var(--accent);
+    cursor: pointer; border: 2px solid var(--accent-light); box-shadow: 0 2px 6px #8b5cf640;
+  }
+  .widget-container input[type="range"]::-moz-range-track {
+    height: 6px; border-radius: 3px; background: var(--elevated);
+  }
+  .widget-container button {
+    background: var(--accent); color: #fff; border: none; border-radius: 6px;
+    padding: 0.5rem 1rem; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    font-family: var(--body-font); transition: opacity 0.15s;
+  }
+  .widget-container button:hover { opacity: 0.85; }
+  .widget-container select,
+  .widget-container input[type="text"],
+  .widget-container input[type="number"] {
+    background: var(--elevated); color: var(--text-primary); border: 1px solid #8b5cf630;
+    border-radius: 6px; padding: 0.4rem 0.75rem; font-size: 0.9rem;
+    font-family: var(--body-font); outline: none;
+  }
+  .widget-container select:focus,
+  .widget-container input[type="text"]:focus,
+  .widget-container input[type="number"]:focus { border-color: var(--accent); }
+  .widget-container label {
+    color: var(--text-secondary); font-size: 0.9rem; display: block; margin-bottom: 0.35rem;
+  }
+
+  .widget-container ::-webkit-scrollbar { width: 8px; height: 8px; }
+  .widget-container ::-webkit-scrollbar-track { background: var(--elevated); border-radius: 4px; }
+  .widget-container ::-webkit-scrollbar-thumb { background: #8b5cf650; border-radius: 4px; }
+  .widget-container ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  .takeaways {
+    background: var(--card-bg); border-radius: 12px; padding: 1.75rem;
+    margin: 2.5rem 0; border: 1px solid #8b5cf630;
+    box-shadow: 0 4px 24px #8b5cf60d;
+  }
+  .takeaways h2 { border-bottom: none; margin-top: 0; padding-bottom: 0; }
+  .takeaways ul { list-style: none; padding-left: 0; }
+  .takeaways li { padding-left: 1.5rem; position: relative; margin-bottom: 0.75rem; }
+  .takeaways li::before {
+    content: '✓'; position: absolute; left: 0; color: var(--success); font-weight: 700;
+  }
+
+  .looking-ahead {
+    background: linear-gradient(135deg, #8b5cf610, #a78bfa10);
+    border-radius: 12px; padding: 1.5rem; margin: 2rem 0;
+    border: 1px solid #8b5cf620;
+  }
+
+  .references {
+    border-top: 2px solid #8b5cf630; margin-top: 3rem; padding-top: 1.5rem;
+  }
+  .references h2 { font-size: 1.2rem; margin-top: 0; border-bottom: none; }
+  .references p {
+    font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6;
+    padding-left: 2em; text-indent: -2em; margin-bottom: 0.5rem;
+  }
+  .references a { color: var(--accent-light); text-decoration: none; }
+  .references a:hover { text-decoration: underline; }
+
+  .section-divider {
+    height: 1px; border: none; margin: 2.5rem auto;
+    background: linear-gradient(90deg, transparent, #8b5cf640, transparent);
+  }
+
+  @media (max-width: 640px) {
+    .container { padding: 2rem 1rem; }
+    .chapter-title { font-size: 1.8rem; }
+    h2 { font-size: 1.35rem; }
+  }
+</style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <div class="container">
+    <header class="chapter-header">
+      <div class="chapter-label">Class 3</div>
+      <h1 class="chapter-title">Two Roads to 5G — Standalone, Non-Standalone, and the Architecture That Shapes Everything</h1>
+      <p class="chapter-subtitle">Why there is no single "5G network" — and how the deployment architecture determines what your phone can actually do</p>
+    </header>
+
+    <div class="hook-box">
+      <p>A network engineer at a major U.S. carrier stares at her screen in frustration. A customer is complaining that their brand-new 5G phone shows a "5G" icon in the status bar, yet network slicing — the killer feature they purchased enterprise service for — simply will not work. The phone is connected to a 5G NR cell on 3.5 GHz, delivering respectable 400 Mbps throughput. Everything <em>looks</em> like 5G. But dig one layer deeper and the truth emerges: the phone's control plane is anchored to an LTE eNB, and its NAS signaling terminates at the legacy Evolved Packet Core. This phone is running <span class="key-term">EN-DC</span> — E-UTRAN–NR Dual Connectivity — and in this architecture, the 5G Core's service-based capabilities are entirely out of reach.</p>
+      <p>This is not a bug. It is a design decision baked into the architecture itself. And understanding <em>why</em> this happens — and when it changes — is the single most important conceptual foundation for everything that follows in this course.</p>
+    </div>
+
+    <h2>There Is No Single "5G Network"</h2>
+
+    <p>When 3GPP finalized Release 15 in 2018, they did not hand the industry a single blueprint for deploying 5G. They handed operators a menu of <span class="key-term">deployment options</span> — numbered configurations that differ in which radio access technology serves as the master, which core network processes signaling, and how data flows between nodes (Dahlman et al., 2021). The consequences are not minor implementation details. They determine whether your phone can access network slicing, whether ultra-reliable low-latency communication (URLLC) is possible, how registration works at the NAS layer, and what happens during handover.</p>
+
+    <p>At the highest level, the fork in the road comes down to a single question: <strong>which core network is the phone talking to?</strong> If the answer is the <span class="key-term">5G Core (5GC)</span>, you are in <span class="key-term">Standalone (SA)</span> territory. If the answer is the legacy <span class="key-term">Evolved Packet Core (EPC)</span>, you are in <span class="key-term">Non-Standalone (NSA)</span> territory — no matter how many 5G NR cells are involved in the data path (Liu et al., 2020).</p>
+
+    <p>This distinction is not academic. It reshapes the entire connection lifecycle we will study throughout this course. Let us now dissect exactly what each option entails.</p>
+
+    <hr class="section-divider">
+
+    <h2>The Deployment Options: A Systematic Map</h2>
+
+    <p>3GPP defined a set of deployment options, each identified by a number. While seven options were originally discussed, industry attention has consolidated around a few practical configurations (IEEE, 2020). Understanding the full landscape, however, reveals the design logic.</p>
+
+    <h3>Option 2 — Standalone NR (The Long-Term Target)</h3>
+
+    <p><span class="key-term">Option 2 (SA)</span> is conceptually the simplest and architecturally the most powerful. The UE connects directly to a <span class="key-term">gNB</span> (the 5G NR base station), which connects to the 5G Core. There is no LTE involvement whatsoever. The gNB handles all RRC signaling, the AMF manages access and mobility, the SMF manages sessions, and the UPF forwards user plane traffic. Every 5G-native feature — network slicing, URLLC, edge computing via local UPF breakout — is available because the entire protocol stack is 5G end-to-end (3GPP TS 23.501).</p>
+
+    <p>So why didn't every operator launch with Option 2? Because it requires deploying the 5G Core from scratch, achieving sufficient NR coverage to guarantee service continuity, and ensuring VoNR (Voice over NR) works reliably before decommissioning LTE voice fallback. That is an enormous investment with significant risk (Liu et al., 2020).</p>
+
+    <h3>Option 3 / 3a / 3x — EN-DC (The Early Deployment Workhorse)</h3>
+
+    <p>The <span class="key-term">Option 3 family</span> solves the chicken-and-egg problem. Operators already have nationwide LTE coverage and a mature EPC. Option 3 lets them add 5G NR capacity as a <span class="key-term">Secondary Node (SN)</span> while keeping the LTE eNB as the <span class="key-term">Master Node (MN)</span> anchored to the existing EPC. The UE must first complete a full LTE attach — RRC connection, NAS Attach, default bearer setup — before the network can add the 5G NR leg via an <span class="key-term">SgNB Addition</span> procedure (Yilmaz et al., 2019).</p>
+
+    <p>The three sub-options differ in how user plane data is routed, and this detail has real engineering consequences (Agiwal et al., 2021):</p>
+
+    <ul>
+      <li><strong>Option 3:</strong> User plane data flows from the EPC (S-GW) to the eNB (MN), which splits it to the gNB (SN). This requires the eNB to handle PDCP-level split bearer aggregation — demanding significant hardware upgrades to legacy LTE equipment.</li>
+      <li><strong>Option 3a:</strong> The S-GW sends separate data streams directly to both the eNB and gNB. No split bearer, no eNB upgrade — but also no aggregation gain from combining the two legs at PDCP.</li>
+      <li><strong>Option 3x:</strong> User plane data flows from the S-GW to the <em>gNB</em> (SN), which can optionally split some traffic back to the eNB (MN). The split decision happens at the gNB, meaning the new 5G equipment handles the complexity rather than requiring legacy eNB upgrades.</li>
+    </ul>
+
+    <p><span class="key-term">Option 3x</span> emerged as the dominant industry choice precisely because it avoids costly eNB hardware upgrades while still enabling split bearer aggregation when desired (Agiwal et al., 2021). When you hear "NSA 5G" or "EN-DC" in practice, it is almost always Option 3x.</p>
+
+    <div class="callout">
+      <div class="callout-label">Think About It</div>
+      <p>In Option 3x, user plane data arrives at the gNB from the EPC, but <em>control plane</em> signaling still goes through the eNB to the MME. Why does this split between control and user plane paths matter? What happens to 5G NR data if the LTE anchor cell is lost?</p>
+    </div>
+
+    <h3>Options 4/4a and 7/7a/7x — The Transitional Architectures</h3>
+
+    <p><span class="key-term">Option 4/4a</span> flips Option 3: the gNB is the Master Node connected to the 5GC, while an LTE eNB serves as the Secondary Node providing additional capacity. This requires the 5GC to be deployed but leverages existing LTE radio infrastructure for coverage during transition. <span class="key-term">Option 7/7a/7x</span> mirrors Option 3's structure (LTE as master, NR as secondary) but connects to the 5GC instead of the EPC — sometimes called <span class="key-term">NGEN-DC</span> (Next-Generation EN-DC). These options represent stepping stones in the migration from full NSA to full SA (IEEE, 2020).</p>
+
+    <h3>NR-DC — Dual Connectivity in the SA World</h3>
+
+    <p>Once the 5GC is deployed and SA is operational, <span class="key-term">NR-DC</span> enables dual connectivity between two gNBs — both connected to the 5GC. One gNB serves as MN, the other as SN, connected via the <span class="key-term">Xn interface</span>. This is particularly relevant for combining frequency range 1 (sub-6 GHz) and frequency range 2 (mmWave) carriers under a single connection, giving the UE both coverage reliability and peak throughput (3GPP TS 37.340; Sylla et al., 2022).</p>
+
+    <div class="widget-container" id="arch-explorer-widget">
+      <h3 style="margin-top:0; margin-bottom:1rem;">Architecture Option Explorer</h3>
+      <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:1rem;">Select a deployment option to see the network architecture, data/control paths, and available features.</p>
+      <div id="arch-explorer-content">
+        <div style="display:flex; gap:1rem; flex-wrap:wrap; align-items:center; margin-bottom:1rem;">
+          <label style="display:inline; margin-bottom:0;">Deployment Option:</label>
+          <select id="arch-option-select">
+            <option value="opt2">Option 2 — SA NR</option>
+            <option value="opt3x" selected>Option 3x — EN-DC</option>
+            <option value="opt4a">Option 4a — NR Master + LTE SN (5GC)</option>
+            <option value="opt7x">Option 7x — NGEN-DC</option>
+            <option value="nrdc">NR-DC (both gNBs, 5GC)</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:1.5rem; flex-wrap:wrap;">
+          <div style="flex:1; min-width:280px;">
+            <canvas id="arch-canvas" width="420" height="340" style="width:100%; border-radius:8px; background:var(--elevated);"></canvas>
+            <p id="arch-tooltip" style="font-size:0.8rem; color:var(--accent-light); min-height:2.5em; margin-top:0.5rem; margin-bottom:0;"></p>
+          </div>
+          <div style="flex:0 0 220px; min-width:180px;">
+            <div style="font-size:0.85rem; font-weight:600; color:var(--text-primary); margin-bottom:0.5rem;">Feature Availability</div>
+            <div id="arch-features" style="font-size:0.82rem; line-height:2;"></div>
+            <div style="margin-top:1rem; padding:0.6rem 0.8rem; border-radius:6px; background:var(--elevated); font-size:0.82rem;">
+              <span style="color:var(--text-secondary);">LTE Anchor Required?</span>
+              <div id="arch-anchor-indicator" style="font-weight:700; margin-top:0.2rem;"></div>
+            </div>
+            <div style="margin-top:0.5rem; padding:0.6rem 0.8rem; border-radius:6px; background:var(--elevated); font-size:0.82rem;">
+              <span style="color:var(--text-secondary);">Core Network:</span>
+              <div id="arch-core-indicator" style="font-weight:700; margin-top:0.2rem;"></div>
+            </div>
+            <div style="margin-top:0.5rem; padding:0.6rem 0.8rem; border-radius:6px; background:var(--elevated); font-size:0.82rem;">
+              <span style="color:var(--text-secondary);">Inter-node Interface:</span>
+              <div id="arch-interface-indicator" style="font-weight:700; margin-top:0.2rem;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>Two Core Networks, Two Worlds</h2>
+
+    <p>The deployment option you choose determines which core network the UE interacts with, and the two core networks are radically different in philosophy, not just naming. Understanding this difference is essential because every NAS-layer procedure we study later — registration, PDU session establishment, authentication — works differently depending on which core is in play.</p>
+
+    <h3>The LTE EPC: A Monolithic Design</h3>
+
+    <p>The <span class="key-term">Evolved Packet Core (EPC)</span> was designed in the late 2000s with a traditional network-element architecture. Its key components are:</p>
+
+    <ul>
+      <li><strong>MME (Mobility Management Entity):</strong> Handles all control plane functions — attach, authentication, tracking area updates, paging, handover signaling.</li>
+      <li><strong>S-GW (Serving Gateway):</strong> Routes and forwards user plane data, serves as the local anchor during inter-eNB handover.</li>
+      <li><strong>P-GW (PDN Gateway):</strong> Connects the UE to external packet data networks, assigns IP addresses, enforces QoS policy.</li>
+    </ul>
+
+    <p>These are tightly coupled nodes communicating over point-to-point interfaces (S1-MME, S1-U, S5/S8). Scaling means scaling entire nodes. Adding a new feature means upgrading specific hardware. This architecture served LTE well for a decade, but it lacks the flexibility that 5G's diverse use cases demand (3GPP TS 23.501).</p>
+
+    <h3>The 5G Core: Service-Based Architecture</h3>
+
+    <p>The <span class="key-term">5G Core (5GC)</span> was designed from the ground up as a cloud-native, <span class="key-term">Service-Based Architecture (SBA)</span>. Instead of monolithic network elements, the 5GC decomposes functionality into modular <span class="key-term">Network Functions (NFs)</span> that communicate over HTTP/2-based APIs on a common service bus (3GPP TS 23.501):</p>
+
+    <ul>
+      <li><strong>AMF (Access and Mobility Management Function):</strong> Replaces the mobility parts of the MME — registration, connection management, mobility.</li>
+      <li><strong>SMF (Session Management Function):</strong> Replaces the session parts of SGW-C and PGW-C — PDU session establishment, QoS flow management.</li>
+      <li><strong>UPF (User Plane Function):</strong> Replaces SGW-U and PGW-U — packet routing, forwarding, inspection.</li>
+      <li><strong>AUSF (Authentication Server Function):</strong> Handles authentication procedures using 5G-AKA or EAP-AKA'.</li>
+      <li><strong>UDM (Unified Data Management):</strong> Replaces the HSS — subscriber data, subscription profiles.</li>
+      <li><strong>NSSF (Network Slice Selection Function):</strong> Selects the appropriate network slice instance for the UE.</li>
+    </ul>
+
+    <p>The critical difference is not just new names for old nodes. The SBA enables <span class="key-term">network slicing</span> — creating logically isolated end-to-end networks for different service types — which is architecturally impossible in the EPC. It enables the control-user plane separation (CUPS) that allows UPFs to be placed at the network edge for ultra-low latency. And it enables dynamic, independent scaling of individual functions (Dahlman et al., 2021).</p>
+
+    <div class="callout">
+      <div class="callout-label">Think About It</div>
+      <p>If an EN-DC phone's NAS signaling terminates at the MME in the EPC, which network functions from the 5GC list above are completely bypassed? What capabilities does the phone lose as a result?</p>
+    </div>
+
+    <p>This is exactly why the engineer in our opening scenario could not enable network slicing. Her customer's phone was running EN-DC: NAS signaling went to the MME, not the AMF. The NSSF was never consulted. The SMF never established a 5G QoS flow. From the core network's perspective, this was an LTE phone that happened to have extra radio capacity from a secondary NR carrier.</p>
+
+    <hr class="section-divider">
+
+    <h2>Dual Connectivity in Depth: MN, SN, and the Bearer Architecture</h2>
+
+    <p>Now let us zoom into the radio access network and examine how <span class="key-term">Multi-Radio Dual Connectivity (MR-DC)</span> actually works. Whether in EN-DC, NGEN-DC, NE-DC, or NR-DC, the same structural principles apply — the UE simultaneously connects to two cell groups managed by two distinct nodes (3GPP TS 37.340).</p>
+
+    <h3>Master Node and Secondary Node Roles</h3>
+
+    <p>The <span class="key-term">Master Node (MN)</span> is the node that maintains the UE's RRC connection and handles core network signaling. In EN-DC, the MN is the eNB; in NR-DC, the MN is a gNB. The <span class="key-term">Secondary Node (SN)</span> provides additional radio resources. Critically, the SN is <em>added and removed</em> dynamically — it is not part of the initial connection. The UE must first establish a full connection through the MN before the SN can be introduced (Yilmaz et al., 2019).</p>
+
+    <p>The cells managed by the MN form the <span class="key-term">Master Cell Group (MCG)</span>, and those managed by the SN form the <span class="key-term">Secondary Cell Group (SCG)</span>. Each group can include a primary cell (PCell for MCG, PSCell for SCG) plus secondary cells (SCells). The inter-node interface — <span class="key-term">X2</span> for EPC-connected nodes, <span class="key-term">Xn</span> for 5GC-connected nodes — carries coordination messages between MN and SN (3GPP TS 37.340).</p>
+
+    <h3>Three Bearer Types, Three Data Paths</h3>
+
+    <p>In MR-DC, user plane data can take three distinct paths, each with different resilience and performance characteristics (Sylla et al., 2022):</p>
+
+    <ul>
+      <li><strong>MCG Bearer:</strong> Data flows exclusively through the MN. The SN is not involved in this bearer's data path at all. This is the most resilient option — it survives SN failure completely.</li>
+      <li><strong>SCG Bearer:</strong> Data flows exclusively through the SN. This maximizes NR throughput but is vulnerable — if the SN fails, the bearer drops entirely until recovery.</li>
+      <li><strong>Split Bearer:</strong> Data is split at the PDCP layer across both MN and SN paths. The PDCP entity at one node (typically the SN in Option 3x) performs packet-level aggregation, distributing packets across both legs. If the SN fails, the split bearer can fall back to the MN leg, providing resilience with throughput degradation.</li>
+    </ul>
+
+    <p>In Option 3x specifically, the dominant configuration uses an <span class="key-term">SCG split bearer</span>: the PDCP entity resides at the gNB (SN), which receives data from the S-GW and can offload some traffic to the eNB (MN) via the X2 interface (Agiwal et al., 2021). This means the new 5G equipment controls the split decision, avoiding legacy eNB upgrades.</p>
+
+    <h3>The SN Addition Procedure</h3>
+
+    <p>Adding the Secondary Node is a multi-step procedure orchestrated by the MN. The sequence, specified in 3GPP TS 37.340, proceeds as follows:</p>
+
+    <ol>
+      <li>The MN decides to add an SN (triggered by UE measurement reports showing a strong NR cell).</li>
+      <li>The MN sends an <strong>SgNB Addition Request</strong> to the candidate SN over X2/Xn, including UE capabilities and bearer configuration.</li>
+      <li>The SN responds with an <strong>SgNB Addition Request Acknowledge</strong>, providing its radio resource configuration.</li>
+      <li>The MN sends an <strong>RRC Connection Reconfiguration</strong> to the UE, including the SCG configuration from the SN.</li>
+      <li>The UE applies the new configuration and performs <strong>random access</strong> on the PSCell of the SCG to synchronize with the SN.</li>
+      <li>The MN informs the SN that reconfiguration is complete via an <strong>SgNB Reconfiguration Complete</strong> message.</li>
+    </ol>
+
+    <p>This entire sequence must complete before a single byte of 5G NR user data flows. In EN-DC, it means the user experiences LTE-only service for the initial seconds of every connection, with 5G NR adding throughput only after SN addition succeeds (Yilmaz et al., 2019).</p>
+
+    <div class="widget-container" id="bearer-sim-widget">
+      <h3 style="margin-top:0; margin-bottom:1rem;">Dual Connectivity Bearer Path Simulator</h3>
+      <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:1rem;">Select a bearer type and observe how data flows. Try failing the SN to see resilience behavior.</p>
+      <div id="bearer-sim-content">
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center; margin-bottom:1rem;">
+          <label style="display:inline; margin-bottom:0;">Bearer Type:</label>
+          <select id="bearer-type-select">
+            <option value="mcg">MCG Bearer (MN only)</option>
+            <option value="scg">SCG Bearer (SN only)</option>
+            <option value="split" selected>Split Bearer (both legs)</option>
+          </select>
+          <button id="bearer-fail-btn">Fail SN</button>
+          <button id="bearer-reset-btn">Reset</button>
+        </div>
+        <canvas id="bearer-canvas" width="500" height="280" style="width:100%; border-radius:8px; background:var(--elevated);"></canvas>
+        <div style="display:flex; gap:1rem; flex-wrap:wrap; margin-top:0.75rem;">
+          <div style="flex:1; min-width:140px; padding:0.6rem 0.8rem; border-radius:6px; background:var(--elevated); font-size:0.82rem;">
+            <span style="color:var(--text-secondary);">MN Throughput</span>
+            <div id="bearer-mn-tp" style="font-weight:700; color:var(--accent-light); font-size:1.1rem;">0 Mbps</div>
+          </div>
+          <div style="flex:1; min-width:140px; padding:0.6rem 0.8rem; border-radius:6px; background:var(--elevated); font-size:0.82rem;">
+            <span style="color:var(--text-secondary);">SN Throughput</span>
+            <div id="bearer-sn-tp" style="font-weight:700; color:var(--accent-light); font-size:1.1rem;">0 Mbps</div>
+          </div>
+          <div style="flex:1; min-width:140px; padding:0.6rem 0.8rem; border-radius:6px; background:var(--elevated); font-size:0.82rem;">
+            <span style="color:var(--text-secondary);">Combined</span>
+            <div id="bearer-total-tp" style="font-weight:700; color:var(--success); font-size:1.1rem;">0 Mbps</div>
+          </div>
+          <div style="flex:1; min-width:140px; padding:0.6rem 0.8rem; border-radius:6px; background:var(--elevated); font-size:0.82rem;">
+            <span style="color:var(--text-secondary);">Bearer Status</span>
+            <div id="bearer-status" style="font-weight:700; font-size:0.95rem;">Active</div>
+          </div>
+        </div>
+        <div style="margin-top:1rem; padding:0.8rem; border-radius:6px; background:var(--elevated); font-size:0.8rem; max-height:120px; overflow-y:auto;">
+          <div style="color:var(--text-secondary); font-weight:600; margin-bottom:0.3rem;">SN Addition Timeline</div>
+          <div id="bearer-timeline" style="color:var(--text-muted); line-height:1.8;"></div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>Why EN-DC Dominates Early Deployments — and Why SA Is the Future</h2>
+
+    <p>The operator calculus is straightforward. EN-DC (Option 3x) lets carriers advertise "5G" coverage, deliver meaningfully higher data rates by aggregating NR capacity onto the existing LTE backbone, and do so without deploying a new core network. The business case is compelling: NR cells are added incrementally, the EPC continues to handle all signaling, and voice falls back to VoLTE — a proven, reliable path (Liu et al., 2020).</p>
+
+    <p>But the limitations are equally real. In EN-DC, every connection begins with LTE. The phone's initial registration, authentication, PDU session setup — all happen through the MME and EPC procedures. The 5G NR radio is purely supplemental capacity. The implications cascade through the protocol stack (IEEE, 2020):</p>
+
+    <ul>
+      <li><strong>No network slicing:</strong> The EPC has no NSSF, no slice-aware SMF. All traffic runs on the same logical network.</li>
+      <li><strong>No URLLC:</strong> Ultra-reliable low-latency requires 5GC QoS flows with guaranteed bit rate and packet delay budgets that the EPC's bearer model cannot express.</li>
+      <li><strong>No VoNR:</strong> Voice must fall back to LTE (VoLTE) or circuit-switched fallback.</li>
+      <li><strong>No edge UPF:</strong> User plane breakout at the edge requires SMF-controlled UPF placement, a 5GC function.</li>
+      <li><strong>Increased handover complexity:</strong> Mobility involves coordinating two radio technologies, two cell groups, and maintaining the LTE anchor (Sylla et al., 2022).</li>
+    </ul>
+
+    <p>SA (Option 2) eliminates these constraints. The UE connects directly to the gNB, registers with the AMF, authenticates through the AUSF, and establishes PDU sessions through the SMF. Every 5G-native feature becomes accessible. The migration path for most operators follows a progression: Option 3x → Option 7x (adding 5GC while keeping LTE as anchor) → Option 2 (full SA), with some operators leap-frogging directly to Option 2 when sufficient NR coverage and VoNR maturity are achieved (Liu et al., 2020; Dahlman et al., 2021).</p>
+
+    <div class="callout">
+      <div class="callout-label">Think About It</div>
+      <p>Consider the random access procedure you'll study in the next few chapters. In SA, the UE performs RACH directly on the gNB to establish its very first connection. In EN-DC, the UE performs RACH on the gNB only <em>after</em> the SN Addition procedure — meaning it already has an LTE connection and timing information. How might this difference affect the RACH procedure's design requirements?</p>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>The SA vs. NSA Lens: A Framework for the Rest of This Course</h2>
+
+    <p>Every subsequent chapter in this course describes procedures that behave differently depending on the deployment architecture. Establishing a mental framework now will save you from confusion later.</p>
+
+    <p><strong>Registration and Authentication (upcoming):</strong> In SA, the UE performs 5G NAS registration with the AMF, using 5G-AKA authentication through the AUSF. In NSA, the UE performs LTE NAS Attach with the MME, using EPS-AKA through the HSS. The 5G NR radio is added <em>after</em> the LTE attach completes — 5G NAS procedures never occur.</p>
+
+    <p><strong>Random Access (upcoming):</strong> In SA, RACH on the gNB is the UE's first physical-layer contact with the network — an initial access RACH. In NSA, RACH on the gNB occurs during SN Addition — a non-contention-based RACH with dedicated preamble assignment, because the network already knows the UE through its LTE connection.</p>
+
+    <p><strong>Mobility and Handover (upcoming):</strong> In SA, intra-NR handover follows a procedure analogous to LTE X2 handover. In NSA, the network must manage MN handover (LTE to LTE), SN change (gNB to gNB), SN release and re-addition, and combined MN+SN handover — with coordination across X2 and the EPC simultaneously (Sylla et al., 2022).</p>
+
+    <p>Every time you encounter a new procedure, ask: <em>"How does this work in SA? How does it work in NSA? What is gained or lost?"</em> This dual lens is the single most valuable analytical tool you will carry through the remainder of this course.</p>
+
+    <div class="takeaways">
+      <h2>Key Takeaways</h2>
+      <ul>
+        <li>There is no single "5G network" — the deployment architecture (SA vs. NSA) determines the available feature set, connection lifecycle, and failure modes.</li>
+        <li>Option 3x (EN-DC) uses LTE as the Master Node with EPC, adding NR as a secondary capacity leg. It dominates early 5G deployments because it avoids deploying a new core network.</li>
+        <li>Option 2 (SA) connects the UE directly to the gNB and 5GC, enabling all 5G-native features: network slicing, URLLC, VoNR, and edge computing.</li>
+        <li>The 5G Core's Service-Based Architecture (AMF, SMF, UPF, AUSF, UDM) represents a fundamental shift from the EPC's monolithic design (MME, SGW, PGW), enabling cloud-native flexibility.</li>
+        <li>In dual connectivity, three bearer types (MCG, SCG, split) offer different tradeoffs between throughput and resilience, with split bearers providing the best balance.</li>
+        <li>The SN Addition procedure must complete — including RACH on the PSCell — before any 5G NR data flows in an EN-DC connection.</li>
+        <li>Every procedure studied in this course behaves differently in SA vs. NSA — applying this dual lens consistently is essential for deep understanding.</li>
+      </ul>
+    </div>
+
+    <div class="looking-ahead">
+      <h3>Looking Ahead</h3>
+      <p>Now that you understand the two architectural roads and which core network the UE is talking to, we are ready to zoom into the physical layer. In the next chapter, we will examine the 5G NR air interface structure — the resource grid of slots, symbols, and resource blocks that the UE must navigate before any higher-layer procedure can begin. You will see how the flexible numerology of NR (multiple subcarrier spacings) creates a fundamentally different timing structure than LTE — and how this flexibility enables the same physical layer to serve both the URLLC traffic that SA unlocks and the high-throughput eMBB traffic that EN-DC was built for.</p>
+    </div>
+
+    <div class="references">
+      <h2>References</h2>
+      <p>3rd Generation Partnership Project. (2018). <em>NR; Multi-Radio Dual Connectivity (MR-DC); Overall description; Stage-2</em> (3GPP TS 37.340, Release 15). <a href="https://www.tech-invite.com/3m37/toc/tinv-3gpp-37-340_b.html">https://www.tech-invite.com/3m37/toc/tinv-3gpp-37-340_b.html</a></p>
+      <p>3rd Generation Partnership Project. (2018). <em>System architecture for the 5G System (5GS); Stage 2</em> (3GPP TS 23.501, Release 15). <a href="https://itecspec.com/3gpp/23.501">https://itecspec.com/3gpp/23.501</a></p>
+      <p>Agiwal, M., Kwon, H., Park, S., &amp; Jin, H. (2021). A survey on 4G-5G dual connectivity: Road to 5G implementation. <em>IEEE Access, 9</em>, 16193–16210. <a href="https://www.researchgate.net/publication/348853985_A_Survey_on_4G-5G_Dual_Connectivity_Road_to_5G_Implementation">https://www.researchgate.net/publication/348853985</a></p>
+      <p>Dahlman, E., Parkvall, S., &amp; Sköld, J. (2021). <em>5G NR: The next generation wireless access technology</em> (2nd ed.). Academic Press. <a href="https://dokumen.pub/5g-nr-the-next-generation-wireless-access-technology-2nbsped-9780128223208.html">https://dokumen.pub/5g-nr-the-next-generation-wireless-access-technology</a></p>
+      <p>IEEE. (2020). 5G architecture: Deployment scenarios and options. In <em>Proceedings of the 2020 IEEE Conference</em>. <a href="https://ieeexplore.ieee.org/document/9069723/">https://ieeexplore.ieee.org/document/9069723/</a></p>
+      <p>Liu, G., Huang, Y., Chen, Z., Liu, L., Wang, Q., &amp; Li, N. (2020). 5G deployment: Standalone vs. non-standalone from the operator perspective. <em>IEEE Communications Magazine, 58</em>(11), 83–89. <a href="https://doi.org/10.1109/MCOM.001.2000230">https://doi.org/10.1109/MCOM.001.2000230</a></p>
+      <p>Sylla, T., Mendiboure, L., Maaloul, S., Aniss, H., Chalouf, M. A., &amp; Delbruel, S. (2022). Multi-connectivity for 5G networks and beyond: A survey. <em>Sensors, 22</em>(19), 7591. <a href="https://doi.org/10.3390/s22197591">https://doi.org/10.3390/s22197591</a></p>
+      <p>Yilmaz, O. N. C., Teyeb, O., &amp; Orsino, A. (2019). Overview of LTE-NR dual connectivity. <em>IEEE Communications Magazine, 57</em>(6), 138–144. <a href="https://doi.org/10.1109/MCOMSTD.001.1800030">https://doi.org/10.1109/MCOMSTD.001.1800030</a></p>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById('progress-bar').style.width = pct + '%';
+    });
+  </script>
+
+  <script>
+  (function() {
+    try {
+      var container = document.getElementById('arch-explorer-widget');
+      var select = document.getElementById('arch-option-select');
+      var canvas = document.getElementById('arch-canvas');
+      var ctx = canvas.getContext('2d');
+      var tooltip = document.getElementById('arch-tooltip');
+      var featuresDiv = document.getElementById('arch-features');
+      var anchorDiv = document.getElementById('arch-anchor-indicator');
+      var coreDiv = document.getElementById('arch-core-indicator');
+      var ifaceDiv = document.getElementById('arch-interface-indicator');
+
+      var cs = getComputedStyle(document.documentElement);
+      var cAccent = cs.getPropertyValue('--accent').trim() || '#8b5cf6';
+      var cAccentLight = cs.getPropertyValue('--accent-light').trim() || '#a78bfa';
+      var cWarm = cs.getPropertyValue('--warm').trim() || '#f59e0b';
+      var cText = cs.getPropertyValue('--text-primary').trim() || '#f1f5f9';
+      var cTextSec = cs.getPropertyValue('--text-secondary').trim() || '#94a3b8';
+      var cSuccess = cs.getPropertyValue('--success').trim() || '#22c55e';
+      var cElevated = cs.getPropertyValue('--elevated').trim() || '#252540';
+
+      var options = {
+        opt2: {
+          name: 'Option 2 — SA NR',
+          mn: {type:'gNB', x:0.25, y:0.5, label:'gNB (MN)', role:'gNB: Master Node. Handles all RRC signaling and connects to 5GC via NG interface. The sole radio node in SA.'},
+          sn: null,
+          core: {type:'5GC', x:0.7, y:0.3, label:'5GC', elements:['AMF','SMF','UPF','AUSF','UDM','NSSF'], role:'5G Core: Service-Based Architecture. AMF handles mobility, SMF manages sessions, UPF forwards data.'},
+          ue: {x:0.08, y:0.75},
+          iface: null,
+          cpPath: [[0.25,0.5,0.7,0.3]],
+          upPath: [[0.25,0.5,0.7,0.45]],
+          anchor: 'No',
+          coreLabel: '5GC (blue)',
+          coreColor: '#3b82f6',
+          ifaceLabel: 'NG (N2/N3)',
+          features: {slice:true,urllc:true,vonr:true,edge:true,embb:true,dc:false}
+        },
+        opt3x: {
+          name: 'Option 3x — EN-DC',
+          mn: {type:'eNB', x:0.2, y:0.4, label:'eNB (MN)', role:'eNB: LTE Master Node. Handles RRC connection and NAS signaling to EPC via S1. Controls SN addition/release.'},
+          sn: {type:'gNB', x:0.2, y:0.7, label:'en-gNB (SN)', role:'en-gNB: 5G NR Secondary Node. Provides NR capacity. PDCP entity for split bearer resides here. Connected to MN via X2.'},
+          core: {type:'EPC', x:0.7, y:0.3, label:'EPC', elements:['MME','S-GW','P-GW','HSS'], role:'EPC: Legacy core. MME handles attach/auth, S-GW routes user data, P-GW connects to internet.'},
+          ue: {x:0.05, y:0.55},
+          iface: 'X2',
+          cpPath: [[0.2,0.4,0.7,0.25]],
+          upPath: [[0.2,0.7,0.7,0.42]],
+          upPath2: [[0.2,0.7,0.2,0.4]],
+          anchor: 'Yes — LTE anchor required',
+          coreLabel: 'EPC (orange)',
+          coreColor: '#f97316',
+          ifaceLabel: 'X2',
+          features: {slice:false,urllc:false,vonr:false,edge:false,embb:true,dc:true}
+        },
+        opt4a: {
+          name: 'Option 4a — NR Master + LTE SN',
+          mn: {type:'gNB', x:0.2, y:0.4, label:'gNB (MN)', role:'gNB: NR Master Node. Handles RRC and NAS signaling to 5GC via NG interface. Controls the LTE SN.'},
+          sn: {type:'eNB', x:0.2, y:0.7, label:'ng-eNB (SN)', role:'ng-eNB: LTE Secondary Node connected to 5GC. Provides additional LTE capacity. S-GW sends UP data directly to ng-eNB.'},
+          core: {type:'5GC', x:0.7, y:0.3, label:'5GC', elements:['AMF','SMF','UPF','AUSF','UDM'], role:'5G Core: Full SBA. Enables slicing, URLLC, and edge computing since control plane is 5G-native.'},
+          ue: {x:0.05, y:0.55},
+          iface: 'Xn',
+          cpPath: [[0.2,0.4,0.7,0.25]],
+          upPath: [[0.2,0.7,0.7,0.42]],
+          anchor: 'No — NR is master',
+          coreLabel: '5GC (blue)',
+          coreColor: '#3b82f6',
+          ifaceLabel: 'Xn',
+          features: {slice:true,urllc:true,vonr:true,edge:true,embb:true,dc:true}
+        },
+        opt7x: {
+          name: 'Option 7x — NGEN-DC',
+          mn: {type:'eNB', x:0.2, y:0.4, label:'ng-eNB (MN)', role:'ng-eNB: LTE Master Node upgraded for 5GC. Connects to AMF via NG. Handles RRC connection and NAS relay to 5GC.'},
+          sn: {type:'gNB', x:0.2, y:0.7, label:'gNB (SN)', role:'gNB: NR Secondary Node. Provides NR capacity with PDCP split capability. Connected to MN via Xn.'},
+          core: {type:'5GC', x:0.7, y:0.3, label:'5GC', elements:['AMF','SMF','UPF','AUSF','UDM','NSSF'], role:'5G Core: Full SBA connected via NG interface. All 5G features available despite LTE being the radio master.'},
+          ue: {x:0.05, y:0.55},
+          iface: 'Xn',
+          cpPath: [[0.2,0.4,0.7,0.25]],
+          upPath: [[0.2,0.7,0.7,0.42]],
+          upPath2: [[0.2,0.7,0.2,0.4]],
+          anchor: 'Yes — LTE anchor (but 5GC)',
+          coreLabel: '5GC (blue)',
+          coreColor: '#3b82f6',
+          ifaceLabel: 'Xn',
+          features: {slice:true,urllc:true,vonr:false,edge:true,embb:true,dc:true}
+        },
+        nrdc: {
+          name: 'NR-DC',
+          mn: {type:'gNB', x:0.2, y:0.4, label:'gNB (MN)', role:'gNB MN: NR Master Node (e.g., sub-6 GHz). Handles RRC and NG connection to 5GC. Controls SN addition.'},
+          sn: {type:'gNB', x:0.2, y:0.7, label:'gNB (SN)', role:'gNB SN: NR Secondary Node (e.g., mmWave FR2). Provides peak throughput. Connected to MN via Xn.'},
+          core: {type:'5GC', x:0.7, y:0.3, label:'5GC', elements:['AMF','SMF','UPF','AUSF','UDM','NSSF'], role:'5G Core: Full SBA. Both nodes are NR, fully utilizing all 5GC capabilities.'},
+          ue: {x:0.05, y:0.55},
+          iface: 'Xn',
+          cpPath: [[0.2,0.4,0.7,0.25]],
+          upPath: [[0.2,0.7,0.7,0.42]],
+          upPath2: [[0.2,0.7,0.2,0.4]],
+          anchor: 'No — both nodes are NR',
+          coreLabel: '5GC (blue)',
+          coreColor: '#3b82f6',
+          ifaceLabel: 'Xn',
+          features: {slice:true,urllc:true,vonr:true,edge:true,embb:true,dc:true}
+        }
+      };
+
+      var featureLabels = {slice:'Network Slicing',urllc:'URLLC',vonr:'VoNR',edge:'Edge UPF',embb:'eMBB High Throughput',dc:'Dual Connectivity'};
+      var hitAreas = [];
+
+      function drawArch(key) {
+        var dpr = window.devicePixelRatio || 1;
+        var rect = canvas.getBoundingClientRect();
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.scale(dpr, dpr);
+        var W = rect.width, H = rect.height;
+        ctx.clearRect(0,0,W,H);
+        hitAreas = [];
+
+        var opt = options[key];
+
+        // Draw core network box
+        var cx = opt.core.x*W, cy = opt.core.y*H;
+        var cw = W*0.28, ch = H*0.45;
+        ctx.fillStyle = opt.coreColor + '20';
+        ctx.strokeStyle = opt.coreColor;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(cx - cw/2, cy - ch/2, cw, ch, 8);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = cText;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(opt.core.label, cx, cy - ch/2 + 20);
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.fillStyle = cTextSec;
+        opt.core.elements.forEach(function(el, i) {
+          ctx.fillText(el, cx, cy - ch/2 + 38 + i*16);
+        });
+        hitAreas.push({x:cx-cw/2, y:cy-ch/2, w:cw, h:ch, tip:opt.core.role});
+
+        // Draw MN
+        var mnx = opt.mn.x*W, mny = opt.mn.y*H;
+        var nodeR = 28;
+        ctx.fillStyle = opt.mn.type === 'eNB' ? cWarm+'30' : cAccent+'30';
+        ctx.strokeStyle = opt.mn.type === 'eNB' ? cWarm : cAccent;
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(mnx, mny, nodeR, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = cText; ctx.font = 'bold 11px system-ui, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(opt.mn.label, mnx, mny + 4);
+        hitAreas.push({x:mnx-nodeR, y:mny-nodeR, w:nodeR*2, h:nodeR*2, tip:opt.mn.role});
+
+        // Draw SN if present
+        if (opt.sn) {
+          var snx = opt.sn.x*W, sny = opt.sn.y*H;
+          ctx.fillStyle = opt.sn.type === 'eNB' ? cWarm+'30' : cAccent+'30';
+          ctx.strokeStyle = opt.sn.type === 'eNB' ? cWarm : cAccent;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(snx, sny, nodeR, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = cText; ctx.font = '11px system-ui, sans-serif';
+          ctx.fillText(opt.sn.label, snx, sny + 4);
+          hitAreas.push({x:snx-nodeR, y:sny-nodeR, w:nodeR*2, h:nodeR*2, tip:opt.sn.role});
+
+          // Inter-node interface
+          ctx.strokeStyle = cTextSec;
+          ctx.lineWidth = 1;
+          ctx.setLineDash([4,4]);
+          ctx.beginPath(); ctx.moveTo(mnx, mny+nodeR); ctx.lineTo(snx, sny-nodeR); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = cTextSec; ctx.font = '10px system-ui, sans-serif';
+          ctx.fillText(opt.iface, (mnx+snx)/2 + 14, (mny+sny)/2);
+        }
+
+        // Draw UE
+        var uex = opt.ue.x*W+10, uey = opt.ue.y*H;
+        ctx.fillStyle = cSuccess+'40'; ctx.strokeStyle = cSuccess; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(uex-18, uey-12, 36, 24, 4); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = cText; ctx.font = 'bold 10px system-ui, sans-serif';
+        ctx.fillText('UE', uex, uey+4);
+
+        // UE to MN line
+        ctx.strokeStyle = cTextSec; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(uex+18, uey); ctx.lineTo(mnx-nodeR, mny); ctx.stroke();
+        if (opt.sn) {
+          ctx.beginPath(); ctx.moveTo(uex+18, uey); ctx.lineTo(opt.sn.x*W-nodeR, opt.sn.y*H); ctx.stroke();
+        }
+
+        // CP path (dashed)
+        ctx.strokeStyle = cAccentLight;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6,4]);
+        opt.cpPath.forEach(function(p) {
+          ctx.beginPath(); ctx.moveTo(p[0]*W+nodeR, p[1]*H); ctx.lineTo(p[2]*W-cw/2, p[3]*H); ctx.stroke();
+        });
+        ctx.setLineDash([]);
+
+        // UP path (solid)
+        ctx.strokeStyle = cSuccess;
+        ctx.lineWidth = 2;
+        opt.upPath.forEach(function(p) {
+          ctx.beginPath(); ctx.moveTo(p[0]*W+nodeR, p[1]*H); ctx.lineTo(p[2]*W-cw/2, p[3]*H); ctx.stroke();
+        });
+        if (opt.upPath2) {
+          ctx.strokeStyle = cSuccess+'80';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([3,3]);
+          opt.upPath2.forEach(function(p) {
+            ctx.beginPath(); ctx.moveTo(p[0]*W, p[1]*H-nodeR); ctx.lineTo(p[2]*W, p[3]*H+nodeR); ctx.stroke();
+          });
+          ctx.setLineDash([]);
+        }
+
+        // Legend
+        var ly = H - 20;
+        ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'left';
+        ctx.strokeStyle = cAccentLight; ctx.lineWidth = 2; ctx.setLineDash([6,4]);
+        ctx.beginPath(); ctx.moveTo(W*0.42, ly); ctx.lineTo(W*0.42+30, ly); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = cTextSec; ctx.fillText('Control Plane', W*0.42+35, ly+4);
+        ctx.strokeStyle = cSuccess; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(W*0.68, ly); ctx.lineTo(W*0.68+30, ly); ctx.stroke();
+        ctx.fillText('User Plane', W*0.68+35, ly+4);
+
+        // Features
+        var feat = opt.features;
+        var html = '';
+        for (var f in featureLabels) {
+          html += '<div style="display:flex;align-items:center;gap:0.4rem;">';
+          if (feat[f]) html += '<span style="color:' + cSuccess + ';">✓</span>';
+          else html += '<span style="color:#ef4444;">✗</span>';
+          html += '<span style="color:' + (feat[f] ? cText : cTextSec) + ';">' + featureLabels[f] + '</span></div>';
+        }
+        featuresDiv.innerHTML = html;
+        anchorDiv.textContent = opt.anchor;
+        anchorDiv.style.color = opt.anchor.startsWith('Yes') ? cWarm : cSuccess;
+        coreDiv.textContent = opt.coreLabel;
+        coreDiv.style.color = opt.coreColor;
+        ifaceDiv.textContent = opt.ifaceLabel;
+        ifaceDiv.style.color = cAccentLight;
+      }
+
+      canvas.addEventListener('click', function(e) {
+        var rect = canvas.getBoundingClientRect();
+        var mx = e.clientX - rect.left, my = e.clientY - rect.top;
+        tooltip.textContent = '';
+        for (var i = 0; i < hitAreas.length; i++) {
+          var a = hitAreas[i];
+          if (mx >= a.x && mx <= a.x+a.w && my >= a.y && my <= a.y+a.h) {
+            tooltip.textContent = a.tip;
+            break;
+          }
+        }
+      });
+
+      select.addEventListener('change', function() { tooltip.textContent = ''; drawArch(this.value); });
+      drawArch(select.value);
+      window.addEventListener('resize', function() { drawArch(select.value); });
+    } catch(e) {
+      document.getElementById('arch-explorer-content').innerHTML = '<p style="color:var(--text-secondary);">Interactive widget could not load. The Architecture Option Explorer shows how different deployment options (2, 3x, 4a, 7x, NR-DC) configure Master/Secondary Nodes and core network connections.</p>';
+    }
+  })();
+  </script>
+
+  <script>
+  (function() {
+    try {
+      var container = document.getElementById('bearer-sim-widget');
+      var canvas = document.getElementById('bearer-canvas');
+      var ctx = canvas.getContext('2d');
+      var bearerSelect = document.getElementById('bearer-type-select');
+      var failBtn = document.getElementById('bearer-fail-btn');
+      var resetBtn = document.getElementById('bearer-reset-btn');
+      var mnTp = document.getElementById('bearer-mn-tp');
+      var snTp = document.getElementById('bearer-sn-tp');
+      var totalTp = document.getElementById('bearer-total-tp');
+      var statusDiv = document.getElementById('bearer-status');
+      var timeline = document.getElementById('bearer-timeline');
+
+      var cs = getComputedStyle(document.documentElement);
+      var cAccent = cs.getPropertyValue('--accent').trim() || '#8b5cf6';
+      var cAccentLight = cs.getPropertyValue('--accent-light').trim() || '#a78bfa';
+      var cWarm = cs.getPropertyValue('--warm').trim() || '#f59e0b';
+      var cText = cs.getPropertyValue('--text-primary').trim() || '#f1f5f9';
+      var cTextSec = cs.getPropertyValue('--text-secondary').trim() || '#94a3b8';
+      var cSuccess = cs.getPropertyValue('--success').trim() || '#22c55e';
+      var cElevated = cs.getPropertyValue('--elevated').trim() || '#252540';
+
+      var snFailed = false;
+      var packets = [];
+      var animFrame = null;
+      var MN_RATE = 150, SN_RATE = 450;
+
+      var timelineMessages = [
+        {t:0, msg:'MN → SN: SgNB Addition Request (UE capabilities, bearer config)'},
+        {t:600, msg:'SN → MN: SgNB Addition Request Acknowledge (SCG config)'},
+        {t:1200, msg:'MN → UE: RRC Connection Reconfiguration (includes SCG config)'},
+        {t:1800, msg:'UE → SN: Random Access on PSCell (synchronization)'},
+        {t:2400, msg:'UE → MN: RRC Connection Reconfiguration Complete'},
+        {t:3000, msg:'MN → SN: SgNB Reconfiguration Complete — SN active ✓'}
+      ];
+
+      function showTimeline() {
+        var html = '';
+        timelineMessages.forEach(function(m) {
+          html += '<div style="padding:2px 0; border-left:2px solid ' + cAccent + '; padding-left:8px; margin-bottom:2px;">' + m.msg + '</div>';
+        });
+        timeline.innerHTML = html;
+      }
+      showTimeline();
+
+      function spawnPacket() {
+        var bt = bearerSelect.value;
+        var dpr = window.devicePixelRatio || 1;
+        var rect = canvas.getBoundingClientRect();
+        var W = rect.width, H = rect.height;
+        var coreX = W*0.85, mnX = W*0.5, snX = W*0.5, ueX = W*0.12;
+        var mnY = H*0.25, snY = H*0.7, coreY = H*0.47, ueY = H*0.47;
+        var pdcpX = W*0.5;
+
+        if (bt === 'mcg') {
+          if (!snFailed) {
+            packets.push({x:coreX, y:coreY, tx:mnX, ty:mnY, phase:0, color:cWarm, leg:'mn'});
+          } else {
+            packets.push({x:coreX, y:coreY, tx:mnX, ty:mnY, phase:0, color:cWarm, leg:'mn'});
+          }
+        } else if (bt === 'scg') {
+          if (!snFailed) {
+            packets.push({x:coreX, y:coreY, tx:snX, ty:snY, phase:0, color:cAccent, leg:'sn'});
+          }
+        } else {
+          if (!snFailed) {
+            packets.push({x:coreX, y:coreY, tx:mnX, ty:mnY, phase:0, color:cWarm, leg:'mn'});
+            packets.push({x:coreX, y:coreY, tx:snX, ty:snY, phase:0, color:cAccent, leg:'sn'});
+          } else {
+            packets.push({x:coreX, y:coreY, tx:mnX, ty:mnY, phase:0, color:cWarm, leg:'mn'});
+          }
+        }
+      }
+
+      function draw() {
+        var dpr = window.devicePixelRatio || 1;
+        var rect = canvas.getBoundingClientRect();
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.scale(dpr, dpr);
+        var W = rect.width, H = rect.height;
+        ctx.clearRect(0,0,W,H);
+
+        var coreX = W*0.85, coreY = H*0.47;
+        var mnX = W*0.5, mnY = H*0.25;
+        var snX = W*0.5, snY = H*0.7;
+        var ueX = W*0.12, ueY = H*0.47;
+        var bt = bearerSelect.value;
+
+        // Core box
+        ctx.fillStyle = '#f9731620'; ctx.strokeStyle = '#f97316'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(coreX-30, coreY-25, 60, 50, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = cText; ctx.font = 'bold 11px system-ui, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('S-GW', coreX, coreY+4);
+
+        // MN
+        var mnAlpha = 1;
+        ctx.fillStyle = cWarm+'30'; ctx.strokeStyle = cWarm; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(mnX, mnY, 26, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = cText; ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.fillText('eNB (MN)', mnX, mnY+4);
+
+        // SN
+        var snAlpha = snFailed ? 0.3 : 1;
+        ctx.globalAlpha = snAlpha;
+        ctx.fillStyle = cAccent+'30'; ctx.strokeStyle = snFailed ? '#ef4444' : cAccent; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(snX, snY, 26, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = snFailed ? '#ef4444' : cText; ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.fillText(snFailed ? 'gNB (FAIL)' : 'gNB (SN)', snX, snY+4);
+        ctx.globalAlpha = 1;
+
+        // UE
+        ctx.fillStyle = cSuccess+'30'; ctx.strokeStyle = cSuccess; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(ueX-20, ueY-14, 40, 28, 5); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = cText; ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.fillText('UE', ueX, ueY+4);
+
+        // PDCP label
+        if (bt === 'split') {
+          ctx.fillStyle = cAccent+'50';
+          ctx.beginPath(); ctx.roundRect(mnX+32, (mnY+snY)/2-10, 48, 20, 4); ctx.fill();
+          ctx.fillStyle = cAccentLight; ctx.font = '9px system-ui, sans-serif';
+          ctx.fillText('PDCP', mnX+56, (mnY+snY)/2+3);
+        }
+
+        // Paths — core to nodes
+        var drawPath = function(x1,y1,x2,y2,color,active,dashed) {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = active ? 2.5 : 1;
+          ctx.globalAlpha = active ? 1 : 0.2;
+          if (dashed) ctx.setLineDash([4,4]); else ctx.setLineDash([]);
+          ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+          ctx.setLineDash([]); ctx.globalAlpha = 1;
+        };
+
+        var mnActive = (bt==='mcg'||bt==='split');
+        var snActive = (bt==='scg'||bt==='split') && !snFailed;
+
+        drawPath(coreX-30,coreY,mnX+26,mnY, cWarm, mnActive, false);
+        drawPath(coreX-30,coreY,snX+26,snY, cAccent, snActive && !snFailed, false);
+        drawPath(mnX-26,mnY,ueX+20,ueY-5, cWarm, mnActive, false);
+        ctx.globalAlpha = snFailed ? 0.15 : (snActive ? 1 : 0.2);
+        drawPath(snX-26,snY,ueX+20,ueY+5, cAccent, snActive, false);
+        ctx.globalAlpha = 1;
+
+        // MN-SN link
+        if (bt==='split') {
+          drawPath(mnX,mnY+26,snX,snY-26, cTextSec, true, true);
+        }
+
+        // Animate packets
+        packets.forEach(function(p) {
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = 0.9;
+          ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI*2); ctx.fill();
+          ctx.globalAlpha = 1;
+        });
+
+        // Throughput
+        var mnRate = 0, snRate = 0;
+        if (bt === 'mcg') { mnRate = MN_RATE; snRate = 0; }
+        else if (bt === 'scg') { mnRate = 0; snRate = snFailed ? 0 : SN_RATE; }
+        else { mnRate = MN_RATE; snRate = snFailed ? 0 : SN_RATE; }
+
+        mnTp.textContent = mnRate + ' Mbps';
+        snTp.textContent = snRate + ' Mbps';
+        totalTp.textContent = (mnRate + snRate) + ' Mbps';
+
+        if (snFailed) {
+          if (bt === 'scg') { statusDiv.textContent = 'DROPPED'; statusDiv.style.color = '#ef4444'; }
+          else if (bt === 'split') { statusDiv.textContent = 'Fallback to MN'; statusDiv.style.color = cWarm; }
+          else { statusDiv.textContent = 'Active (unaffected)'; statusDiv.style.color = cSuccess; }
+        } else {
+          statusDiv.textContent = 'Active';
+          statusDiv.style.color = cSuccess;
+        }
+      }
+
+      var spawnTimer = 0;
+      function animate() {
+        var rect = canvas.getBoundingClientRect();
+        var W = rect.width, H = rect.height;
+        var mnX = W*0.5, mnY = H*0.25, snX = W*0.5, snY = H*0.7;
+        var ueX = W*0.12, ueY = H*0.47;
+
+        spawnTimer++;
+        if (spawnTimer % 30 === 0) spawnPacket();
+
+        packets.forEach(function(p) {
+          var speed = 3;
+          if (p.phase === 0) {
+            var dx = p.tx - p.x, dy = p.ty - p.y;
+            var dist = Math.sqrt(dx*dx+dy*dy);
+            if (dist < speed) { p.phase = 1; p.x = p.tx; p.y = p.ty; p.tx = ueX+20; p.ty = p.leg==='mn' ? ueY-5 : ueY+5; }
+            else { p.x += dx/dist*speed; p.y += dy/dist*speed; }
+          } else if (p.phase === 1) {
+            var dx = p.tx - p.x, dy = p.ty - p.y;
+            var dist = Math.sqrt(dx*dx+dy*dy);
+            if (dist < speed) { p.phase = 2; }
+            else { p.x += dx/dist*speed; p.y += dy/dist*speed; }
+          }
+        });
+        packets = packets.filter(function(p) { return p.phase < 2; });
+
+        draw();
+        animFrame = requestAnimationFrame(animate);
+      }
+
+      failBtn.addEventListener('click', function() {
+        snFailed = true;
+        packets = packets.filter(function(p) { return p.leg !== 'sn'; });
+      });
+
+      resetBtn.addEventListener('click', function() {
+        snFailed = false;
+        packets = [];
+      });
+
+      bearerSelect.addEventListener('change', function() {
+        packets = [];
+        snFailed = false;
+      });
+
+      animate();
+    } catch(e) {
+      document.getElementById('bearer-sim-content').innerHTML = '<p style="color:var(--text-secondary);">Interactive widget could not load. The Bearer Path Simulator shows how MCG, SCG, and split bearers route data through Master and Secondary Nodes, and how each bearer type responds to SN failure.</p>';
+    }
+  })();
+  </script>
+</body>
+</html>

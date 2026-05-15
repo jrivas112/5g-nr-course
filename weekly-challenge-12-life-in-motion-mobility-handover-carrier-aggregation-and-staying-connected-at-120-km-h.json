@@ -1,0 +1,458 @@
+{
+  "metadata": {
+    "chapterTitle": "Life in Motion — Mobility, Handover, Carrier Aggregation, and Staying Connected at 120 km/h",
+    "weekNumber": 12,
+    "estimatedMinutes": 10
+  },
+  "questions": [
+    {
+      "type": "mcq",
+      "tier": "warmup",
+      "stem": "In NR mobility management, measurement event A3 is triggered when which condition is met?",
+      "options": [
+        "A neighbor cell becomes better than the serving cell by a configured offset",
+        "The serving cell RSRP drops below an absolute threshold",
+        "The serving cell RSRP rises above an absolute threshold",
+        "The UE detects a new RAN Notification Area identity"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "Event A3 fires when a neighbor cell's measurement (e.g., SSB-RSRP) exceeds the serving cell's by a configurable offset value. This is the classic handover trigger: the neighbor is now meaningfully better than the current serving cell, prompting the UE to send a measurement report.",
+        "incorrect": "You may be confusing A3 with other events. A2 triggers when the serving cell drops below an absolute threshold, and A1 triggers when the serving cell rises above one. A3 is uniquely a relative comparison between the neighbor and serving cell."
+      },
+      "difficulty": 1,
+      "variants": [
+        {
+          "stem": "Which measurement event is specifically designed to detect that a neighboring cell's signal quality has become better than the serving cell's by a configured margin?",
+          "options": [
+            "Event A3",
+            "Event A1",
+            "Event A2",
+            "Event B1"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "Event A3 is the relative neighbor-vs-serving comparison event. When the neighbor's SSB-RSRP exceeds the serving cell's RSRP by the configured offset, the UE sends a measurement report to the gNB, which may then initiate handover.",
+            "incorrect": "A1 and A2 are absolute threshold events for the serving cell (above and below, respectively). B1 is an inter-RAT event. Only A3 performs the relative comparison between neighbor and serving cell that is the classic handover trigger."
+          }
+        }
+      ]
+    },
+    {
+      "type": "mcq",
+      "tier": "warmup",
+      "stem": "During connected-mode handover in 5G NR, what is the correct sequence of major signaling steps?",
+      "options": [
+        "Handover Preparation → Handover Command → RACH at target → Handover Complete",
+        "Measurement Report → RACH at target → Handover Preparation → Handover Complete",
+        "Handover Command → Handover Preparation → Handover Complete → RACH at target",
+        "RACH at target → Handover Preparation → Handover Command → Path Switch"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "The correct sequence begins with Handover Preparation (source gNB contacts target gNB over Xn), followed by the Handover Command (target's configuration relayed to UE via source), the UE performing RACH at the target cell (typically contention-free with a dedicated preamble), and finally Handover Complete confirming the switch. A path switch in the core follows.",
+        "incorrect": "A common mistake is placing RACH before the Handover Command. The UE cannot perform RACH at the target until it has received the Handover Command containing the target cell's configuration and dedicated preamble assignment."
+      },
+      "difficulty": 1,
+      "variants": [
+        {
+          "stem": "After the source gNB decides to initiate handover and sends a Handover Preparation message to the target gNB, what is the next step from the UE's perspective?",
+          "options": [
+            "The UE receives a Handover Command (via the source gNB) containing the target cell configuration",
+            "The UE immediately performs RACH at the target cell using a contention-based preamble",
+            "The UE enters RRC_INACTIVE state to prepare for the cell transition",
+            "The UE sends a Handover Complete message to the source gNB"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "After Handover Preparation between gNBs, the target gNB sends its configuration back to the source, which wraps it into an RRC Reconfiguration (Handover Command) and forwards it to the UE. Only after receiving this does the UE know how to access the target cell.",
+            "incorrect": "The UE cannot take action at the target cell before receiving its configuration. The Handover Command is essential because it provides the target cell's parameters and typically a dedicated RACH preamble for contention-free access."
+          }
+        }
+      ]
+    },
+    {
+      "type": "two-stage",
+      "tier": "core",
+      "stem": "A UE in RRC_CONNECTED is configured with measurement gaps to measure inter-frequency neighbor cells. What is the primary impact on the UE's ongoing data session?",
+      "options": [
+        "Reduced data throughput during gap periods",
+        "Complete loss of the RRC connection",
+        "Increased end-to-end latency without throughput reduction",
+        "Automatic transition to RRC_INACTIVE state"
+      ],
+      "correctIndex": 0,
+      "justifications": [
+        "During measurement gaps, the UE retuned its receiver away from the serving frequency, so it cannot receive or transmit scheduled data, directly reducing achievable throughput",
+        "Measurement gaps consume HARQ feedback slots, forcing retransmissions that increase latency but the scheduler compensates for throughput loss",
+        "The gNB buffers all data during measurement gaps and delivers it immediately after, so only latency is affected",
+        "The PHY layer continues receiving data in the background while the higher layers handle measurements"
+      ],
+      "correctJustificationIndex": 0,
+      "feedback": {
+        "correct": "Measurement gaps are periodic windows where the UE must tune its receiver to a different frequency to measure neighbor cells. During these gaps, no data can be received or transmitted on the serving frequency, creating a direct throughput penalty. This is a fundamental tradeoff between mobility preparedness and data performance.",
+        "incorrect": "Measurement gaps do not disconnect the UE or change its RRC state — they are brief, scheduled pauses in data transmission. The key impact is throughput reduction because the UE physically cannot receive serving-cell data while its receiver is tuned to another frequency.",
+        "wrongReason": "Students sometimes correctly identify throughput loss but attribute it to the wrong mechanism — such as HARQ disruption or scheduler overhead. The root cause is physical: the UE's radio is tuned away from the serving frequency and simply cannot receive data during the gap."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "A network operator notices reduced per-user throughput for UEs configured with inter-frequency measurement gaps compared to UEs only serving intra-frequency cells. What is the most likely explanation?",
+          "options": [
+            "UEs with measurement gaps periodically pause data reception to tune to other frequencies",
+            "Measurement gap configuration forces the gNB to use a lower MCS for all transmissions",
+            "Inter-frequency measurements consume significant UE processing power, slowing data decoding",
+            "The measurement gap signaling overhead reduces available resource blocks"
+          ],
+          "correctIndex": 0,
+          "justifications": [
+            "The UE physically retunes its receiver during each gap window, making it unavailable for data on the serving frequency, and the gNB cannot schedule data for that UE during these periods",
+            "The gNB reduces MCS to account for the additional interference created by inter-frequency measurements",
+            "Processing inter-frequency measurements is computationally expensive and delays HARQ-ACK feedback",
+            "Measurement gap control messages occupy significant PDCCH resources that would otherwise carry DCI for data scheduling"
+          ],
+          "correctJustificationIndex": 0,
+          "feedback": {
+            "correct": "The throughput difference is directly explained by the measurement gaps themselves. During each gap, the UE's receiver is tuned to another frequency, and the gNB knows not to schedule data for that UE. This creates predictable windows of zero data throughput that reduce the average.",
+            "incorrect": "The MCS is not reduced due to measurement gaps, and the signaling overhead of gap configuration is negligible. The throughput reduction is caused by the physical unavailability of the UE's receiver during gap periods — it's a hardware constraint, not a software or signaling issue.",
+            "wrongReason": "Students may recognize that the UE is unavailable during gaps but incorrectly attribute this to processing load or signaling overhead. The actual mechanism is receiver retuning — the UE has one receiver chain that must physically change its center frequency to measure another carrier."
+          }
+        }
+      ]
+    },
+    {
+      "type": "assertion-reason",
+      "tier": "core",
+      "stem": "Evaluate the relationship between these two statements:",
+      "assertion": "Carrier aggregation provides faster cross-carrier scheduling decisions compared to dual connectivity.",
+      "reason": "Carrier aggregation uses a single MAC entity at one gNB, while dual connectivity distributes MAC processing across two separate gNBs connected via a non-ideal backhaul.",
+      "correctRelationship": "both-true-reason-explains",
+      "feedback": {
+        "correct": "Both statements are true, and the reason explains the assertion. Because CA operates under a single MAC at one gNB, scheduling decisions across component carriers happen within the same entity with negligible internal delay. DC splits MAC processing across two nodes (MN and SN) connected by Xn, introducing backhaul latency that prevents the same tight scheduling coordination.",
+        "incorrect": "A common error is thinking both statements are true but independent. The single-MAC-entity architecture of CA is precisely what enables fast cross-carrier scheduling — the two facts are causally linked. Alternatively, students may doubt that DC truly has separate MAC entities, but this is a defining architectural difference between CA and DC."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "Evaluate the relationship between these two statements:",
+          "assertion": "Dual connectivity provides greater resilience against single-node failure compared to carrier aggregation.",
+          "reason": "In dual connectivity, if the Secondary Node fails, the UE retains its connection through the Master Node, whereas carrier aggregation relies entirely on a single gNB.",
+          "correctRelationship": "both-true-reason-explains",
+          "feedback": {
+            "correct": "Both statements are true, and the reason explains the assertion. DC's split-node architecture means that an SN failure (SCG failure) does not break the UE's entire connection — the MCG through the Master Node remains intact. In CA, all component carriers are served by the same gNB, so a failure at that node affects everything.",
+            "incorrect": "Both statements are factually correct, and they are causally related — the split-node architecture of DC is exactly what provides the resilience advantage. Students sometimes think CA also spans multiple nodes, but by definition CA aggregates carriers at a single gNB."
+          }
+        }
+      ]
+    },
+    {
+      "type": "confidence-weighted",
+      "tier": "core",
+      "stem": "What distinguishes DAPS (Dual Active Protocol Stack) handover from conventional connected-mode handover in NR?",
+      "options": [
+        "The UE simultaneously maintains active user-plane connections to both source and target cells during handover, minimizing data interruption",
+        "The UE is pre-configured with multiple candidate target cells and autonomously selects one when a trigger condition is met",
+        "The handover decision is made by the UE itself rather than the network",
+        "DAPS handover eliminates the need for RACH at the target cell entirely"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "DAPS handover allows the UE to keep its protocol stack active toward the source cell while simultaneously establishing a connection to the target cell. This dual-stack operation means user-plane data can continue flowing through the source cell until the target is ready, dramatically reducing or eliminating handover interruption time.",
+        "incorrect": "The option describing pre-configured candidate cells refers to Conditional Handover (CHO), not DAPS — these are two distinct NR innovations. DAPS still requires RACH at the target cell; its innovation is maintaining the source connection in parallel. The handover decision remains network-controlled in both DAPS and conventional handover."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "A 5G NR network configures Conditional Handover (CHO) for a UE moving at high speed. What is the key characteristic of CHO compared to conventional handover?",
+          "options": [
+            "The UE is pre-configured with handover commands for multiple candidate target cells and executes handover autonomously when a trigger condition is met",
+            "The UE maintains simultaneous data connections to the source and target cells during the transition",
+            "The core network (AMF) directly commands the handover without involving the source gNB",
+            "The UE performs cell reselection instead of handover to reduce signaling overhead"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "Conditional Handover decouples the handover preparation from execution. The network prepares multiple candidate target cells in advance and sends their configurations to the UE with associated trigger conditions. When a condition is met, the UE executes handover immediately without waiting for additional network signaling, reducing the delay between trigger and execution.",
+            "incorrect": "Maintaining simultaneous data connections describes DAPS handover, not CHO. CHO's innovation is the pre-preparation and autonomous execution — the UE still disconnects from the source before connecting to the target, but the preparation delay is eliminated because everything was configured in advance."
+          }
+        }
+      ]
+    },
+    {
+      "type": "agreement-matrix",
+      "tier": "challenge",
+      "stem": "Classify each statement about NR mobility and multi-carrier operation as Always true, Sometimes true, or Never true:",
+      "statements": [
+        {
+          "text": "Cell reselection is the mobility mechanism used in RRC_CONNECTED state",
+          "correct": "never"
+        },
+        {
+          "text": "Measurement gaps reduce the UE's data throughput on the serving cell",
+          "correct": "always"
+        },
+        {
+          "text": "Carrier aggregation operates across carriers served by different gNBs",
+          "correct": "never"
+        },
+        {
+          "text": "Dual connectivity involves two nodes using the same RAT (radio access technology)",
+          "correct": "sometimes"
+        },
+        {
+          "text": "A connected-mode handover requires the UE to perform RACH at the target cell",
+          "correct": "always"
+        },
+        {
+          "text": "RAN Notification Area updates are performed by UEs in RRC_INACTIVE state",
+          "correct": "always"
+        },
+        {
+          "text": "Event B1 is used as a trigger for intra-NR handover between two NR cells",
+          "correct": "never"
+        }
+      ],
+      "feedback": {
+        "correct": "The key distinctions center on which mechanisms belong to which RRC states and architectures. Cell reselection is for IDLE/INACTIVE; handover is for CONNECTED. CA is single-gNB by definition; DC spans two gNBs. DC can be same-RAT (NR-DC) or cross-RAT (EN-DC), making the RAT statement 'sometimes.' B-series events (B1, B2) are exclusively inter-RAT triggers, never used between two NR cells.",
+        "incorrect": "The most common confusions are: mixing up cell reselection (IDLE/INACTIVE) with handover (CONNECTED); forgetting that CA is strictly single-gNB while DC is multi-gNB; and misclassifying B-series events as intra-NR rather than inter-RAT. Also note that NR-DC (e.g., two NR gNBs) means DC doesn't always involve different RATs."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "Classify each statement about NR mobility procedures and multi-carrier strategies as Always true, Sometimes true, or Never true:",
+          "statements": [
+            {
+              "text": "Handover in RRC_CONNECTED involves signaling between the source and target gNBs over the Xn interface",
+              "correct": "always"
+            },
+            {
+              "text": "The UE can receive scheduled data from the serving cell during a measurement gap",
+              "correct": "never"
+            },
+            {
+              "text": "Dual connectivity uses a single MAC entity shared across both nodes",
+              "correct": "never"
+            },
+            {
+              "text": "Carrier aggregation secondary cells (SCells) are maintained across handover without reconfiguration",
+              "correct": "never"
+            },
+            {
+              "text": "A UE in RRC_IDLE performs RNA (RAN Notification Area) updates to inform the network of its location",
+              "correct": "never"
+            },
+            {
+              "text": "Contention-free RACH is used at the target cell during connected-mode handover",
+              "correct": "always"
+            },
+            {
+              "text": "The A3 measurement event results in an immediate handover without gNB decision",
+              "correct": "never"
+            }
+          ],
+          "feedback": {
+            "correct": "Key principles: Xn-based preparation is fundamental to connected-mode HO. During measurement gaps, the receiver is retuned — no serving data reception. DC has separate MACs by definition. CA SCells are typically released at handover and must be reconfigured. RNA updates are exclusive to INACTIVE (IDLE uses tracking area updates). CFRA with dedicated preambles is standard for HO RACH. And A3 merely triggers a measurement report — the gNB decides whether to handover.",
+            "incorrect": "Common errors include: thinking RNA applies to IDLE (it's tracking area updates in IDLE); assuming A3 directly triggers handover (it only triggers a measurement report); and believing SCells survive handover (they are typically deactivated/released during HO and reconfigured after)."
+          }
+        }
+      ]
+    },
+    {
+      "type": "slider-estimation",
+      "tier": "challenge",
+      "stem": "In NR Release 15, what is the maximum number of component carriers that can be aggregated in the downlink using carrier aggregation?",
+      "unit": "carriers",
+      "correctValue": 16,
+      "acceptableRange": [
+        14,
+        18
+      ],
+      "sliderMin": 1,
+      "sliderMax": 32,
+      "feedback": {
+        "correct": "NR Release 15 supports aggregation of up to 16 component carriers in the downlink, each up to 400 MHz wide in FR2 or up to 100 MHz in FR1. This represents a significant increase from LTE's maximum of 5 component carriers and enables very high peak throughputs through bandwidth aggregation at a single gNB.",
+        "incorrect": "Students often underestimate this value by anchoring to LTE's 5-carrier maximum, or overestimate by confusing it with theoretical future releases. NR doubled and then some from LTE's limit, going from 5 to 16 component carriers. Remember: this aggregation happens at a single gNB under one MAC entity."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "How many distinct A-series measurement events (for intra-NR measurements) are defined in the 3GPP NR specifications?",
+          "unit": "events",
+          "correctValue": 6,
+          "acceptableRange": [
+            5,
+            7
+          ],
+          "sliderMin": 1,
+          "sliderMax": 15,
+          "feedback": {
+            "correct": "There are exactly 6 A-series events: A1 (serving above threshold), A2 (serving below threshold), A3 (neighbor better than serving by offset), A4 (neighbor above threshold), A5 (serving below threshold 1 AND neighbor above threshold 2), and A6 (neighbor better than SCell by offset). These cover the full range of intra-NR measurement triggers.",
+            "incorrect": "Students commonly forget A6 (the SCell-specific event) or confuse A-series with B-series events. The B-series (B1 and B2) are exclusively for inter-RAT measurements, not intra-NR. The 6 A-series events cover all meaningful combinations of absolute and relative threshold comparisons."
+          }
+        }
+      ]
+    },
+    {
+      "type": "boss",
+      "tier": "boss",
+      "stem": "A user is streaming high-definition video while driving at 120 km/h on a highway. Their UE is in RRC_CONNECTED with carrier aggregation active on two component carriers (PCell and one SCell). As the vehicle crosses a cell boundary region, the UE measures neighbor cells using SSB-RSRP and an A3 event triggers a measurement report. The gNB initiates handover to a target cell on a different frequency. Which of the following best describes the complete sequence of events and their implications?",
+      "options": [
+        "The source gNB prepares the target gNB via Xn, sends the UE a Handover Command containing a dedicated RACH preamble for the target, the UE performs contention-free RACH at the target cell, completes handover, and the SCell is released during handover and must be reconfigured at the new cell",
+        "The UE uses cell reselection to move to the better cell, automatically transfers its carrier aggregation configuration to the new cell, and sends a tracking area update to the AMF",
+        "The source gNB sends a Handover Command directly from the target gNB to the UE, the UE performs contention-based RACH at the target, and carrier aggregation is seamlessly maintained without reconfiguration",
+        "The UE enters RRC_INACTIVE state during the transition, performs an RNA update at the target cell, then returns to CONNECTED and re-establishes carrier aggregation"
+      ],
+      "correctIndex": 0,
+      "justifications": [
+        "The handover follows the standard preparation-command-RACH-complete chain: Xn-based preparation ensures the target is ready, CFRA with a dedicated preamble minimizes access delay at highway speed, and CA SCells are typically released because they are bound to the source gNB's single MAC entity",
+        "Cell reselection is the UE-autonomous mechanism designed specifically for high-speed mobility in CONNECTED state because it avoids network signaling overhead",
+        "Carrier aggregation SCells are maintained across handover because the CA configuration is stored in the UE's PDCP layer and is independent of the serving gNB",
+        "Transitioning through INACTIVE during handover is the standard procedure to ensure seamless mobility while conserving radio resources at the source cell"
+      ],
+      "correctJustificationIndex": 0,
+      "feedback": {
+        "correct": "This scenario integrates multiple concepts: SSB-based measurements (Ch. 4) feed the A3 event trigger, which initiates a measurement report to the gNB. The gNB executes the preparation-command-execute handover sequence over Xn. The UE performs contention-free RACH (Ch. 6) at the target using a dedicated preamble, minimizing delay — critical at 120 km/h. CA SCells are released because they are configured under the source gNB's single MAC entity; the target gNB must reconfigure CA after handover. A path switch in the core updates AMF/UPF routing.",
+        "incorrect": "Cell reselection is for IDLE/INACTIVE states, not CONNECTED — a streaming user is in CONNECTED with an active data session. The UE does not enter INACTIVE during handover; that would disrupt the video stream entirely. The Handover Command goes from target to source to UE (not directly from target to UE), and the RACH at the target is contention-free using a dedicated preamble, not contention-based.",
+        "wrongReason": "Students who correctly identify the handover sequence may incorrectly believe CA survives handover seamlessly. Since CA operates under a single MAC entity bound to one gNB, when the UE hands over to a new gNB, the SCell configuration from the old gNB is no longer valid. The new gNB must independently configure and activate SCells — this is why throughput often temporarily drops during and immediately after handover."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "A UE with dual connectivity (EN-DC) active is driving through a coverage transition zone where the NR SN (Secondary Node) coverage is fading while the LTE MN (Master Node) remains strong. The UE reports degrading NR signal quality. Which sequence of events most accurately describes what happens?",
+          "options": [
+            "An SCG failure or SN-triggered release occurs: the SN is released, the UE continues on the LTE MN without data interruption on the MCG bearer, and the MN may later add a new NR SN when coverage improves",
+            "The UE performs handover from the NR SN to the LTE MN, transitioning its entire connection to LTE and dropping all NR carriers permanently",
+            "The LTE MN triggers an A3-based handover of the NR SN to a different NR cell, and the UE performs RACH at the new NR SN while maintaining the LTE connection",
+            "The UE enters RRC_IDLE to perform cell reselection to a better NR cell, then re-establishes the EN-DC configuration from scratch"
+          ],
+          "correctIndex": 0,
+          "justifications": [
+            "DC's split-node architecture means SN failure or release does not break the MCG connection through the MN; the UE continues service on LTE while the network manages SN release and potential re-addition via SN addition procedures",
+            "Handover from SN to MN occurs because the NR leg carries all user data in EN-DC, and losing it requires a full handover procedure",
+            "A3 events trigger SN handover autonomously because the SN operates its own independent mobility management",
+            "Entering IDLE is required because the UE cannot modify its DC configuration while in CONNECTED state"
+          ],
+          "correctJustificationIndex": 0,
+          "feedback": {
+            "correct": "This scenario showcases DC's resilience advantage. Because the MN and SN have separate MAC entities and separate connections, losing the SN (NR leg) does not disrupt the MCG bearer through the LTE MN. The SN release procedure cleanly removes the NR leg, and data continues on LTE. The network can later re-add an NR SN when suitable coverage returns — this is the SN addition/modification/release lifecycle.",
+            "incorrect": "In EN-DC, the LTE MN maintains the primary connection and control plane. The UE never enters IDLE for this type of event — SCG failure handling is a CONNECTED-state procedure. The MN manages SN addition/release, and losing the SN doesn't require handover because the MCG remains intact.",
+            "wrongReason": "Students may correctly identify that the SN is released but incorrectly explain why — attributing it to handover mechanics rather than the DC architecture's inherent resilience. The key insight is that DC's separate MAC entities and independent bearers mean one leg can fail without affecting the other."
+          }
+        }
+      ]
+    },
+    {
+      "type": "two-stage",
+      "tier": "core",
+      "stem": "During connected-mode handover in NR, the target cell provides the UE with a dedicated RACH preamble. What type of random access does this enable, and why is it preferred for handover?",
+      "options": [
+        "Contention-Free Random Access (CFRA)",
+        "Contention-Based Random Access (CBRA)",
+        "Two-step RACH (Type B)",
+        "Scheduling Request-based access"
+      ],
+      "correctIndex": 0,
+      "justifications": [
+        "A dedicated preamble is reserved exclusively for this UE, so no other UE will transmit the same preamble simultaneously, eliminating collision risk and the contention resolution step, which reduces access latency during the time-critical handover procedure",
+        "Dedicated preambles ensure higher transmit power for the RACH attempt, which is critical when the UE is far from the target cell during handover",
+        "The two-step RACH procedure is automatically activated whenever a dedicated preamble is assigned, regardless of the access scenario",
+        "Dedicated preambles bypass the random access procedure entirely, allowing the UE to begin data transmission immediately without any RACH steps"
+      ],
+      "correctJustificationIndex": 0,
+      "feedback": {
+        "correct": "Contention-free RACH is used during handover because the dedicated preamble eliminates the risk of preamble collision with other UEs. This removes the need for the contention resolution step (Msg3/Msg4 in 4-step RACH), significantly reducing the time from Handover Command to successful access at the target cell — critical for minimizing handover interruption.",
+        "incorrect": "CBRA involves randomly selecting a preamble from a shared pool, risking collisions with other UEs. During handover, the target gNB explicitly assigns a reserved preamble to guarantee collision-free access. Two-step RACH is an optimization of the overall RACH procedure length, not something triggered by preamble dedication. The UE still performs RACH — a dedicated preamble does not skip RACH entirely.",
+        "wrongReason": "A student might correctly choose CFRA but attribute its benefit to transmit power rather than collision avoidance. The dedicated preamble's advantage is not about power levels — it's about reserving a unique sequence so the target gNB immediately knows which UE is accessing, eliminating contention resolution delay."
+      },
+      "difficulty": 2,
+      "isSpacedReview": true,
+      "sourceChapter": 6,
+      "variants": [
+        {
+          "stem": "In the 4-step RACH procedure, what is the primary purpose of Msg3 and Msg4 (the contention resolution phase)?",
+          "options": [
+            "To resolve collisions when multiple UEs selected the same preamble",
+            "To establish timing advance for the UE",
+            "To assign a dedicated preamble for future access attempts",
+            "To transmit the UE's first uplink data payload"
+          ],
+          "correctIndex": 0,
+          "justifications": [
+            "In CBRA, multiple UEs may randomly choose the same preamble in Msg1, so Msg3 (UE identity) and Msg4 (network confirmation) are needed to ensure only one UE is granted access per preamble — this is why CFRA can skip this phase",
+            "Msg3 and Msg4 are primarily used to fine-tune the timing advance value that was coarsely estimated from Msg2",
+            "Contention resolution is required even in CFRA to verify the UE's identity before granting access",
+            "Msg3 carries the UE's security credentials, and Msg4 provides encryption keys for the connection"
+          ],
+          "correctJustificationIndex": 0,
+          "feedback": {
+            "correct": "Contention resolution exists because CBRA preambles are shared — two UEs might pick the same one. Msg3 carries a UE-specific identity (like C-RNTI or a random value), and Msg4 echoes it back so each UE can confirm whether it won the contention. This phase is unnecessary in CFRA because dedicated preambles are unique per UE.",
+            "incorrect": "Timing advance is established in Msg2 (RAR), not through contention resolution. Msg3/Msg4 are specifically about resolving collisions. In CFRA, no contention resolution is needed because the preamble is reserved — this is exactly why handover RACH uses CFRA to save time.",
+            "wrongReason": "Students may correctly identify collision resolution but confuse why CFRA skips it. It's not because CFRA UEs are pre-authenticated — it's because their preambles are unique, so collisions cannot occur in the first place."
+          }
+        }
+      ]
+    },
+    {
+      "type": "confidence-weighted",
+      "tier": "core",
+      "stem": "In an EN-DC (Option 3x) deployment, which node serves as the Master Node and terminates the control-plane connection to the core network?",
+      "options": [
+        "The LTE eNB is the Master Node and connects to the EPC's MME for control plane",
+        "The NR gNB is the Master Node and connects to the 5GC's AMF for control plane",
+        "Both nodes share the Master Node role and each independently connect to separate core networks",
+        "The NR gNB is the Master Node and connects to the EPC's MME for control plane"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "In EN-DC (E-UTRA–NR Dual Connectivity, Option 3x), the LTE eNB serves as the Master Node and anchors the control-plane connection to the EPC (specifically the MME). The NR gNB acts as the Secondary Node, providing additional user-plane capacity. This is the NSA architecture — the 5G Core is not involved; the EPC remains the core network.",
+        "incorrect": "A common mistake is placing the NR gNB as Master Node. In EN-DC, LTE is the anchor/master because it's the Non-Standalone deployment — 5G NR piggybacks on the existing LTE infrastructure and EPC. In NR-DC (SA architecture), the NR gNB would be the Master Node connecting to the 5GC. Don't confuse the two architectures."
+      },
+      "difficulty": 2,
+      "isSpacedReview": true,
+      "sourceChapter": 3,
+      "variants": [
+        {
+          "stem": "In an NR-DC (NR–NR Dual Connectivity) configuration under a Standalone 5G deployment, which node serves as the Master Node?",
+          "options": [
+            "An NR gNB connected to the 5GC (AMF) serves as the Master Node",
+            "An LTE eNB connected to the EPC (MME) serves as the Master Node",
+            "Both NR gNBs share Master Node responsibilities equally",
+            "The 5GC's AMF directly serves as the Master Node"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "In NR-DC under the SA architecture, one NR gNB serves as the Master Node (MN) and terminates the control-plane connection to the 5G Core via the AMF. The second NR gNB acts as the Secondary Node (SN), providing additional capacity. Unlike EN-DC, there is no LTE involvement — this is a pure 5G deployment.",
+            "incorrect": "NR-DC is an SA architecture, meaning it uses the 5G Core (not the EPC) and NR gNBs (not LTE eNBs). The AMF is a 5GC function that handles control plane, but it does not serve as a Master Node — the MN is always a RAN node (gNB or eNB)."
+          }
+        }
+      ]
+    },
+    {
+      "type": "assertion-reason",
+      "tier": "core",
+      "stem": "Evaluate the relationship between these two statements:",
+      "assertion": "In FR2 deployments, beam management procedures (P1, P2, P3) must operate continuously even when the UE is stationary.",
+      "reason": "FR2 millimeter-wave beams are extremely narrow, and even small environmental changes such as a person walking nearby or the UE being slightly rotated can cause beam misalignment.",
+      "correctRelationship": "both-true-reason-explains",
+      "feedback": {
+        "correct": "Both statements are true, and the reason explains the assertion. FR2 beams have very narrow beamwidths due to the high frequencies and large antenna arrays. This means the optimal beam pair can change not just from UE movement but from any change in the propagation environment — a passing person, a hand repositioning the phone, or even thermal effects on reflective surfaces. Continuous beam management is therefore necessary regardless of UE mobility.",
+        "incorrect": "Students sometimes think beam management is only needed during physical mobility. However, FR2's extremely narrow beams mean that even environmental changes in a static scenario can invalidate the current beam pair. The P1/P2/P3 procedures continuously scan, refine, and monitor beams to maintain alignment."
+      },
+      "difficulty": 2,
+      "isSpacedReview": true,
+      "sourceChapter": 11,
+      "variants": [
+        {
+          "stem": "Evaluate the relationship between these two statements:",
+          "assertion": "Beam failure recovery in NR is more critical in FR2 than in FR1 deployments.",
+          "reason": "FR1 sub-6 GHz signals use omnidirectional transmission and do not employ beamforming.",
+          "correctRelationship": "a-true-b-false",
+          "feedback": {
+            "correct": "The assertion is true — beam failure recovery is indeed more critical in FR2 because of the narrow beams and higher susceptibility to blockage. However, the reason is false. FR1 does use beamforming, particularly with massive MIMO antenna arrays; it just tends to use wider beams than FR2. FR1 is not omnidirectional — it simply has wider beam coverage that makes beam failure less frequent and less catastrophic.",
+            "incorrect": "Students often incorrectly believe FR1 does not use beamforming at all. While FR2's narrow beams make beam failure more likely and more severe, FR1 also employs beamforming (especially digital beamforming with massive MIMO). The difference is in beam width and the severity of failure consequences, not the presence or absence of beamforming."
+          }
+        }
+      ]
+    }
+  ]
+}

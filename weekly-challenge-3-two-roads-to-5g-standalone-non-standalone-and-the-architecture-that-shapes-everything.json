@@ -1,0 +1,442 @@
+{
+  "metadata": {
+    "chapterTitle": "Two Roads to 5G — Standalone, Non-Standalone, and the Architecture That Shapes Everything",
+    "weekNumber": 3,
+    "estimatedMinutes": 12
+  },
+  "questions": [
+    {
+      "type": "mcq",
+      "tier": "warmup",
+      "stem": "In a 5G Non-Standalone (NSA) deployment using Option 3x (EN-DC), which core network does the UE connect to?",
+      "options": [
+        "The legacy EPC (Evolved Packet Core)",
+        "The 5G Core (5GC)",
+        "Both the EPC and 5GC simultaneously",
+        "Neither — the gNB handles core functions locally"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "In NSA Option 3x, the UE connects to the EPC. The eNB is the Master Node and anchors the control plane to the MME/SGW/PGW of the legacy core. The 5G Core is not involved at all in this architecture.",
+        "incorrect": "A common misconception is that using 5G NR radio means you're connected to the 5G Core. In NSA, the radio is NR but the core remains the legacy EPC. The '5G' in NSA refers only to the radio access — not the core network."
+      },
+      "difficulty": 1,
+      "variants": [
+        {
+          "stem": "What fundamentally distinguishes a 5G Standalone (SA) deployment (Option 2) from a Non-Standalone (NSA) deployment (Option 3x)?",
+          "options": [
+            "SA connects the gNB directly to the 5G Core, while NSA routes through the legacy EPC via an LTE anchor",
+            "SA uses higher frequencies (mmWave only) while NSA uses sub-6 GHz",
+            "SA requires dual connectivity while NSA uses a single radio connection",
+            "SA is designed for enterprise use only while NSA serves consumers"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "The defining difference is the core network. SA (Option 2) connects the gNB directly to the 5GC with its service-based architecture (AMF, SMF, UPF). NSA (Option 3x) uses the LTE eNB as an anchor connected to the legacy EPC.",
+            "incorrect": "The SA vs NSA distinction is not about frequency bands or customer segments. Both can use the same NR frequencies. The critical difference is which core network — 5GC or EPC — handles the UE's control and user plane traffic."
+          }
+        }
+      ]
+    },
+    {
+      "type": "mcq",
+      "tier": "warmup",
+      "stem": "In EN-DC (E-UTRA–NR Dual Connectivity), which node serves as the Master Node (MN)?",
+      "options": [
+        "The eNB (LTE base station)",
+        "The gNB (NR base station)",
+        "Whichever node has the strongest signal to the UE",
+        "The role alternates dynamically based on traffic load"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "In EN-DC, the eNB always serves as the Master Node. It maintains the RRC connection and anchors the UE's control plane to the EPC. The gNB is the Secondary Node, added for additional data throughput over NR.",
+        "incorrect": "The Master Node role in EN-DC is not dynamic or signal-dependent — it is architecturally fixed. The 'E-UTRA' in EN-DC refers to the LTE eNB serving as Master Node, while the NR gNB is always the Secondary Node."
+      },
+      "difficulty": 1,
+      "variants": [
+        {
+          "stem": "In NR-DC (NR–NR Dual Connectivity), what types of nodes serve as the Master Node and Secondary Node?",
+          "options": [
+            "Both the Master Node and Secondary Node are gNBs",
+            "The Master Node is an eNB and the Secondary Node is a gNB",
+            "The Master Node is a gNB and the Secondary Node is an eNB",
+            "One is a gNB and the other is an ng-eNB"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "In NR-DC, both nodes are gNBs — unlike EN-DC where the eNB is the Master Node. NR-DC operates with the 5G Core, so both radio legs are NR, and one gNB is designated as the Master Node while the other is Secondary.",
+            "incorrect": "NR-DC is distinct from EN-DC precisely because it does not involve any LTE eNB. The name 'NR-DC' indicates both nodes use NR — meaning both are gNBs. The eNB as Master Node is the hallmark of EN-DC, not NR-DC."
+          }
+        }
+      ]
+    },
+    {
+      "type": "two-stage",
+      "tier": "core",
+      "stem": "A UE in an EN-DC (Option 3x) deployment wants to use 5G NR for high-speed data. What must happen before the NR leg becomes available?",
+      "options": [
+        "The UE must first complete a full LTE attach procedure",
+        "The UE must perform a direct random access on the gNB",
+        "The UE must register with the 5G Core (AMF) first",
+        "The gNB independently detects the UE and initiates the NR connection"
+      ],
+      "correctIndex": 0,
+      "justifications": [
+        "Because the eNB is the Master Node that controls the RRC connection and anchors the control plane to the EPC — the gNB can only be added as a Secondary Node after the LTE attach establishes this foundation",
+        "Because NR frequencies are higher than LTE and require LTE signal measurements to calibrate beam power before NR transmission can begin",
+        "Because the 5G Core must authenticate the UE through LTE security credentials before granting access to NR resources",
+        "Because the EPC requires the eNB to verify the gNB's backhaul capacity before dual connectivity is authorized"
+      ],
+      "correctJustificationIndex": 0,
+      "feedback": {
+        "correct": "In EN-DC, the LTE eNB is the Master Node that owns the RRC connection and interfaces with the EPC (MME). The gNB is a Secondary Node — it cannot independently serve the UE. The full LTE attach (including NAS authentication with the MME and bearer setup through SGW/PGW) must complete before the eNB can request the addition of the NR leg.",
+        "incorrect": "In EN-DC, the UE cannot go directly to the gNB or the 5G Core. The architecture mandates the eNB as the Master Node. There is no AMF involved (that's the 5GC, not the EPC), and the gNB cannot independently detect and serve the UE without the Master Node's coordination.",
+        "wrongReason": "Students often correctly identify that LTE attach comes first but misattribute the reason to frequency calibration or core authentication rather than the architectural reality: the eNB is the Master Node that controls the entire dual connectivity setup and is the only node with an RRC connection to the UE."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "An engineer observes that EN-DC phones always display an LTE connection indicator several seconds before a 5G NR indicator appears. What explains this mandatory sequence?",
+          "options": [
+            "The eNB must establish itself as Master Node with a full LTE attach before the gNB Secondary Node can be added",
+            "The gNB requires timing synchronization data that only the eNB can provide after an LTE connection",
+            "Regulatory rules require LTE fallback verification before NR activation in all markets",
+            "The UE's NR modem hardware takes longer to initialize than the LTE modem"
+          ],
+          "correctIndex": 0,
+          "justifications": [
+            "The EN-DC architecture designates the eNB as Master Node — it must complete the LTE attach (NAS with MME, RRC establishment, bearer setup) to create the control plane anchor before requesting gNB addition as a Secondary Node",
+            "The gNB needs the eNB's System Frame Number to align its own transmission timing, which is only available after the LTE connection is active",
+            "International roaming agreements require proof of LTE connectivity before NR spectrum can be allocated to a UE",
+            "The UE first powers up the lower-frequency LTE radio to conserve battery, then activates the NR radio only when high throughput is needed"
+          ],
+          "correctJustificationIndex": 0,
+          "feedback": {
+            "correct": "The delay is architecturally inherent, not a hardware or regulatory artifact. In EN-DC, the full LTE attach — RRC connection establishment, NAS authentication with the MME, and EPS bearer setup — must complete because the eNB is the Master Node. Only then can the eNB, via X2/Xn signaling, request the addition of the gNB Secondary Node.",
+            "incorrect": "The sequence is not caused by modem boot times, timing synchronization, or regulatory rules. It reflects the fundamental EN-DC architecture where the eNB is the Master Node — it must be fully operational before the Secondary Node (gNB) can be added to the UE's connection.",
+            "wrongReason": "Knowing that LTE comes first is the easy part. The hard part is understanding that this sequence is a structural requirement of the Master Node / Secondary Node architecture, not a side effect of hardware, timing, or regulation."
+          }
+        }
+      ]
+    },
+    {
+      "type": "assertion-reason",
+      "tier": "core",
+      "stem": "Evaluate the relationship between these two statements:",
+      "assertion": "Network slicing and URLLC capabilities are unavailable in NSA (Option 3x) deployments.",
+      "reason": "NSA deployments use the legacy EPC, which lacks the service-based architecture required to support these 5G-native features.",
+      "correctRelationship": "both-true-reason-explains",
+      "feedback": {
+        "correct": "Both statements are true, and the reason directly explains the assertion. Network slicing requires the 5GC's service-based architecture (particularly NSSF and the flexible AMF/SMF/UPF separation) to create and manage isolated network partitions. The EPC's monolithic MME/SGW/PGW architecture was never designed for this. Since NSA relies on the EPC, these capabilities are structurally impossible regardless of the NR radio capabilities.",
+        "incorrect": "A common error is thinking network slicing is a radio-layer feature that should work with any core. In reality, slicing requires core network orchestration — creating isolated virtual networks with independent control and user plane paths. The EPC cannot do this; only the 5GC's service-based architecture supports it. Both statements are true and causally linked."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "Evaluate the relationship between these two statements:",
+          "assertion": "In EN-DC, the UE's NAS signaling terminates at the MME rather than the AMF.",
+          "reason": "In EN-DC, the core network is the EPC, and the MME is the EPC entity responsible for mobility management and NAS termination.",
+          "correctRelationship": "both-true-reason-explains",
+          "feedback": {
+            "correct": "Both statements are true and the reason correctly explains the assertion. Since EN-DC uses the EPC as its core network, NAS messages from the UE travel through the eNB (Master Node) to the MME — the EPC's control plane entity. The AMF is the equivalent function in the 5GC, but it is not involved at all in EN-DC deployments.",
+            "incorrect": "Remember that the core network determines which control plane entity handles NAS. In EN-DC the core is the EPC, so the MME handles NAS. The AMF only exists in the 5GC (SA deployments). Both the assertion and reason are true, and they have a direct cause-effect relationship."
+          }
+        }
+      ]
+    },
+    {
+      "type": "confidence-weighted",
+      "tier": "core",
+      "stem": "Which 5G Core network function is responsible for session management — including establishing, modifying, and releasing PDU sessions — performing a role analogous to control-plane aspects of the SGW/PGW in the EPC?",
+      "options": [
+        "SMF (Session Management Function)",
+        "AMF (Access and Mobility Management Function)",
+        "UPF (User Plane Function)",
+        "AUSF (Authentication Server Function)"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "The SMF handles all session management in the 5GC. It manages PDU session lifecycle (establishment, modification, release), IP address allocation, and QoS policy enforcement — responsibilities that were split between SGW and PGW control plane functions in the EPC. The 5GC cleanly separates this from mobility management (AMF) and user plane forwarding (UPF).",
+        "incorrect": "Don't confuse the roles: the AMF handles access and mobility management (registration, connection management), the UPF handles actual data packet forwarding, and the AUSF handles authentication. Session management — the control plane function of setting up and tearing down data sessions — belongs to the SMF."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "In the legacy EPC, the MME handles control plane functions like mobility management and NAS signaling. Which 5G Core function takes over these specific responsibilities in an SA deployment?",
+          "options": [
+            "AMF (Access and Mobility Management Function)",
+            "SMF (Session Management Function)",
+            "UDM (Unified Data Management)",
+            "UPF (User Plane Function)"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "The AMF is the 5GC equivalent of the MME for mobility management and NAS termination. It handles UE registration, connection management, reachability, and mobility. However, unlike the MME, the AMF does not handle session management — that responsibility is cleanly separated into the SMF in the 5GC's service-based architecture.",
+            "incorrect": "The SMF handles session management (PDU sessions), not mobility management. The UDM stores subscriber data (similar to HSS). The UPF is a user plane entity. The AMF is the function that most directly maps to the MME's control plane role for access and mobility management."
+          }
+        }
+      ]
+    },
+    {
+      "type": "confidence-weighted",
+      "tier": "core",
+      "isSpacedReview": true,
+      "sourceChapter": 1,
+      "stem": "A UE is performing initial registration with the network, exchanging authentication and security setup messages. This signaling travels over which plane?",
+      "options": [
+        "Control plane",
+        "User plane",
+        "Both control plane and user plane simultaneously",
+        "A separate management plane distinct from both"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "Registration, authentication, and security setup are all control plane operations. The control plane carries signaling messages that manage the connection — establishing identity, negotiating security, and setting up resources. User plane traffic (actual data) only flows after the control plane procedures complete successfully.",
+        "incorrect": "The user plane carries actual application data (video, web browsing, etc.), not signaling. Registration and authentication are control plane activities — they manage and configure the connection rather than carrying user data. This distinction is fundamental and applies across both LTE and 5G NR architectures."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "After a UE has successfully registered and established a data session, it begins streaming video. The video packets travel over which plane?",
+          "options": [
+            "User plane",
+            "Control plane",
+            "Both planes — video uses control plane for signaling and user plane for data",
+            "A dedicated media plane separate from control and user planes"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "Video streaming data is user plane traffic. The user plane carries actual application data between the UE and the data network. The control plane was used earlier to set up the connection and session, but the actual data payload flows through the user plane path (via UPF in 5GC or SGW/PGW in EPC).",
+            "incorrect": "Once the session is established, application data like video flows through the user plane. The control plane handled the setup (registration, session establishment) but doesn't carry application data. There is no separate 'media plane' in 3GPP architecture — all application data is user plane."
+          }
+        }
+      ]
+    },
+    {
+      "type": "assertion-reason",
+      "tier": "core",
+      "isSpacedReview": true,
+      "sourceChapter": 1,
+      "stem": "Evaluate the relationship between these two statements:",
+      "assertion": "5G NR FR2 (mmWave) frequencies provide very high data rates but require dense cell deployments with many small cells.",
+      "reason": "Higher frequencies experience greater free-space path loss and are more easily attenuated by obstacles like buildings, foliage, and even human bodies, severely limiting coverage range per cell.",
+      "correctRelationship": "both-true-reason-explains",
+      "feedback": {
+        "correct": "Both statements are true and causally linked. FR2 operates at 24.25–52.6 GHz where propagation losses are dramatically higher than FR1 (sub-6 GHz). This means each mmWave cell covers a much smaller area, necessitating dense deployments. The high bandwidth available at these frequencies enables enormous data rates, but the physics of propagation at millimeter wavelengths directly causes the coverage limitation.",
+        "incorrect": "Both statements are individually true — FR2 does require dense deployments and higher frequencies do suffer greater path loss and obstacle attenuation. The reason directly explains why dense deployment is needed: limited coverage per cell due to propagation characteristics. Students sometimes think the dense deployment is about capacity rather than coverage, but coverage limitation is the primary driver."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "Evaluate the relationship between these two statements:",
+          "assertion": "5G NR FR1 (sub-6 GHz) is more widely deployed than FR2 for initial 5G coverage rollouts.",
+          "reason": "FR1 frequencies can reuse existing LTE cell site infrastructure because their propagation characteristics are similar to LTE bands.",
+          "correctRelationship": "both-true-reason-explains",
+          "feedback": {
+            "correct": "Both are true and the reason explains the assertion. FR1 bands (410 MHz–7.125 GHz) overlap with or are adjacent to existing LTE bands, so operators can deploy NR on existing towers and antennas with similar coverage footprints. This dramatically reduces the cost and time of initial rollout compared to FR2, which requires entirely new dense small-cell infrastructure.",
+            "incorrect": "FR1 is indeed more widely deployed for initial coverage, and infrastructure reuse is a major reason. The similar propagation characteristics of sub-6 GHz bands mean existing macro cell sites provide comparable coverage with NR as they did with LTE, making FR1 the practical choice for broad coverage rollouts."
+          }
+        }
+      ]
+    },
+    {
+      "type": "agreement-matrix",
+      "tier": "challenge",
+      "stem": "Classify each statement about 5G deployment architectures. Consider whether each is always true, sometimes true (depends on the architecture), or never true across SA (Option 2) and NSA (Option 3x) deployments:",
+      "statements": [
+        {
+          "text": "The UE can use 5G NR radio resources for data transfer",
+          "correct": "always"
+        },
+        {
+          "text": "The UE's NAS signaling terminates at an AMF",
+          "correct": "sometimes"
+        },
+        {
+          "text": "An LTE eNB serves as the Master Node for the UE's connection",
+          "correct": "sometimes"
+        },
+        {
+          "text": "Network slicing can be used to create isolated virtual network partitions",
+          "correct": "sometimes"
+        },
+        {
+          "text": "The UE must complete an LTE attach procedure before accessing NR",
+          "correct": "sometimes"
+        },
+        {
+          "text": "The UE's user plane data traverses the UPF in the 5G Core",
+          "correct": "sometimes"
+        },
+        {
+          "text": "The gNB communicates with the core network using 3GPP-defined interfaces",
+          "correct": "always"
+        }
+      ],
+      "feedback": {
+        "correct": "The key insight is that many features we associate with '5G' depend entirely on the deployment architecture. Both SA and NSA use NR radio and standardized interfaces (always true), but the core network determines everything else. NAS at AMF, network slicing, and UPF data routing only apply in SA (5GC). The LTE attach requirement and eNB as Master Node only apply in NSA (EPC). Recognizing what is architectural vs. universal is essential.",
+        "incorrect": "The most common error is treating 5G capabilities as universal when they are actually architecture-dependent. Network slicing and AMF termination require the 5GC (SA only). LTE attach and eNB Master Node are NSA-only requirements. Only the use of NR radio resources and standardized core interfaces apply universally. Think about which core network (5GC vs EPC) is involved to determine the answer."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "Classify each statement about how specific network entities behave. Consider whether each is always true, sometimes true, or never true across SA and NSA deployments:",
+          "statements": [
+            {
+              "text": "The gNB transmits 5G NR radio signals to the UE",
+              "correct": "always"
+            },
+            {
+              "text": "The MME handles the UE's mobility management",
+              "correct": "sometimes"
+            },
+            {
+              "text": "The gNB connects directly to the 5G Core without any LTE anchor dependency",
+              "correct": "sometimes"
+            },
+            {
+              "text": "The SMF manages the UE's PDU sessions",
+              "correct": "sometimes"
+            },
+            {
+              "text": "An X2 or Xn interface connects a Master Node and Secondary Node",
+              "correct": "sometimes"
+            },
+            {
+              "text": "The UE receives service entirely from a single radio access technology",
+              "correct": "sometimes"
+            },
+            {
+              "text": "The PGW is responsible for the UE's IP address allocation",
+              "correct": "sometimes"
+            }
+          ],
+          "feedback": {
+            "correct": "The only universal truth is that the gNB always transmits NR signals — that's what makes it '5G' at the radio level. Everything else depends on the architecture: MME and PGW operate in the EPC (NSA), SMF and direct gNB-to-5GC connection are SA features, dual connectivity interfaces exist only when MN/SN are configured, and single-RAT service only occurs in SA Option 2 without DC.",
+            "incorrect": "Most of these functions are tied to a specific core network. The MME and PGW belong to the EPC (NSA deployments), while the SMF belongs to the 5GC (SA). Dual connectivity (and its MN/SN interfaces) applies to NSA and DC scenarios only. Only the gNB providing NR radio is truly universal across all 5G deployments."
+          }
+        }
+      ]
+    },
+    {
+      "type": "slider-estimation",
+      "tier": "challenge",
+      "stem": "The 5G Core (5GC) service-based architecture defines multiple network functions. The chapter names five (AMF, SMF, UPF, AUSF, UDM), but 3GPP Release 15 defines additional NFs including NRF, NSSF, NEF, PCF, and AF. Estimate the total number of distinct network functions defined in the Release 15 5GC service-based architecture.",
+      "unit": "network functions",
+      "correctValue": 10,
+      "acceptableRange": [
+        8,
+        12
+      ],
+      "sliderMin": 3,
+      "sliderMax": 25,
+      "feedback": {
+        "correct": "3GPP Release 15 defines approximately 10 core network functions in the 5GC SBA: AMF, SMF, UPF, AUSF, UDM, NRF (Network Repository Function), NSSF (Network Slice Selection Function), NEF (Network Exposure Function), PCF (Policy Control Function), and AF (Application Function). This decomposition enables the flexible, microservices-based architecture that powers features like network slicing — a key advantage over the EPC's more monolithic design.",
+        "incorrect": "Students tend to underestimate because the chapter only names five NFs explicitly. However, the full 5GC SBA includes discovery (NRF), slice selection (NSSF), policy (PCF), exposure (NEF), and application (AF) functions beyond the core five. Students who overestimate may be counting later Release 16/17 additions like NWDAF or counting sub-functions as separate NFs."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "The EPC (Evolved Packet Core) used in NSA deployments has a more traditional architecture compared to the 5GC's service-based design. Estimate the total number of major network entities that make up the core EPC architecture (including control plane, user plane, subscriber data, and policy entities).",
+          "unit": "network entities",
+          "correctValue": 5,
+          "acceptableRange": [
+            4,
+            6
+          ],
+          "sliderMin": 1,
+          "sliderMax": 15,
+          "feedback": {
+            "correct": "The EPC consists of approximately 5 major entities: MME (Mobility Management Entity), SGW (Serving Gateway), PGW (PDN Gateway), HSS (Home Subscriber Server), and PCRF (Policy and Charging Rules Function). This more compact, monolithic design contrasts sharply with the 5GC's ~10 NFs, illustrating how the 5GC decomposed EPC functions into finer-grained, independently scalable services.",
+            "incorrect": "Students familiar with only the three entities mentioned most often (MME, SGW, PGW) tend to underestimate, forgetting the HSS for subscriber data and PCRF for policy control. Those who overestimate may be counting sub-components or confusing EPC entities with RAN elements like the eNB."
+          }
+        }
+      ]
+    },
+    {
+      "type": "mcq",
+      "tier": "challenge",
+      "isSpacedReview": true,
+      "sourceChapter": 1,
+      "stem": "In the 5G NR protocol stack, NAS (Non-Access Stratum) messages travel between the UE and the core network. Which protocol layer on the radio interface is responsible for carrying these NAS messages across the air interface to the base station?",
+      "options": [
+        "RRC (Radio Resource Control)",
+        "PDCP (Packet Data Convergence Protocol)",
+        "MAC (Medium Access Control)",
+        "RLC (Radio Link Control)"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "NAS messages are encapsulated within RRC messages for transport over the radio interface. RRC is the highest control plane protocol in the access stratum — it handles connection management, measurement configuration, and serves as the carrier for NAS messages between the UE and the base station (eNB or gNB), which then forwards them to the core network.",
+        "incorrect": "While PDCP, RLC, and MAC are all part of the protocol stack that processes the data, it is the RRC layer that actually encapsulates and carries NAS messages. Think of it as nested envelopes: NAS messages are placed inside RRC messages, which then pass down through PDCP → RLC → MAC → PHY for transmission. The RRC layer is the NAS message's direct carrier on the air interface."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "A UE needs to send a registration request to the core network. At the radio interface, this NAS message must be encapsulated within a message from which access stratum protocol layer before transmission?",
+          "options": [
+            "RRC (Radio Resource Control)",
+            "PHY (Physical layer)",
+            "SDAP (Service Data Adaptation Protocol)",
+            "MAC (Medium Access Control)"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "NAS messages such as registration requests are encapsulated in RRC messages (specifically within an RRCSetupComplete or ULInformationTransfer message). RRC is the access stratum protocol that bridges between NAS signaling and the lower radio layers, providing the transport mechanism for NAS PDUs across the air interface.",
+            "incorrect": "The PHY layer deals with modulation and RF transmission, SDAP handles QoS flow mapping for user plane data, and MAC handles scheduling and multiplexing. None of these directly encapsulate NAS messages. RRC is the control plane protocol that carries NAS signaling over the radio interface."
+          }
+        }
+      ]
+    },
+    {
+      "type": "boss",
+      "tier": "boss",
+      "stem": "A factory operator contracts with a mobile network operator to provide ultra-reliable low-latency communication (URLLC) for robotic control on their factory floor. The operator's current nationwide network is an EN-DC (Option 3x) deployment using LTE as the anchor with NR for added throughput. The factory requires guaranteed sub-10ms latency with an isolated network slice. What must the operator do, and why?",
+      "options": [
+        "Deploy a Standalone (Option 2) network with the 5G Core for the factory, because URLLC and network slicing require the 5GC's service-based architecture which is unavailable in EN-DC",
+        "Upgrade the gNB Secondary Nodes near the factory with URLLC-capable software, since URLLC is a radio-layer feature independent of the core network",
+        "Reconfigure EN-DC to make the gNB the Master Node instead of the eNB, enabling 5G-native features while keeping the existing EPC",
+        "Add more NR cells around the factory to densify coverage, reducing latency through shorter transmission distances in the existing EN-DC architecture"
+      ],
+      "correctIndex": 0,
+      "justifications": [
+        "URLLC requires guaranteed QoS that depends on network slicing, and slicing requires the 5GC (AMF/SMF/UPF) with its service-based architecture to create isolated network partitions — the EPC's MME/SGW/PGW architecture used in EN-DC cannot support slicing or the end-to-end QoS orchestration URLLC demands",
+        "URLLC is defined in the NR radio specifications and can be activated on any gNB regardless of whether it connects to the EPC or 5GC, so only a radio upgrade is necessary",
+        "The latency bottleneck in EN-DC is the eNB Master Node adding an extra hop — removing it by switching to gNB as Master Node solves the latency problem while preserving the existing core",
+        "Network slicing is a radio resource partitioning feature that works at the MAC scheduler level, so it can be enabled in EN-DC by configuring dedicated radio resources for the factory"
+      ],
+      "correctJustificationIndex": 0,
+      "feedback": {
+        "correct": "This question requires synthesizing three concepts: (1) EN-DC uses the EPC, not the 5GC; (2) network slicing requires the 5GC's service-based architecture; (3) URLLC's guaranteed QoS depends on end-to-end network orchestration including slicing. The factory's requirements are structurally impossible in EN-DC — not because of radio limitations, but because the EPC lacks the architectural capability to create isolated slices with guaranteed latency. Only SA (Option 2) with the 5GC can deliver this.",
+        "incorrect": "The key insight is that URLLC and network slicing are not radio-layer features — they require end-to-end orchestration by the 5G Core. In EN-DC, the core is the EPC (MME/SGW/PGW), which was never designed for slicing or per-slice QoS guarantees. You cannot switch Master Node roles in EN-DC (the eNB is architecturally fixed as MN), and cell densification alone cannot guarantee the latency and isolation the factory requires.",
+        "wrongReason": "Students sometimes correctly identify that SA is needed but pick a justification focused on a single aspect — like radio latency reduction or removing the eNB hop. The real reason spans multiple architectural layers: the EPC fundamentally cannot support network slicing, and without slicing, there is no mechanism for guaranteed URLLC QoS isolation. The answer requires understanding the connection between core network architecture, slicing capability, and URLLC requirements."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "A hospital wants a private 5G network slice for remote surgery, requiring both ultra-low latency and complete traffic isolation from public users. Their current mobile operator runs EN-DC (Option 3x) nationally. A vendor proposes simply dedicating some NR carriers at nearby cell sites for the hospital. Why is this proposal insufficient, and what architecture is actually needed?",
+          "options": [
+            "The proposal fails because network slicing requires the 5G Core — the operator must deploy SA (Option 2) with the 5GC to enable true slice isolation for the hospital",
+            "The proposal is technically correct — dedicating NR carriers in EN-DC provides equivalent isolation to network slicing",
+            "The proposal fails because the hospital needs FR2 (mmWave) frequencies, which cannot be used in EN-DC mode",
+            "The proposal works for isolation but not latency — adding a local UPF cache at the hospital site within the existing EN-DC architecture would solve the latency requirement"
+          ],
+          "correctIndex": 0,
+          "justifications": [
+            "True network slicing creates end-to-end isolated virtual networks with independent AMF/SMF/UPF instances per slice — this requires the 5GC's service-based architecture, which the EPC used in EN-DC cannot provide. Dedicating radio carriers provides some RF isolation but no core network isolation for control plane, user plane routing, or QoS guarantees",
+            "Dedicated NR carriers provide complete isolation because all 5G traffic is handled at the radio layer, and the EPC simply forwards packets without needing to distinguish between slices",
+            "EN-DC's latency problem is caused by the X2 interface delay between eNB and gNB, and deploying a local UPF eliminates this by routing traffic locally",
+            "Network slicing is a marketing term for Quality of Service classes, which the EPC already supports through QCI values in the SGW/PGW"
+          ],
+          "correctJustificationIndex": 0,
+          "feedback": {
+            "correct": "Remote surgery demands both latency guarantees and traffic isolation — two properties that require true network slicing. Slicing is an end-to-end concept: isolated AMF, SMF, and UPF instances per slice, with independent control and user plane paths. The EPC in EN-DC has no slicing capability — its MME/SGW/PGW serve all users through shared infrastructure. Only SA with the 5GC can instantiate the per-slice network functions the hospital needs.",
+            "incorrect": "Dedicating radio carriers is not network slicing. True slicing provides isolation at the core network level — separate AMF/SMF/UPF instances, independent routing, and per-slice QoS orchestration. The EPC cannot support this. A local UPF also doesn't help because the EPC doesn't have UPFs — it has SGW/PGW, and adding 5GC elements to an EPC architecture isn't how EN-DC works. SA (Option 2) with the 5GC is required.",
+            "wrongReason": "Students may correctly identify that SA is needed but wrongly justify it by focusing on radio-layer differences. The critical chain is: remote surgery needs guaranteed isolation → isolation needs network slicing → slicing needs the 5GC service-based architecture → 5GC requires SA deployment. Each link in this chain involves a different chapter concept."
+          }
+        }
+      ]
+    }
+  ]
+}

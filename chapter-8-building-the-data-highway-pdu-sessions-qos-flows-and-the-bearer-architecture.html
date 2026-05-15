@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Building the Data Highway — PDU Sessions, QoS Flows, and the Bearer Architecture</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=system-ui,+-apple-system,+sans-serif:wght@400;600;700&family='Georgia',+'Times+New+Roman',+serif:ital,wght@0,400;0,600;1,400&display=swap');
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --page-bg: #0f0f1a;
+    --card-bg: #1a1a2e;
+    --elevated: #252540;
+    --accent: #8b5cf6;
+    --accent-light: #a78bfa;
+    --warm: #f59e0b;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --success: #22c55e;
+    --heading-font: 'system-ui, -apple-system, sans-serif', Georgia, serif;
+    --body-font: ''Georgia', 'Times New Roman', serif', system-ui, sans-serif;
+  }
+
+  body {
+    background: var(--page-bg);
+    color: var(--text-primary);
+    font-family: var(--body-font);
+    line-height: 1.8;
+    font-size: 1.05rem;
+  }
+
+  #progress-bar {
+    position: fixed; top: 0; left: 0; height: 3px; z-index: 100;
+    background: linear-gradient(90deg, var(--accent), var(--accent-light));
+    width: 0%; transition: width 0.2s ease;
+  }
+
+  .container {
+    max-width: 800px; margin: 0 auto; padding: 3rem 1.5rem 4rem;
+  }
+
+  .chapter-header {
+    text-align: center; margin-bottom: 3rem; padding-bottom: 2rem;
+    border-bottom: 1px solid #8b5cf620;
+  }
+  .chapter-label {
+    display: inline-block; font-family: var(--heading-font);
+    font-size: 0.8rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 0.75rem;
+  }
+  .chapter-title {
+    font-family: var(--heading-font); font-size: 2.4rem; font-weight: 700;
+    color: var(--text-primary); line-height: 1.2; margin-bottom: 0.75rem;
+  }
+  .chapter-subtitle {
+    font-size: 1.05rem; color: var(--text-secondary); font-style: italic; max-width: 600px; margin: 0 auto;
+  }
+
+  .hook-box {
+    background: var(--card-bg); border-radius: 12px; padding: 1.75rem;
+    border-left: 3px solid var(--accent); margin-bottom: 2.5rem;
+    box-shadow: 0 4px 24px #8b5cf60d;
+  }
+
+  h2 {
+    font-family: var(--heading-font); font-size: 1.6rem; font-weight: 700;
+    color: var(--text-primary); margin: 2.5rem 0 1rem;
+    padding-bottom: 0.5rem; border-bottom: 2px solid #8b5cf630;
+  }
+  h3 {
+    font-family: var(--heading-font); font-size: 1.25rem; font-weight: 600;
+    color: var(--accent-light); margin: 2rem 0 0.75rem;
+  }
+
+  p { margin-bottom: 1.25rem; color: var(--text-primary); }
+
+  .key-term {
+    background: #f59e0b1a; padding: 2px 6px; border-radius: 4px;
+    color: var(--warm); font-weight: 600;
+  }
+
+  .callout {
+    background: var(--elevated); border-radius: 8px; padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0; border-left: 3px solid var(--accent);
+  }
+  .callout-label {
+    font-size: 0.8rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--accent); margin-bottom: 0.5rem;
+  }
+  .callout p { margin-bottom: 0; color: var(--text-secondary); }
+
+  blockquote {
+    border-left: 3px solid var(--accent); padding: 0.75rem 1.25rem;
+    margin: 1.5rem 0; background: var(--card-bg); border-radius: 0 8px 8px 0;
+  }
+  blockquote p { color: var(--text-secondary); margin-bottom: 0; }
+
+  ul, ol { padding-left: 1.5rem; margin-bottom: 1.25rem; }
+  li { margin-bottom: 0.5rem; color: var(--text-primary); }
+
+  .widget-container {
+    background: var(--card-bg); border: 1px solid #8b5cf620;
+    border-radius: 12px; padding: 1.5rem; margin: 2rem 0;
+    box-shadow: 0 4px 24px #8b5cf60d;
+  }
+
+  .widget-container input[type="range"] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+    border-radius: 3px; background: var(--elevated); outline: none; cursor: pointer;
+  }
+  .widget-container input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 18px; height: 18px;
+    border-radius: 50%; background: var(--accent); cursor: pointer;
+    border: 2px solid var(--accent-light); box-shadow: 0 2px 6px #8b5cf640;
+  }
+  .widget-container input[type="range"]::-moz-range-thumb {
+    width: 18px; height: 18px; border-radius: 50%; background: var(--accent);
+    cursor: pointer; border: 2px solid var(--accent-light); box-shadow: 0 2px 6px #8b5cf640;
+  }
+  .widget-container input[type="range"]::-moz-range-track {
+    height: 6px; border-radius: 3px; background: var(--elevated);
+  }
+  .widget-container button {
+    background: var(--accent); color: #fff; border: none; border-radius: 6px;
+    padding: 0.5rem 1rem; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    font-family: var(--body-font); transition: opacity 0.15s;
+  }
+  .widget-container button:hover { opacity: 0.85; }
+  .widget-container select,
+  .widget-container input[type="text"],
+  .widget-container input[type="number"] {
+    background: var(--elevated); color: var(--text-primary); border: 1px solid #8b5cf630;
+    border-radius: 6px; padding: 0.4rem 0.75rem; font-size: 0.9rem;
+    font-family: var(--body-font); outline: none;
+  }
+  .widget-container select:focus,
+  .widget-container input[type="text"]:focus,
+  .widget-container input[type="number"]:focus { border-color: var(--accent); }
+  .widget-container label {
+    color: var(--text-secondary); font-size: 0.9rem; display: block; margin-bottom: 0.35rem;
+  }
+
+  .widget-container ::-webkit-scrollbar { width: 8px; height: 8px; }
+  .widget-container ::-webkit-scrollbar-track { background: var(--elevated); border-radius: 4px; }
+  .widget-container ::-webkit-scrollbar-thumb { background: #8b5cf650; border-radius: 4px; }
+  .widget-container ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  .takeaways {
+    background: var(--card-bg); border-radius: 12px; padding: 1.75rem;
+    margin: 2.5rem 0; border: 1px solid #8b5cf630;
+    box-shadow: 0 4px 24px #8b5cf60d;
+  }
+  .takeaways h2 { border-bottom: none; margin-top: 0; padding-bottom: 0; }
+  .takeaways ul { list-style: none; padding-left: 0; }
+  .takeaways li { padding-left: 1.5rem; position: relative; margin-bottom: 0.75rem; }
+  .takeaways li::before {
+    content: '✓'; position: absolute; left: 0; color: var(--success); font-weight: 700;
+  }
+
+  .looking-ahead {
+    background: linear-gradient(135deg, #8b5cf610, #a78bfa10);
+    border-radius: 12px; padding: 1.5rem; margin: 2rem 0;
+    border: 1px solid #8b5cf620;
+  }
+
+  .references {
+    border-top: 2px solid #8b5cf630; margin-top: 3rem; padding-top: 1.5rem;
+  }
+  .references h2 { font-size: 1.2rem; margin-top: 0; border-bottom: none; }
+  .references p {
+    font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6;
+    padding-left: 2em; text-indent: -2em; margin-bottom: 0.5rem;
+  }
+  .references a { color: var(--accent-light); text-decoration: none; }
+  .references a:hover { text-decoration: underline; }
+
+  .section-divider {
+    height: 1px; border: none; margin: 2.5rem auto;
+    background: linear-gradient(90deg, transparent, #8b5cf640, transparent);
+  }
+
+  @media (max-width: 640px) {
+    .container { padding: 2rem 1rem; }
+    .chapter-title { font-size: 1.8rem; }
+    h2 { font-size: 1.35rem; }
+  }
+</style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <div class="container">
+    <header class="chapter-header">
+      <div class="chapter-label">Class 8</div>
+      <h1 class="chapter-title">Building the Data Highway — PDU Sessions, QoS Flows, and the Bearer Architecture</h1>
+      <p class="chapter-subtitle">How the network constructs a complete end-to-end data path from your phone to the internet — and guarantees different traffic gets the treatment it deserves</p>
+    </header>
+
+    <div class="hook-box">
+      <p>You open your phone after connecting to a new 5G network. The signal bars are full, the "5G" icon glows confidently in the status bar, and you've passed through all the security checks. You tap your browser — and nothing loads. You try a video call — silence. The phone is <em>registered</em> on the network, authenticated, and secured with encryption, but not a single IP packet can flow. Something is still missing.</p>
+      <p>What's missing is the <strong>data highway</strong> itself. Registration told the network who you are. Security ensured nobody can eavesdrop. But neither process actually built the tunnel through which your data travels from the phone, across the air interface, through the core network, and out to the internet. That tunnel — formally called a <em>PDU session</em> — is the subject of this chapter. It is the final piece of infrastructure that transforms "connected to the network" into "connected to the world."</p>
+    </div>
+
+    <h2>The Missing Link: From Registered to Data-Ready</h2>
+
+    <p>Recall the journey so far. After power-on and cell search (Chapters 1–4), the UE acquired system information and performed random access to establish a radio connection. Through Chapters 5–7, it completed registration with the AMF and negotiated mutual authentication and NAS-level security. At this point, the UE has an active <span class="key-term">RRC connection</span> to the gNB and a <span class="key-term">NAS signaling connection</span> to the AMF. But crucially, no user-plane tunnel exists. There is no IP address assigned, no path to the User Plane Function (UPF), and no data radio bearer configured for carrying IP traffic.</p>
+
+    <p>The separation is by design. The 5G system architecture (3GPP TS 23.501) decouples control-plane signaling from user-plane data forwarding — a principle called <span class="key-term">Control and User Plane Separation (CUPS)</span> (Rinaldi et al., 2021). This means registration and session management are handled by different network functions: the AMF manages registration and mobility, while the <span class="key-term">Session Management Function (SMF)</span> orchestrates the data path. The phone must explicitly request a data connection, and the SMF must build it piece by piece.</p>
+
+    <hr class="section-divider">
+
+    <h2>PDU Session Establishment: The Complete Signaling Flow</h2>
+
+    <p>A <span class="key-term">PDU session</span> is the logical association between a UE and a Data Network (DN) that provides an end-to-end user-plane path for IP packets (3GPP TS 23.501, 2023). Establishing one involves a carefully orchestrated sequence of messages across multiple interfaces. Let's trace every step.</p>
+
+    <h3>Step 1: The UE Requests a Session</h3>
+
+    <p>The process begins when the UE sends a <span class="key-term">NAS PDU Session Establishment Request</span> message. This NAS message is encapsulated within an RRC UL Information Transfer and carried over the existing signaling radio bearer (SRB) to the gNB, which forwards it to the AMF via the N2 interface. The request includes the desired PDU session type (typically IPv4, IPv6, or IPv4v6), the requested <span class="key-term">S-NSSAI</span> (Single Network Slice Selection Assistance Information) identifying which network slice should serve the session, and a DNN (Data Network Name) — conceptually similar to LTE's APN (Dominato et al., 2021).</p>
+
+    <h3>Step 2: SMF Selection and IP Allocation</h3>
+
+    <p>The AMF examines the S-NSSAI and DNN to select an appropriate SMF instance. In a sliced network, different slices may be served by different SMF instances, each optimized for particular traffic characteristics (IEEE SDN Newsletter, 2017). The AMF forwards the session request to the selected SMF via the N11 interface. The SMF then performs several critical tasks: it authenticates the session request against subscription data (retrieved from the UDM), selects a <span class="key-term">User Plane Function (UPF)</span> to serve as the data-plane anchor, and allocates an IP address for the UE from the appropriate pool.</p>
+
+    <h3>Step 3: N4 Session Establishment with the UPF</h3>
+
+    <p>The SMF communicates with the selected UPF over the <span class="key-term">N4 interface</span> using the PFCP (Packet Forwarding Control Protocol). It installs forwarding rules — specifically, Packet Detection Rules (PDRs) and Forwarding Action Rules (FARs) — that tell the UPF how to handle packets for this session. These rules specify which <span class="key-term">GTP-U tunnels</span> to use, which QoS enforcement policies to apply, and how to route packets between the N3 interface (toward the gNB) and the N6 interface (toward the data network) (Homma et al., 2019).</p>
+
+    <h3>Step 4: N2 Resource Setup and DRB Configuration</h3>
+
+    <p>The SMF sends an N2 SM Information message back to the AMF, which triggers the AMF to send an <span class="key-term">N2 PDU Session Resource Setup Request</span> to the gNB. This message contains the GTP-U tunnel endpoint identifiers (TEIDs) for the UPF side of the N3 tunnel, along with the QoS profile for each QoS flow in the session. The gNB now establishes one or more <span class="key-term">Data Radio Bearers (DRBs)</span> over the air interface to the UE, maps the QoS flows to these DRBs, creates its own GTP-U tunnel endpoint toward the UPF, and responds with its TEIDs.</p>
+
+    <h3>Step 5: Path Complete</h3>
+
+    <p>The gNB sends an RRC Reconfiguration message to the UE, establishing the DRBs and providing the UE with QoS flow-to-DRB mapping rules. The UE acknowledges, and the AMF relays the NAS PDU Session Establishment Accept to the UE (containing the allocated IP address). At this moment — and only at this moment — the complete bidirectional data path is ready: UE ↔ gNB (DRB over air interface), gNB ↔ UPF (GTP-U tunnel over N3), UPF ↔ DN (N6 interface) (Dominato et al., 2021).</p>
+
+    <div class="callout">
+      <div class="callout-label">Think About It</div>
+      <p>Why does the 5G architecture use separate network functions (AMF and SMF) for registration and session management, rather than combining them as LTE's MME did? Consider what advantages this gives for network slicing and independent scaling.</p>
+    </div>
+
+    <div class="widget-container" id="widget-data-path">
+      <h3 style="color: var(--accent-light); margin-top: 0;">🔧 End-to-End Data Path Builder</h3>
+      <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">Click "Establish PDU Session" to build the data highway step by step. Once established, send a packet and watch it traverse the layers. Add a second QoS flow to see differentiated treatment.</p>
+      <div id="dpb-display" style="min-height: 320px; position: relative;"></div>
+      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem;">
+        <button id="dpb-establish">Establish PDU Session</button>
+        <button id="dpb-send" disabled>Send Packet</button>
+        <button id="dpb-addflow" disabled>Add QoS Flow (Voice)</button>
+        <button id="dpb-reset">Reset</button>
+      </div>
+      <div id="dpb-log" style="margin-top: 0.75rem; font-size: 0.82rem; color: var(--text-muted); max-height: 120px; overflow-y: auto; padding: 0.5rem; background: var(--elevated); border-radius: 6px;"></div>
+      <div id="dpb-tooltip" style="display:none; position:absolute; background: var(--elevated); border: 1px solid var(--accent); border-radius: 6px; padding: 0.5rem 0.75rem; font-size: 0.8rem; color: var(--text-secondary); z-index:10; pointer-events:none; max-width:250px;"></div>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>GTP-U Tunneling: The Core Network Plumbing</h2>
+
+    <p>The user-plane connection between the gNB and the UPF relies on <span class="key-term">GTP-U (GPRS Tunneling Protocol – User Plane)</span> tunnels running over the N3 interface. Each tunnel is identified by a <span class="key-term">TEID (Tunnel Endpoint Identifier)</span> — a 32-bit number that uniquely identifies one end of a tunnel at a given network node. A complete bidirectional tunnel requires a pair of TEIDs: one assigned by the gNB (for downlink) and one by the UPF (for uplink) (Homma et al., 2019).</p>
+
+    <p>When the gNB receives an IP packet from the UE over a DRB, it encapsulates the packet into a GTP-U header (carrying the appropriate TEID), wraps that in UDP, and sends it over the N3 IP transport network to the UPF. The UPF strips the GTP-U header and forwards the raw IP packet toward the data network via the N6 interface. In the downlink direction, the process reverses: the UPF receives packets from the internet, matches them against its PDRs, encapsulates them in GTP-U with the gNB's TEID, and sends them over N3 (Rinaldi et al., 2021).</p>
+
+    <p>This tunneling architecture means the UE's IP address is completely hidden from the transport network between gNB and UPF. The outer IP headers use the gNB's and UPF's transport addresses. This decoupling is essential for mobility — when the UE moves to a new gNB, only the GTP-U tunnel endpoints need updating, not the UE's application-layer IP address.</p>
+
+    <hr class="section-divider">
+
+    <h2>The QoS Revolution: From LTE Bearers to 5G Flows</h2>
+
+    <p>One of the most significant architectural differences between LTE and 5G NR is the Quality of Service model. In LTE, the <em>bearer</em> was the fundamental unit of QoS: each EPS bearer had a single QoS profile, and different services required separate dedicated bearers — each demanding its own signaling procedure to establish. This was rigid and didn't scale well as the number of distinct services grew.</p>
+
+    <p>5G NR introduces a <span class="key-term">flow-based QoS model</span>. Within a single PDU session, multiple <span class="key-term">QoS flows</span> can coexist, each identified by a <span class="key-term">QoS Flow Identifier (QFI)</span> — a 6-bit value (0–63) carried in packet headers. Each QoS flow is associated with a <span class="key-term">5QI (5G QoS Identifier)</span>, a standardized index that maps to a specific set of QoS characteristics (3GPP TS 23.501, 2023). The SFI-affiliated authors (2025) note that this flow-based model is "the critical adaptation layer enabling heterogeneous traffic (eMBB, URLLC, IIoT) to coexist" within a unified framework.</p>
+
+    <h3>5QI: The QoS Blueprint</h3>
+
+    <p>Each <span class="key-term">5QI</span> value defines a standardized combination of parameters:</p>
+
+    <ul>
+      <li><strong>Resource Type:</strong> <span class="key-term">GBR (Guaranteed Bit Rate)</span> flows receive a guaranteed minimum data rate from the network — essential for voice calls and live video. <span class="key-term">Non-GBR</span> flows compete for available bandwidth — suitable for web browsing and email.</li>
+      <li><strong>Priority Level:</strong> A numerical priority (1 = highest) that determines scheduling preference at the gNB.</li>
+      <li><strong>Packet Delay Budget (PDB):</strong> The maximum allowable one-way delay between the UE and the UPF — for example, 20 ms for conversational voice (5QI 1) versus 300 ms for buffered video streaming (5QI 6).</li>
+      <li><strong>Packet Error Rate (PER):</strong> The target upper bound on the fraction of packets lost — 10⁻² for voice versus 10⁻⁶ for mission-critical control messages.</li>
+    </ul>
+
+    <p>The 3GPP specification defines over 20 standardized 5QI values, each tuned for a particular traffic class. For instance, 5QI 1 (GBR, priority 2, 100 ms PDB, 10⁻² PER) is designed for conversational voice, while 5QI 9 (non-GBR, priority 9, 300 ms PDB, 10⁻⁶ PER) serves general TCP-based applications like web browsing (3GPP TS 23.501, 2023).</p>
+
+    <h3>QoS Flow-to-DRB Mapping</h3>
+
+    <p>Here is where the flexibility becomes concrete. The gNB maps QoS flows to DRBs according to their QoS requirements. Multiple non-GBR flows with similar characteristics can share a single DRB, reducing radio resource overhead. A GBR voice flow, however, typically receives its own dedicated DRB with scheduling guarantees. The <span class="key-term">SDAP layer</span> (discussed below) is responsible for tagging each packet with its QFI so the gNB's scheduler knows exactly how to prioritize it (3GPP TS 37.324, 2020).</p>
+
+    <p>A useful mental model: think of a PDU session as a highway, QoS flows as different lanes (express lane, standard lane, freight lane), and DRBs as the physical road surfaces those lanes are painted on. Multiple lanes can share one road surface, or a critical express lane can get its own dedicated surface.</p>
+
+    <div class="callout">
+      <div class="callout-label">Think About It</div>
+      <p>Consider a user simultaneously browsing the web, making a VoNR call, and receiving a firmware update in the background. How many QoS flows would you expect? How many DRBs? Would any flows share a DRB?</p>
+    </div>
+
+    <h3>Reflective QoS</h3>
+
+    <p>5G NR also introduces <span class="key-term">reflective QoS</span>, an elegant mechanism that reduces signaling. When the UPF sends a downlink packet marked with a particular QFI, the UE can "reflect" that QoS treatment for corresponding uplink packets without the network explicitly configuring an uplink QoS rule. The SDAP header includes an <span class="key-term">RQI (Reflective QoS Indication)</span> bit that triggers this behavior (3GPP TS 37.324, 2020). This is particularly useful for request-response patterns: if a downlink video stream arrives with a specific QoS marking, the UE's uplink control messages for that stream automatically inherit the same treatment.</p>
+
+    <div class="widget-container" id="widget-qos-workbench">
+      <h3 style="color: var(--accent-light); margin-top: 0;">🔧 QoS Flow Configuration Workbench</h3>
+      <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">Select an application scenario, assign the correct 5QI, map QoS flows to DRBs, and configure a network slice. The workbench will validate your choices and show expected performance.</p>
+      <div id="qos-wb-content"></div>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>The User Plane Protocol Stack: Layer by Layer</h2>
+
+    <p>Once the PDU session is established and DRBs are configured, user data must traverse a carefully layered protocol stack between the application and the air interface. Horta et al. (2025) provide an analytical model of per-layer latency contributions across this stack, confirming that each layer adds measurable processing time — making it essential to understand what each layer does and why it exists.</p>
+
+    <h3>SDAP — Service Data Adaptation Protocol</h3>
+
+    <p>The <span class="key-term">SDAP</span> layer is the topmost Layer-2 sublayer, and it is <em>entirely new in 5G NR</em> — LTE had no equivalent (3GPP TS 37.324, 2020). Its job is deceptively simple but architecturally critical: it maps QoS flows to DRBs and marks packets with QFI values. In the uplink, SDAP examines each IP packet, determines which QoS flow it belongs to, adds an SDAP header containing the QFI, and passes the packet down to the appropriate DRB's PDCP entity. In the downlink, it removes the SDAP header and delivers the packet to the correct upper-layer SAP. One SDAP entity exists per PDU session; in dual-connectivity scenarios (recall Chapter 3's discussion of split bearer architectures), two SDAP entities may be configured (SFI-affiliated authors, 2025).</p>
+
+    <h3>PDCP — Packet Data Convergence Protocol</h3>
+
+    <p>Below SDAP sits <span class="key-term">PDCP</span>, which performs three essential functions. First, it applies <strong>robust header compression (ROHC)</strong>, shrinking bulky IP/UDP/RTP headers from 40+ bytes down to as few as 1–3 bytes — critical for voice packets where the payload might only be 30 bytes. Second, it performs <strong>ciphering and integrity protection</strong>, encrypting user-plane data using the keys negotiated during the security procedures of Chapter 7. Third, it handles <strong>in-sequence delivery and duplicate detection</strong> using sequence numbers — particularly important during handover, when packets may arrive via both old and new paths simultaneously (Rinaldi et al., 2021).</p>
+
+    <p>Horta et al. (2025) model PDCP as a three-phase processing system: MAC-I (integrity) computation, ciphering, and header operations, with the ciphering phase being the most computationally intensive.</p>
+
+    <h3>RLC — Radio Link Control</h3>
+
+    <p>The <span class="key-term">RLC</span> layer operates in one of three modes depending on the traffic's reliability requirements. <strong>Transparent Mode (TM)</strong> passes data through unchanged — used only for broadcast messages. <strong>Unacknowledged Mode (UM)</strong> adds segmentation and reassembly but no retransmissions — suitable for real-time voice where a late packet is worse than a lost one. <strong>Acknowledged Mode (AM)</strong> adds an <span class="key-term">ARQ (Automatic Repeat Request)</span> mechanism that detects and retransmits lost RLC segments, providing reliable delivery for TCP-based services. RLC segmentation breaks PDCP PDUs into segments that fit within the transport blocks allocated by the MAC scheduler (Horta et al., 2025).</p>
+
+    <h3>MAC — Medium Access Control</h3>
+
+    <p>The <span class="key-term">MAC</span> layer is where scheduling decisions materialize. It multiplexes data from multiple logical channels (each corresponding to a DRB) into a single <span class="key-term">transport block</span> for transmission, handles the <span class="key-term">HARQ (Hybrid Automatic Repeat Request)</span> process for rapid retransmission of errored transport blocks, and manages random access, buffer status reporting, and power headroom reporting. The MAC layer is the interface between the "data handling" upper layers and the "radio transmission" physical layer.</p>
+
+    <h3>PHY — Physical Layer</h3>
+
+    <p>Finally, the <span class="key-term">PHY</span> layer takes the transport block from MAC, applies channel coding (LDPC for data, polar codes for control), maps coded bits onto OFDM resource elements across the configured numerology (from Chapter 4), and transmits the resulting waveform over the air. In the receive direction, it performs synchronization, channel estimation, demodulation, and decoding before passing the recovered transport block up to MAC.</p>
+
+    <div class="callout">
+      <div class="callout-label">Think About It</div>
+      <p>SDAP maps QoS flows to DRBs, PDCP encrypts and compresses, RLC segments and optionally retransmits, MAC multiplexes and handles HARQ, and PHY transmits. If you removed any one of these layers, what specific capability would be lost? Could the remaining layers compensate?</p>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>Network Slicing and PDU Sessions</h2>
+
+    <p>The PDU session is also the point where <span class="key-term">network slicing</span> becomes tangible. Each PDU session is associated with an <span class="key-term">S-NSSAI</span> value, which consists of a Slice/Service Type (SST) and an optional Slice Differentiator (SD). The SST identifies the broad category — for example, SST 1 for eMBB (enhanced Mobile Broadband), SST 2 for URLLC (Ultra-Reliable Low-Latency Communication), or SST 3 for MIoT (Massive IoT). The SD allows finer differentiation within a category (IEEE SDN Newsletter, 2017).</p>
+
+    <p>When the UE sends its PDU Session Establishment Request, the requested S-NSSAI influences which SMF instance is selected, which UPF is allocated, and potentially which physical or virtual network resources are reserved. A single UE can maintain PDU sessions across multiple slices simultaneously — for example, one session in an eMBB slice for video streaming and another in a URLLC slice for an industrial control application — all over the same physical radio connection to the gNB (3GPP TS 23.501, 2023). The Network Slice Selection Function (NSSF) assists the AMF in determining the appropriate slice instances based on the UE's subscription and the requested S-NSSAIs.</p>
+
+    <p>This means network slicing is not merely a core-network concept — it extends all the way to the UE's NAS layer, influencing PDU session parameters, QoS policy, and UPF selection. The PDU session, in a very real sense, is the user-plane instantiation of a network slice.</p>
+
+    <hr class="section-divider">
+
+    <h2>Putting It All Together: The Complete Data Plane</h2>
+
+    <p>Let's trace a single packet end-to-end. A user opens a video app. The application generates an IP packet destined for a media server on the internet. The SDAP layer examines the packet, identifies it as belonging to a video streaming QoS flow (say, QFI 7 mapped to 5QI 6), adds an SDAP header with the QFI, and passes it to the PDCP entity of the appropriate DRB. PDCP compresses the IP header, encrypts the payload, adds its own header with a sequence number, and passes the result to RLC. RLC, operating in AM mode for this TCP-based stream, may segment the PDCP PDU into multiple RLC segments. MAC multiplexes these segments with data from other logical channels into a transport block sized to the current channel conditions. PHY encodes and transmits the transport block over the air.</p>
+
+    <p>At the gNB, the received transport block is decoded, demultiplexed, and reassembled up through MAC, RLC, PDCP (where decryption and header decompression occur), and SDAP (where the QFI determines the GTP-U tunnel). The gNB encapsulates the recovered IP packet in a GTP-U header with the UPF's TEID and sends it over the N3 interface. The UPF receives the tunneled packet, strips the GTP-U header, applies any policy rules (charging, lawful intercept, traffic steering), and forwards the bare IP packet out the N6 interface to the internet. The server receives the packet and sees only the UE's allocated IP address — completely unaware of the complex machinery that delivered it.</p>
+
+    <blockquote>
+      <p>The beauty of the 5G user-plane architecture is that each layer handles exactly one concern — QoS differentiation, security, reliability, scheduling, or transmission — and the layers compose cleanly. This separation of concerns enables the system to support vastly different traffic types (a 20-byte IoT sensor reading and a 4K video stream) through the same physical infrastructure.</p>
+    </blockquote>
+
+    <div class="takeaways">
+      <h2>Key Takeaways</h2>
+      <ul>
+        <li>A PDU session is the end-to-end data path between the UE and the data network, established through coordinated signaling among the UE, AMF, SMF, UPF, and gNB — registration alone does not create a data connection.</li>
+        <li>The SMF selects the UPF, allocates an IP address, and installs forwarding rules over the N4 interface; GTP-U tunnels on the N3 interface carry encapsulated user packets between the gNB and UPF.</li>
+        <li>5G NR replaces LTE's bearer-centric QoS with a flow-based model: each PDU session can contain multiple QoS flows (identified by QFI), each associated with a 5QI that defines priority, delay budget, and error rate.</li>
+        <li>The gNB maps QoS flows to DRBs — multiple non-GBR flows can share a DRB, while GBR flows typically receive dedicated bearers, enabling flexible and efficient resource use.</li>
+        <li>The user-plane protocol stack (SDAP → PDCP → RLC → MAC → PHY) is a clean layered architecture where SDAP (new in 5G) handles QoS-flow-to-DRB mapping, PDCP handles encryption and compression, RLC handles segmentation and ARQ, MAC handles scheduling and HARQ, and PHY handles transmission.</li>
+        <li>Network slicing is realized at the PDU session level — each session's S-NSSAI determines the slice-specific SMF, UPF, and QoS policies, allowing a single UE to simultaneously access multiple network slices.</li>
+      </ul>
+    </div>
+
+    <div class="looking-ahead">
+      <h3>Looking Ahead</h3>
+      <p>With the complete data highway now built — from PDU session signaling to the layered user-plane stack — data can finally flow. But <em>how</em> does the MAC layer decide which UE gets to transmit in which slot? How does the gNB allocate resource blocks across dozens of UEs with competing needs? In Chapter 9, we descend into the MAC scheduler and the HARQ engine, exploring the mechanisms that actually move bits across the air interface — the traffic management system of our newly constructed data highway.</p>
+    </div>
+
+    <div class="references">
+      <h2>References</h2>
+      <p>3GPP Technical Specification Group SA WG2. (2023). <em>System architecture for the 5G system (5GS)</em> (3GPP TS 23.501). 3GPP. <a href="https://www.3gpp.org/technologies/5g-system-overview">https://www.3gpp.org/technologies/5g-system-overview</a></p>
+      <p>3GPP Technical Specification Group RAN WG2. (2020). <em>Service Data Adaptation Protocol (SDAP) specification</em> (3GPP TS 37.324). ETSI. <a href="https://www.etsi.org/deliver/etsi_ts/137300_137399/137324/">https://www.etsi.org/deliver/etsi_ts/137300_137399/137324/</a></p>
+      <p>Dominato, L. B., Both, C., et al. (2021). Tutorial on communication between access networks and the 5G core. <em>arXiv preprint</em>. <a href="https://arxiv.org/abs/2112.04257">https://arxiv.org/abs/2112.04257</a></p>
+      <p>Homma, S., et al. (2019). <em>User plane protocol and architectural analysis on 3GPP 5G system</em> (Internet-Draft draft-ietf-dmm-5g-uplane-analysis-02). IETF DMM Working Group. <a href="https://datatracker.ietf.org/doc/html/draft-ietf-dmm-5g-uplane-analysis-02">https://datatracker.ietf.org/doc/html/draft-ietf-dmm-5g-uplane-analysis-02</a></p>
+      <p>Horta, J., Siller, M., &amp; Villarreal-Reyes, S. (2025). Cross-layer latency analysis for 5G NR in V2X communications. <em>PLOS ONE</em>. <a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0313772">https://doi.org/10.1371/journal.pone.0313772</a></p>
+      <p>IEEE Software Defined Networks Newsletter. (2017). Network slicing and 3GPP service and systems aspects (SA) standard. <em>IEEE SDN</em>. <a href="https://sdn.ieee.org/newsletter/december-2017/network-slicing-and-3gpp-service-and-systems-aspects-sa-standard">https://sdn.ieee.org/newsletter/december-2017/network-slicing-and-3gpp-service-and-systems-aspects-sa-standard</a></p>
+      <p>Rinaldi, F., Raschellà, A., &amp; Pizzi, S. (2021). 5G NR system design: A concise survey of key features and capabilities. <em>Wireless Networks, 27</em>, 5173–5188. <a href="https://link.springer.com/article/10.1007/s11276-021-02811-y">https://doi.org/10.1007/s11276-021-02811-y</a></p>
+      <p>Authors affiliated with Science Foundation Ireland. (2025). SDAP-based QoS flow multiplexing support in Simu5G for 5G NR simulation. <em>arXiv preprint</em>. <a href="https://arxiv.org/abs/2508.12785">https://arxiv.org/abs/2508.12785</a></p>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById('progress-bar').style.width = pct + '%';
+    });
+  </script>
+
+  <script>
+  (function() {
+    try {
+      var W = document.getElementById('widget-data-path');
+      var display = document.getElementById('dpb-display');
+      var log = document.getElementById('dpb-log');
+      var tooltip = document.getElementById('dpb-tooltip');
+      var btnEstablish = document.getElementById('dpb-establish');
+      var btnSend = document.getElementById('dpb-send');
+      var btnAddFlow = document.getElementById('dpb-addflow');
+      var btnReset = document.getElementById('dpb-reset');
+
+      var state = { established: false, step: 0, hasVoice: false, animating: false };
+
+      var nodes = [
+        { id: 'ue', label: 'UE', x: 5, y: 45 },
+        { id: 'gnb', label: 'gNB', x: 30, y: 45 },
+        { id: 'upf', label: 'UPF', x: 60, y: 45 },
+        { id: 'dn', label: 'Internet', x: 88, y: 45 }
+      ];
+      var links = [
+        { from: 'ue', to: 'gnb', label: 'DRB / Air', iface: 'Uu' },
+        { from: 'gnb', to: 'upf', label: 'GTP-U / N3', iface: 'N3' },
+        { from: 'upf', to: 'dn', label: 'N6', iface: 'N6' }
+      ];
+      var sigSteps = [
+        { msg: '1. UE → AMF: NAS PDU Session Establishment Request (via gNB N2)', from: 'ue', to: 'gnb' },
+        { msg: '2. AMF → SMF: Session request (N11) — SMF selects UPF, allocates IP', from: 'gnb', to: 'upf' },
+        { msg: '3. SMF → UPF: N4 Session Establishment (PFCP rules installed)', from: 'upf', to: 'upf' },
+        { msg: '4. AMF → gNB: N2 PDU Session Resource Setup — gNB creates DRB + GTP-U tunnel', from: 'upf', to: 'gnb' },
+        { msg: '5. gNB → UE: RRC Reconfiguration (DRB established) + NAS Accept (IP address)', from: 'gnb', to: 'ue' }
+      ];
+
+      function nodeById(id) { for(var i=0;i<nodes.length;i++) if(nodes[i].id===id) return nodes[i]; return null; }
+
+      function render() {
+        var h = '';
+        // Nodes
+        for (var i = 0; i < nodes.length; i++) {
+          var n = nodes[i];
+          var col = state.established ? 'var(--success)' : (n.id==='ue'||n.id==='dn' ? 'var(--accent)' : 'var(--text-muted)');
+          h += '<div style="position:absolute;left:'+n.x+'%;top:'+n.y+'%;transform:translate(-50%,-50%);text-align:center;z-index:2;" data-node="'+n.id+'">';
+          h += '<div style="width:52px;height:52px;border-radius:50%;background:var(--elevated);border:2px solid '+col+';display:flex;align-items:center;justify-content:center;margin:0 auto;">';
+          var icon = n.id==='ue'?'📱':n.id==='gnb'?'📡':n.id==='upf'?'⚙️':'🌐';
+          h += '<span style="font-size:1.4rem;">'+icon+'</span></div>';
+          h += '<div style="font-size:0.75rem;font-weight:600;color:'+col+';margin-top:4px;">'+n.label+'</div></div>';
+        }
+        // Links
+        for (var j = 0; j < links.length; j++) {
+          var l = links[j];
+          var nf = nodeById(l.from), nt = nodeById(l.to);
+          var active = state.established;
+          var linkIdx = j;
+          var stepActive = !state.established && state.step > j;
+          var lineCol = active ? 'var(--success)' : (stepActive ? 'var(--accent)' : 'var(--text-muted)');
+          var dash = active || stepActive ? 'none' : '4px';
+          var mx = (nf.x + nt.x) / 2;
+          var lw = Math.abs(nt.x - nf.x);
+          h += '<div data-link="'+j+'" style="position:absolute;left:'+Math.min(nf.x,nt.x)+'%;top:'+nf.y+'%;width:'+lw+'%;height:2px;transform:translateY(-1px);background:'+lineCol+';z-index:1;'+(active||stepActive?'':'opacity:0.4;')+'cursor:pointer;"></div>';
+          h += '<div style="position:absolute;left:'+mx+'%;top:'+(nf.y+6)+'%;transform:translateX(-50%);font-size:0.68rem;color:'+(active?'var(--success)':'var(--text-muted)')+';text-align:center;white-space:nowrap;">'+l.label+'</div>';
+        }
+        // QoS flow indicators
+        if (state.established) {
+          h += '<div style="position:absolute;left:5%;top:70%;font-size:0.72rem;color:var(--accent-light);">QoS Flow 1 (Data, 5QI 9, non-GBR) → DRB 1</div>';
+          if (state.hasVoice) {
+            h += '<div style="position:absolute;left:5%;top:78%;font-size:0.72rem;color:var(--warm);">QoS Flow 2 (Voice, 5QI 1, GBR) → DRB 2 ⭐</div>';
+          }
+        }
+        // Protocol stack at UE side
+        if (state.established) {
+          var layers = ['App/IP','SDAP','PDCP','RLC','MAC','PHY'];
+          var ly = 8;
+          h += '<div style="position:absolute;left:0;top:'+ly+'%;font-size:0.62rem;color:var(--text-muted);">UE Stack:</div>';
+          for (var k=0;k<layers.length;k++) {
+            h += '<div data-layer="'+k+'" style="position:absolute;left:'+(1+k*4.5)+'%;top:'+(ly+5)+'%;font-size:0.58rem;padding:2px 4px;background:var(--elevated);border:1px solid var(--accent);border-radius:3px;color:var(--accent-light);cursor:pointer;">'+layers[k]+'</div>';
+          }
+        }
+        display.innerHTML = h;
+        attachHovers();
+      }
+
+      function attachHovers() {
+        var layerDescs = [
+          'App/IP: Application generates IP packets (source & dest IP, payload)',
+          'SDAP: Adds QFI header, maps flow to correct DRB',
+          'PDCP: ROHC header compression + AES ciphering + sequence number',
+          'RLC: Segments PDCP PDU into RLC segments; AM mode adds ARQ',
+          'MAC: Multiplexes segments into transport block; manages HARQ',
+          'PHY: LDPC coding, OFDM modulation, antenna transmission'
+        ];
+        var linkDescs = [
+          'Uu (Air Interface): DRB carries SDAP→PDCP→RLC→MAC→PHY. Headers: SDAP(QFI)+PDCP(SN,cipher)+RLC(SI,SN)+MAC(LCID)',
+          'N3: GTP-U tunnel over UDP/IP. Headers: Outer IP + UDP + GTP-U(TEID) + Inner IP',
+          'N6: Standard IP routing to Data Network. Headers: IP only (UE source IP visible)'
+        ];
+        display.querySelectorAll('[data-layer]').forEach(function(el) {
+          var idx = parseInt(el.getAttribute('data-layer'));
+          el.addEventListener('mouseenter', function(e) {
+            tooltip.textContent = layerDescs[idx];
+            tooltip.style.display = 'block';
+            tooltip.style.left = (e.clientX - W.getBoundingClientRect().left + 10) + 'px';
+            tooltip.style.top = (e.clientY - W.getBoundingClientRect().top - 30) + 'px';
+          });
+          el.addEventListener('mouseleave', function() { tooltip.style.display = 'none'; });
+        });
+        display.querySelectorAll('[data-link]').forEach(function(el) {
+          var idx = parseInt(el.getAttribute('data-link'));
+          el.addEventListener('mouseenter', function(e) {
+            tooltip.textContent = linkDescs[idx];
+            tooltip.style.display = 'block';
+            tooltip.style.left = (e.clientX - W.getBoundingClientRect().left + 10) + 'px';
+            tooltip.style.top = (e.clientY - W.getBoundingClientRect().top - 30) + 'px';
+          });
+          el.addEventListener('mouseleave', function() { tooltip.style.display = 'none'; });
+        });
+      }
+
+      function addLog(msg) {
+        log.innerHTML += '<div style="margin-bottom:2px;">▸ ' + msg + '</div>';
+        log.scrollTop = log.scrollHeight;
+      }
+
+      function animateEstablish() {
+        if (state.animating) return;
+        state.animating = true;
+        btnEstablish.disabled = true;
+        state.step = 0;
+        log.innerHTML = '';
+        addLog('Starting PDU Session Establishment...');
+        function nextStep() {
+          if (state.step >= sigSteps.length) {
+            state.established = true;
+            state.animating = false;
+            btnSend.disabled = false;
+            btnAddFlow.disabled = false;
+            addLog('✅ PDU Session Established! Data path active. IP address: 10.45.0.3');
+            addLog('Default QoS flow created: QFI=9 (5QI 9, non-GBR) → DRB 1');
+            render();
+            return;
+          }
+          var s = sigSteps[state.step];
+          addLog(s.msg);
+          state.step++;
+          render();
+          setTimeout(nextStep, 900);
+        }
+        setTimeout(nextStep, 400);
+      }
+
+      function animateSend() {
+        if (state.animating || !state.established) return;
+        state.animating = true;
+        btnSend.disabled = true;
+        var steps = [
+          'App generates IP packet [IP hdr | Payload]',
+          'SDAP adds QFI=9 header → [SDAP(QFI:9) | IP hdr | Payload]',
+          'PDCP compresses header + encrypts → [PDCP(SN) | 🔒 encrypted data]',
+          'RLC segments into 2 RLC PDUs → [RLC seg1] [RLC seg2]',
+          'MAC multiplexes into transport block → [MAC hdr | RLC seg1 | RLC seg2]',
+          'PHY: LDPC encode → OFDM modulate → transmitted over air 📡',
+          'gNB receives, decodes up to IP, encapsulates in GTP-U → [Outer IP | UDP | GTP-U(TEID:0xA1B2) | Inner IP | Payload]',
+          'Packet arrives at UPF via N3 tunnel',
+          'UPF strips GTP-U, applies policy, forwards on N6 → [IP | Payload]',
+          '🌐 Packet arrives at internet server!'
+        ];
+        var i = 0;
+        addLog('--- Sending packet ---');
+        function next() {
+          if (i >= steps.length) {
+            state.animating = false;
+            btnSend.disabled = false;
+            return;
+          }
+          addLog(steps[i]);
+          i++;
+          setTimeout(next, 700);
+        }
+        next();
+      }
+
+      function addVoiceFlow() {
+        if (state.hasVoice) return;
+        state.hasVoice = true;
+        btnAddFlow.disabled = true;
+        addLog('--- Adding Voice QoS Flow ---');
+        addLog('New QoS flow: QFI=1 (5QI 1, GBR, Priority 2, PDB 100ms)');
+        addLog('Mapped to dedicated DRB 2 (GBR flow gets its own bearer)');
+        addLog('RLC mode: UM (no retransmissions — low latency preferred)');
+        render();
+      }
+
+      function resetWidget() {
+        state = { established: false, step: 0, hasVoice: false, animating: false };
+        btnEstablish.disabled = false;
+        btnSend.disabled = true;
+        btnAddFlow.disabled = true;
+        log.innerHTML = '';
+        render();
+      }
+
+      btnEstablish.addEventListener('click', animateEstablish);
+      btnSend.addEventListener('click', animateSend);
+      btnAddFlow.addEventListener('click', addVoiceFlow);
+      btnReset.addEventListener('click', resetWidget);
+
+      render();
+    } catch(e) {
+      document.getElementById('dpb-display').innerHTML = '<p style="color:var(--text-muted);">Interactive widget could not load. The widget illustrates PDU session establishment: NAS request → SMF → UPF selection → GTP tunnel → DRB setup, followed by packet traversal through the SDAP/PDCP/RLC/MAC/PHY stack.</p>';
+    }
+  })();
+  </script>
+
+  <script>
+  (function() {
+    try {
+      var container = document.getElementById('qos-wb-content');
+
+      var scenarios = {
+        'video': { name: 'Video Streaming (Netflix)', correct5qi: '6', desc: 'Buffered streaming video: tolerates moderate delay, needs low error rate. Non-GBR is sufficient since buffering absorbs jitter.' },
+        'vonr': { name: 'VoNR Call', correct5qi: '1', desc: 'Conversational voice: very low delay (100ms PDB), can tolerate some packet loss (10⁻²). GBR ensures constant bitrate for smooth audio.' },
+        'web': { name: 'Web Browsing', correct5qi: '9', desc: 'General TCP traffic: tolerant of delay (300ms PDB), needs reliable delivery (10⁻⁶ PER). Non-GBR with best-effort allocation.' },
+        'v2x': { name: 'Autonomous Vehicle Telemetry', correct5qi: '82', desc: 'Mission-critical data: extremely low delay (10ms PDB), ultra-low error rate (10⁻⁵). GBR with highest priority for safety-critical commands.' },
+        'iot': { name: 'IoT Sensor Reporting', correct5qi: '79', desc: 'Non-critical sensor data: delay-tolerant (1000ms PDB), moderate reliability. Non-GBR with low priority — data is small and infrequent.' }
+      };
+
+      var fiveQIs = {
+        '1': { name: '5QI 1 — Conversational Voice', type: 'GBR', priority: 2, pdb: '100 ms', per: '10⁻²' },
+        '2': { name: '5QI 2 — Conversational Video', type: 'GBR', priority: 4, pdb: '150 ms', per: '10⁻³' },
+        '6': { name: '5QI 6 — Buffered Video Streaming', type: 'Non-GBR', priority: 6, pdb: '300 ms', per: '10⁻⁶' },
+        '9': { name: '5QI 9 — TCP-based (Web, Email)', type: 'Non-GBR', priority: 9, pdb: '300 ms', per: '10⁻⁶' },
+        '79': { name: '5QI 79 — Non-critical IoT', type: 'Non-GBR', priority: 9, pdb: '1000 ms', per: '10⁻⁴' },
+        '82': { name: '5QI 82 — Discrete Automation', type: 'GBR', priority: 1, pdb: '10 ms', per: '10⁻⁵' },
+        '85': { name: '5QI 85 — Remote Control', type: 'GBR', priority: 2, pdb: '5 ms', per: '10⁻⁵' }
+      };
+
+      var slices = {
+        'embb': { sst: 1, label: 'eMBB (SST=1)', desc: 'Enhanced Mobile Broadband — high throughput for video, web, apps' },
+        'urllc': { sst: 2, label: 'URLLC (SST=2)', desc: 'Ultra-Reliable Low-Latency — mission-critical, industrial, V2X' },
+        'miot': { sst: 3, label: 'MIoT (SST=3)', desc: 'Massive IoT — many low-power devices, small infrequent data' }
+      };
+
+      var flows = []; // { scenario, fiveqi, drb, slice }
+      var maxDRBs = 3;
+
+      function renderUI() {
+        var h = '';
+        // Scenario selector
+        h += '<div style="margin-bottom:1rem;">';
+        h += '<label>1. Select Application Scenario:</label>';
+        h += '<select id="qos-scenario">';
+        h += '<option value="">-- Choose scenario --</option>';
+        for (var k in scenarios) h += '<option value="'+k+'">'+scenarios[k].name+'</option>';
+        h += '</select></div>';
+
+        // 5QI selector
+        h += '<div style="margin-bottom:1rem;">';
+        h += '<label>2. Assign a 5QI:</label>';
+        h += '<select id="qos-5qi">';
+        h += '<option value="">-- Choose 5QI --</option>';
+        for (var q in fiveQIs) {
+          var f = fiveQIs[q];
+          h += '<option value="'+q+'">'+f.name+' | '+f.type+' | Pri:'+f.priority+' | PDB:'+f.pdb+' | PER:'+f.per+'</option>';
+        }
+        h += '</select></div>';
+
+        // Slice selector
+        h += '<div style="margin-bottom:1rem;">';
+        h += '<label>3. Select Network Slice (S-NSSAI):</label>';
+        h += '<select id="qos-slice">';
+        for (var s in slices) h += '<option value="'+s+'">'+slices[s].label+' — '+slices[s].desc+'</option>';
+        h += '</select></div>';
+
+        // DRB assignment
+        h += '<div style="margin-bottom:1rem;">';
+        h += '<label>4. Assign to DRB:</label>';
+        h += '<select id="qos-drb">';
+        for (var d=1;d<=maxDRBs;d++) h += '<option value="'+d+'">DRB '+d+'</option>';
+        h += '</select></div>';
+
+        h += '<button id="qos-add-btn" style="margin-bottom:1rem;">Add QoS Flow</button>';
+
+        // Feedback area
+        h += '<div id="qos-feedback" style="min-height:40px;margin-bottom:1rem;padding:0.75rem;background:var(--elevated);border-radius:6px;font-size:0.85rem;color:var(--text-secondary);"></div>';
+
+        // Current flows table
+        h += '<div style="margin-bottom:1rem;">';
+        h += '<label style="font-weight:600;color:var(--accent-light);">Active QoS Flows & DRB Mapping:</label>';
+        h += '<div id="qos-flows-table" style="margin-top:0.5rem;"></div>';
+        h += '</div>';
+
+        // Performance gauge
+        h += '<div id="qos-gauge" style="margin-top:0.5rem;"></div>';
+
+        h += '<button id="qos-clear-btn" style="background:var(--elevated);border:1px solid var(--accent);margin-top:0.5rem;">Clear All</button>';
+
+        container.innerHTML = h;
+
+        document.getElementById('qos-add-btn').addEventListener('click', addFlow);
+        document.getElementById('qos-clear-btn').addEventListener('click', function() { flows = []; renderFlows(); renderGauge(); setFeedback('All flows cleared.','var(--text-muted)'); });
+
+        renderFlows();
+        renderGauge();
+      }
+
+      function setFeedback(msg, color) {
+        var fb = document.getElementById('qos-feedback');
+        fb.innerHTML = msg;
+        fb.style.color = color || 'var(--text-secondary)';
+      }
+
+      function addFlow() {
+        var scKey = document.getElementById('qos-scenario').value;
+        var qiKey = document.getElementById('qos-5qi').value;
+        var slKey = document.getElementById('qos-slice').value;
+        var drbVal = document.getElementById('qos-drb').value;
+
+        if (!scKey) { setFeedback('⚠ Please select a scenario first.', 'var(--warm)'); return; }
+        if (!qiKey) { setFeedback('⚠ Please select a 5QI value.', 'var(--warm)'); return; }
+
+        var sc = scenarios[scKey];
+        var qi = fiveQIs[qiKey];
+        var correct = (qiKey === sc.correct5qi);
+
+        var feedback = '';
+        if (correct) {
+          feedback = '<span style="color:var(--success);font-weight:600;">✅ Correct!</span> ' + sc.desc;
+        } else {
+          feedback = '<span style="color:#ef4444;font-weight:600;">❌ Not optimal.</span> You chose 5QI '+qiKey+' for '+sc.name+'. The recommended 5QI is <strong>'+sc.correct5qi+'</strong>. '+sc.desc;
+        }
+
+        // Validate DRB mapping
+        var gbrOnShared = false;
+        if (qi.type === 'GBR') {
+          for (var i=0;i<flows.length;i++) {
+            if (flows[i].drb === drbVal && fiveQIs[flows[i].fiveqi].type !== 'GBR') {
+              gbrOnShared = true;
+            }
+          }
+          if (gbrOnShared) {
+            feedback += '<br><span style="color:var(--warm);">⚠ Mapping warning:</span> You placed a GBR flow on a DRB shared with non-GBR flows. GBR flows (like voice) should typically get a dedicated DRB for scheduling guarantees.';
+          }
+        }
+
+        // Check non-GBR sharing (this is fine)
+        var nonGbrSharing = false;
+        if (qi.type === 'Non-GBR') {
+          for (var j=0;j<flows.length;j++) {
+            if (flows[j].drb === drbVal && fiveQIs[flows[j].fiveqi].type === 'Non-GBR') {
+              nonGbrSharing = true;
+            }
+          }
+          if (nonGbrSharing) {
+            feedback += '<br><span style="color:var(--success);">👍 Good:</span> Grouping multiple non-GBR flows on one DRB is efficient and standard practice.';
+          }
+        }
+
+        flows.push({ scenario: scKey, fiveqi: qiKey, drb: drbVal, slice: slKey, label: sc.name });
+        setFeedback(feedback);
+        renderFlows();
+        renderGauge();
+      }
+
+      function renderFlows() {
+        var ft = document.getElementById('qos-flows-table');
+        if (flows.length === 0) {
+          ft.innerHTML = '<div style="font-size:0.82rem;color:var(--text-muted);padding:0.5rem;">No flows configured yet. Add flows above.</div>';
+          return;
+        }
+        var h = '<div style="overflow-x:auto;">';
+        h += '<table style="width:100%;border-collapse:collapse;font-size:0.8rem;">';
+        h += '<tr style="border-bottom:1px solid var(--accent);">';
+        h += '<th style="text-align:left;padding:4px 8px;color:var(--accent-light);">App</th>';
+        h += '<th style="text-align:left;padding:4px 8px;color:var(--accent-light);">5QI</th>';
+        h += '<th style="text-align:left;padding:4px 8px;color:var(--accent-light);">Type</th>';
+        h += '<th style="text-align:left;padding:4px 8px;color:var(--accent-light);">DRB</th>';
+        h += '<th style="text-align:left;padding:4px 8px;color:var(--accent-light);">Slice</th>';
+        h += '</tr>';
+        for (var i=0;i<flows.length;i++) {
+          var f = flows[i];
+          var qi = fiveQIs[f.fiveqi];
+          var sl = slices[f.slice];
+          var rowCol = qi.type === 'GBR' ? 'var(--warm)' : 'var(--text-primary)';
+          h += '<tr style="border-bottom:1px solid #8b5cf615;">';
+          h += '<td style="padding:4px 8px;color:'+rowCol+';">'+f.label+'</td>';
+          h += '<td style="padding:4px 8px;">'+f.fiveqi+'</td>';
+          h += '<td style="padding:4px 8px;color:'+(qi.type==='GBR'?'var(--warm)':'var(--text-secondary)')+';">'+qi.type+'</td>';
+          h += '<td style="padding:4px 8px;">DRB '+f.drb+'</td>';
+          h += '<td style="padding:4px 8px;font-size:0.75rem;">'+sl.label+'</td>';
+          h += '</tr>';
+        }
+        h += '</table></div>';
+
+        // Check if multiple slices → separate PDU sessions
+        var sliceSet = {};
+        for (var j=0;j<flows.length;j++) sliceSet[flows[j].slice] = true;
+        var sliceCount = Object.keys(sliceSet).length;
+        if (sliceCount > 1) {
+          h += '<div style="margin-top:0.5rem;padding:0.5rem;background:#8b5cf615;border-radius:4px;font-size:0.8rem;color:var(--accent-light);">📌 You have flows in <strong>'+sliceCount+' different slices</strong>. Each slice creates a <strong>separate PDU session</strong> with its own SMF/UPF selection — the UE maintains parallel data paths.</div>';
+        }
+
+        ft.innerHTML = h;
+      }
+
+      function renderGauge() {
+        var gauge = document.getElementById('qos-gauge');
+        if (flows.length === 0) { gauge.innerHTML = ''; return; }
+        var h = '<label style="font-weight:600;color:var(--accent-light);margin-bottom:0.5rem;">Expected Performance per Flow:</label>';
+        for (var i=0;i<flows.length;i++) {
+          var f = flows[i];
+          var qi = fiveQIs[f.fiveqi];
+          var latPct = 0;
+          var pdbNum = parseInt(qi.pdb);
+          if (pdbNum <= 10) latPct = 95;
+          else if (pdbNum <= 100) latPct = 75;
+          else if (pdbNum <= 300) latPct = 45;
+          else latPct = 20;
+
+          var barColor = latPct > 70 ? 'var(--success)' : (latPct > 40 ? 'var(--accent)' : 'var(--warm)');
+          h += '<div style="margin:0.4rem 0;">';
+          h += '<div style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:2px;">'+f.label+' — PDB: '+qi.pdb+' | PER: '+qi.per+' | Priority: '+qi.priority+'</div>';
+          h += '<div style="background:var(--elevated);border-radius:4px;height:10px;overflow:hidden;">';
+          h += '<div style="width:'+latPct+'%;height:100%;background:'+barColor+';border-radius:4px;transition:width 0.4s;"></div>';
+          h += '</div>';
+          h += '<div style="font-size:0.68rem;color:var(--text-muted);margin-top:1px;">Latency strictness: '+(latPct > 70 ? 'Very strict' : (latPct > 40 ? 'Moderate' : 'Relaxed'))+'</div>';
+          h += '</div>';
+        }
+        gauge.innerHTML = h;
+      }
+
+      renderUI();
+    } catch(e) {
+      document.getElementById('qos-wb-content').innerHTML = '<p style="color:var(--text-muted);">Interactive widget could not load. The widget allows configuring QoS flows for different application scenarios (voice, video, web, V2X, IoT), assigning 5QI values, mapping flows to DRBs, and observing how different slices create separate PDU sessions.</p>';
+    }
+  })();
+  </script>
+</body>
+</html>

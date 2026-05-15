@@ -1,0 +1,460 @@
+{
+  "metadata": {
+    "chapterTitle": "Steering the Signal — MIMO, Beamforming, and the Spatial Dimension of 5G",
+    "weekNumber": 11,
+    "estimatedMinutes": 12
+  },
+  "questions": [
+    {
+      "type": "mcq",
+      "tier": "warmup",
+      "stem": "In SU-MIMO spatial multiplexing, multiple independent data streams are sent to a single UE by exploiting which property of the wireless channel?",
+      "options": [
+        "Multiple independent spatial paths between transmit and receive antennas",
+        "Different frequency subbands within the same carrier",
+        "Different time slots within the same frame",
+        "Different spreading codes applied to the same signal"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "Spatial multiplexing exploits the existence of multiple independent propagation paths (created by scattering and reflections) between the transmit and receive antenna arrays. Each path can carry a separate data stream, multiplying throughput without additional spectrum.",
+        "incorrect": "Frequency subbands, time slots, and spreading codes are used in other multiplexing schemes (OFDMA, TDMA, CDMA), but spatial multiplexing specifically exploits the spatial dimension — the multiple independent paths that naturally exist between antenna arrays in a rich scattering environment."
+      },
+      "difficulty": 1,
+      "variants": [
+        {
+          "stem": "In MU-MIMO, the gNB serves multiple users simultaneously on the same time-frequency resource. What physical property enables this?",
+          "options": [
+            "Spatial separation between users achieved through beamforming",
+            "Assigning different scrambling identities to each user's data",
+            "Scheduling each user on a different BWP within the carrier",
+            "Sending each user's data on a different HARQ process"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "MU-MIMO works because users at different physical locations can be separated spatially by directing narrow beams toward each user independently. This lets the gNB reuse the same time-frequency resources for multiple users simultaneously, boosting total cell throughput.",
+            "incorrect": "While scrambling identities, BWPs, and HARQ processes distinguish users in other ways, MU-MIMO's defining feature is spatial separation — using beamforming to create distinct spatial channels to users at different locations on the same time-frequency resource."
+          }
+        }
+      ]
+    },
+    {
+      "type": "mcq",
+      "tier": "warmup",
+      "stem": "A UE measures CSI-RS and reports three quantities back to the gNB. Which of the following is NOT one of these CSI feedback components?",
+      "options": [
+        "Timing Advance (TA)",
+        "Rank Indicator (RI)",
+        "Precoding Matrix Indicator (PMI)",
+        "Channel Quality Indicator (CQI)"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "The three CSI feedback components are RI (how many spatial layers the channel supports), PMI (which precoding/beamforming weights to use), and CQI (the channel quality mapped to a supportable MCS). Timing Advance is determined during the random access procedure and is unrelated to CSI reporting.",
+        "incorrect": "RI, PMI, and CQI are all valid CSI feedback components. RI tells the gNB how many layers to use, PMI recommends beamforming weights, and CQI indicates achievable modulation and coding. Timing Advance is obtained through RACH, not CSI-RS measurement."
+      },
+      "difficulty": 1,
+      "variants": [
+        {
+          "stem": "A UE reports RI = 4 to the gNB after measuring CSI-RS. What does this value indicate?",
+          "options": [
+            "The channel can support four simultaneous independent spatial layers",
+            "The UE has detected four neighboring cells",
+            "Four SSB beams were received above the detection threshold",
+            "The UE requires four HARQ retransmissions per transport block"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "The Rank Indicator tells the gNB how many independent spatial layers the current channel conditions can support for spatial multiplexing. RI = 4 means the channel has sufficient spatial richness (enough independent paths) to carry four parallel data streams simultaneously.",
+            "incorrect": "RI is specifically about spatial layer capacity, not cell detection, beam counting, or retransmissions. A higher RI means the channel has richer multipath propagation, enabling more parallel streams and higher peak throughput through spatial multiplexing."
+          }
+        }
+      ]
+    },
+    {
+      "type": "two-stage",
+      "tier": "core",
+      "stem": "A 5G gNB deployed at 28 GHz (FR2) uses a 256-element antenna array. The operator chooses hybrid beamforming rather than fully digital beamforming. Why is hybrid beamforming preferred at mmWave frequencies?",
+      "options": [
+        "It reduces the number of RF chains needed while retaining much of digital beamforming's flexibility",
+        "It achieves higher beamforming gain than fully digital beamforming",
+        "It eliminates the need for CSI-RS measurements entirely",
+        "It produces wider beams that are easier to manage at mmWave"
+      ],
+      "correctIndex": 0,
+      "justifications": [
+        "Fully digital beamforming requires one complete RF chain (DAC/ADC, mixer, filters) per antenna element, making it prohibitively expensive and power-hungry for arrays with 256 elements at mmWave frequencies",
+        "Analog phase shifters in the hybrid architecture amplify the signal more efficiently than the digital-to-analog converters used in digital beamforming",
+        "Hybrid beamforming uses wider subcarrier spacing which reduces latency and simplifies the beam management process",
+        "Hybrid beamforming avoids multipath propagation entirely by using a single fixed beam pattern that does not need to be updated"
+      ],
+      "correctJustificationIndex": 0,
+      "feedback": {
+        "correct": "Hybrid beamforming splits processing between a small number of digital RF chains and many analog phase shifters. This dramatically reduces cost and power compared to one RF chain per element, while still providing multi-beam capability and some digital precoding flexibility across the reduced set of chains.",
+        "incorrect": "Hybrid beamforming does not exceed digital beamforming in gain or flexibility — digital beamforming is theoretically superior in both. Hybrid is a practical engineering compromise driven by the cost and power consumption of having 64-256 full RF chains at mmWave frequencies.",
+        "wrongReason": "Students sometimes correctly identify hybrid beamforming's cost advantage but attribute it to the wrong mechanism. The key is the reduction in RF chains (each containing expensive high-speed ADCs/DACs, mixers, and filters), not improved phase shifter amplification or reduced latency from numerology changes."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "An engineer is comparing beamforming architectures for a 128-element mmWave base station. She rules out fully digital beamforming. What is the primary engineering constraint that makes fully digital beamforming impractical at this scale?",
+          "options": [
+            "Each antenna element requires its own RF chain, making 128 chains prohibitively expensive and power-hungry",
+            "Digital beamforming cannot form narrow enough beams for mmWave frequencies",
+            "Fully digital beamforming requires line-of-sight conditions that mmWave cannot guarantee",
+            "The baseband processing delay of digital beamforming exceeds the 5G NR slot duration"
+          ],
+          "correctIndex": 0,
+          "justifications": [
+            "An RF chain includes a DAC/ADC, mixer, local oscillator, and analog filters — replicating this 128 times creates enormous cost, physical space, and thermal dissipation challenges",
+            "Digital beamforming is limited to four simultaneous beams regardless of the number of antenna elements, making it insufficient for MU-MIMO",
+            "Fully digital beamforming only works below 6 GHz because the sampling rates required for mmWave exceed current ADC capabilities",
+            "The computational complexity of digital beamforming grows exponentially with the number of elements, making real-time processing impossible beyond 64 elements"
+          ],
+          "correctJustificationIndex": 0,
+          "feedback": {
+            "correct": "The bottleneck is hardware: each RF chain includes a full set of analog components (DAC/ADC, mixer, filters, amplifier). At 128 elements, the aggregate cost, power consumption, and physical size become impractical, especially at mmWave where component tolerances are tighter and more expensive.",
+            "incorrect": "Digital beamforming actually provides the most flexibility and can form the narrowest beams — it is not technically inferior. The constraint is purely practical: the cost and power of 128 independent RF chains, not any fundamental limitation in beam width, LOS requirements, or processing delay.",
+            "wrongReason": "Students may correctly identify RF chains as the bottleneck but mischaracterize why — it is the aggregate cost and power of all the analog components in each chain, not a computational complexity wall or a limit on the number of beams."
+          }
+        }
+      ]
+    },
+    {
+      "type": "assertion-reason",
+      "tier": "core",
+      "stem": "Evaluate the relationship between these two statements:",
+      "assertion": "Beam management is far more critical and complex in FR2 (mmWave) deployments than in FR1 deployments.",
+      "reason": "FR2 uses much narrower beams that are easily disrupted by physical blockage such as a hand, a person walking through the path, or the UE rotating.",
+      "correctRelationship": "both-true-reason-explains",
+      "feedback": {
+        "correct": "Both statements are true, and the narrow beam / blockage vulnerability directly explains why beam management is critical at mmWave. In FR1, beams are wide enough to tolerate moderate movement and minor obstructions, so beam tracking and failure recovery are less frequent. In FR2, even small physical changes can completely block a narrow beam, requiring rapid P2/P3 refinement and robust beam failure recovery.",
+        "incorrect": "A common error is thinking the two statements are independently true. In fact, the narrow beamwidths at mmWave are the direct cause of increased beam management complexity — wider FR1 beams naturally tolerate more movement and obstruction, making the link between the assertion and reason causal, not coincidental."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "Evaluate the relationship between these two statements:",
+          "assertion": "The P3 beam management procedure involves the UE sweeping its own receive beams to find the optimal reception direction.",
+          "reason": "At mmWave frequencies, the UE itself may use a phased antenna array and must independently determine the best receive beam direction.",
+          "correctRelationship": "both-true-reason-explains",
+          "feedback": {
+            "correct": "Both are true and causally linked. P3 specifically addresses UE-side beam refinement. Because mmWave UEs often have their own antenna arrays (rather than a single omnidirectional antenna), the UE must sweep through its receive beam candidates to find which direction maximizes signal reception — this is exactly what P3 accomplishes.",
+            "incorrect": "P3 is specifically the UE receive beam refinement procedure. Some students confuse P2 (gNB-side refinement) with P3 (UE-side refinement), or think UE beam sweeping only happens during initial access. P3 is distinct and necessary precisely because mmWave UEs have directional receive capabilities."
+          }
+        },
+        {
+          "stem": "Evaluate the relationship between these two statements:",
+          "assertion": "Analog beamforming can only form one beam per panel at any given instant.",
+          "reason": "Analog beamforming uses a single set of RF phase shifters that apply the same set of weights to all antenna elements simultaneously.",
+          "correctRelationship": "both-true-reason-explains",
+          "feedback": {
+            "correct": "Both are true and the reason directly explains the limitation. With one set of phase shifters shared across all elements, only one set of beamforming weights can be applied at a time, producing a single beam direction. To form a second simultaneous beam, you would need a second independent set of phase shifters — i.e., a second panel or a move to hybrid/digital architecture.",
+            "incorrect": "The single-beam limitation of analog beamforming is a direct consequence of its hardware architecture. Some students think analog beamforming can time-multiplex multiple beams within one symbol, but within any given instant, the phase shifters produce exactly one beam direction per panel."
+          }
+        }
+      ]
+    },
+    {
+      "type": "confidence-weighted",
+      "tier": "core",
+      "stem": "A gNB scheduler wants to maximize total cell throughput in a sector with 12 active users distributed across different angular positions. All users have moderate channel quality. Which MIMO strategy should the scheduler primarily use?",
+      "options": [
+        "MU-MIMO, forming simultaneous beams to spatially separated users on the same time-frequency resources",
+        "SU-MIMO rank 1 to each user in round-robin time slots",
+        "Single-user beamforming with maximum gain to the user with the best CQI",
+        "Open-loop spatial multiplexing without CSI feedback to avoid reporting overhead"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "MU-MIMO maximizes cell throughput by serving multiple spatially separated users on the same time-frequency resources simultaneously. With 12 users at diverse angular positions, the gNB can exploit spatial separation to form concurrent beams, effectively multiplying the capacity of each resource block.",
+        "incorrect": "Round-robin SU-MIMO or single-user beamforming would serve only one user at a time per resource, wasting the spatial dimension. Open-loop MIMO without CSI feedback would degrade performance significantly. The key insight is that MU-MIMO converts spatial diversity of user locations into a multiplexing gain for total cell throughput."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "A single UE in an open rural area reports RI = 1 consistently, indicating very limited spatial scattering. The gNB has a 64-element antenna array. What is the best MIMO strategy for maximizing this UE's received signal strength?",
+          "options": [
+            "Single-layer beamforming concentrating all array energy into one narrow beam aimed at the UE",
+            "SU-MIMO rank 4 spatial multiplexing to send four data streams",
+            "MU-MIMO pairing this UE with other nearby users",
+            "Disabling MIMO and transmitting from a single antenna element"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "With RI = 1 indicating no spatial multiplexing opportunity, the best strategy is beamforming gain — focusing all 64 elements' energy into a single coherent beam. This maximizes received signal strength (up to ~18 dB of array gain with 64 elements), which is critical for coverage-limited rural scenarios.",
+            "incorrect": "Spatial multiplexing (rank 4) requires sufficient scattering to create independent paths — with RI = 1, this won't work. MU-MIMO helps cell throughput but doesn't help this specific UE's signal strength. Disabling MIMO wastes the array gain entirely."
+          }
+        }
+      ]
+    },
+    {
+      "type": "confidence-weighted",
+      "tier": "core",
+      "stem": "A UE reports CQI = 11 to the gNB, but after applying the corresponding MCS, the measured BLER consistently exceeds the 10% target over many transport block transmissions. What action does the outer loop link adaptation (OLLA) mechanism take?",
+      "options": [
+        "It applies a negative offset to the CQI-to-MCS mapping, effectively selecting a lower MCS than the reported CQI suggests",
+        "It instructs the UE to increase its CQI reporting value by one step",
+        "It switches the UE from LDPC coding to polar coding for better error correction",
+        "It doubles the maximum number of HARQ retransmissions allowed for this UE"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "OLLA adjusts a correction offset applied at the gNB side to the CQI-to-MCS mapping. When BLER exceeds the target, the offset is decreased (made more negative), causing the gNB to select a more conservative (lower) MCS. This reduces the transport block error rate toward the target without changing the UE's CSI reporting behavior.",
+        "incorrect": "OLLA operates entirely at the gNB — it does not instruct the UE to change its CQI reports or modify HARQ limits. It adds an offset to compensate for systematic CQI reporting inaccuracies. A negative offset means 'the channel is worse than the UE thinks,' leading to a more conservative MCS selection."
+      },
+      "difficulty": 2,
+      "isSpacedReview": true,
+      "sourceChapter": 10,
+      "variants": [
+        {
+          "stem": "A UE consistently achieves BLER well below the 10% target, meaning its transport blocks are almost always decoded correctly on the first HARQ transmission. What adjustment does outer loop link adaptation (OLLA) make?",
+          "options": [
+            "It applies a positive offset to use a higher MCS than the reported CQI alone would suggest, boosting throughput",
+            "It reduces the number of allocated HARQ processes to free up resources",
+            "It increases the CSI-RS measurement periodicity to reduce UE power consumption",
+            "It instructs the UE to switch to a higher-rank spatial multiplexing mode"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "When BLER is well below target, OLLA increases its offset, pushing the effective MCS higher. This trades some error margin for increased spectral efficiency and throughput. The UE's CQI reports may be conservative, and OLLA compensates by allowing the gNB to be more aggressive with MCS selection.",
+            "incorrect": "OLLA only adjusts the MCS offset — it doesn't modify HARQ processes, CSI-RS periodicity, or MIMO rank. The goal is to find the MCS that operates right at the BLER target, maximizing throughput without exceeding the error rate threshold."
+          }
+        }
+      ]
+    },
+    {
+      "type": "mcq",
+      "tier": "core",
+      "stem": "In the beam management framework, the SSB beam sweep that a UE uses during initial cell search corresponds to which procedure?",
+      "options": [
+        "P1 — initial beam acquisition through broad beam sweeping",
+        "P2 — gNB transmit beam refinement using narrower CSI-RS beams",
+        "P3 — UE receive beam sweeping for optimal reception",
+        "Beam failure recovery — re-establishing a beam after blockage"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "The SSB beam sweep from initial access (Chapter 4) is the P1 procedure in the beam management framework. During P1, the gNB transmits SSBs across multiple wide beams covering the cell, and the UE identifies the best beam. This coarse acquisition is then refined through P2 (gNB refinement) and P3 (UE refinement).",
+        "incorrect": "P2 uses narrower CSI-RS beams to refine the gNB's transmit direction after P1 has identified a coarse beam. P3 is UE-side receive beam sweeping. Beam failure recovery is triggered when a serving beam is lost. The SSB sweep is specifically the P1 initial coarse acquisition step."
+      },
+      "difficulty": 2,
+      "isSpacedReview": true,
+      "sourceChapter": 4,
+      "variants": [
+        {
+          "stem": "A UE performing cell search detects multiple SSBs transmitted on different beams during the SSB burst set and selects SSB index 7 as the strongest. In the context of this chapter's beam management framework, what role does this SSB index play going forward?",
+          "options": [
+            "It serves as the initial coarse beam reference for subsequent beam refinement via P2 and P3 procedures",
+            "It permanently assigns beam 7 as the UE's serving beam for the entire connection duration",
+            "It determines the UE's uplink transmit beam for all future PUSCH transmissions",
+            "It directly provides the final narrow beam used for data transmission without further refinement"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "The SSB index from P1 establishes a coarse beam direction. In FR2 especially, this wide SSB beam must be refined through P2 (gNB sends narrower CSI-RS beams within the SSB beam's coverage) and P3 (UE sweeps its receive beams). The SSB beam is a starting point, not the final serving beam.",
+            "incorrect": "SSB beams are intentionally wide to ensure coverage during initial access. They are too broad for efficient data transmission, especially at mmWave. The beam management framework progressively narrows the beam through P2 and P3 to maximize gain for the specific UE location."
+          }
+        }
+      ]
+    },
+    {
+      "type": "mcq",
+      "tier": "core",
+      "stem": "When a UE detects that its serving beam has failed in 5G NR, the beam failure recovery procedure it initiates most closely resembles which other NR procedure?",
+      "options": [
+        "The random access (RACH) procedure, with preamble transmission on a candidate beam",
+        "RRC connection re-establishment after radio link failure",
+        "Bandwidth part switching via DCI-based activation",
+        "Semi-persistent scheduling activation via MAC CE"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "Beam failure recovery uses a RACH-like mechanism: the UE identifies a candidate beam (from SSB or CSI-RS measurements), transmits a dedicated preamble on PRACH resources associated with that candidate beam, and waits for a gNB response — mirroring the Msg1/Msg2 exchange of random access. This allows rapid beam recovery without a full RRC re-establishment.",
+        "incorrect": "Beam failure recovery is specifically designed to be faster and lighter than RRC re-establishment. It reuses RACH-like preamble transmission on candidate beams to quickly restore the link. It does not involve BWP switching or scheduling activation — those are unrelated MAC/PHY procedures."
+      },
+      "difficulty": 2,
+      "isSpacedReview": true,
+      "sourceChapter": 6,
+      "variants": [
+        {
+          "stem": "During beam failure recovery in FR2, the UE transmits a preamble on PRACH resources associated with a candidate beam it has identified. This design choice directly leverages which concept from the random access procedure?",
+          "options": [
+            "The association between RACH preambles and specific SSB beams, allowing the gNB to determine which beam the UE can receive on",
+            "Contention resolution using C-RNTI on PDCCH to identify the winning UE",
+            "The timing advance calculation derived from the PRACH preamble round-trip time",
+            "The Msg3 transmission carrying the UE's NAS identity for core network authentication"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "Just as RACH preambles are mapped to specific SSB beams during initial access (Chapter 6), beam failure recovery preambles are associated with candidate beams. When the gNB receives the preamble, it knows exactly which beam the UE can still receive on, enabling it to immediately respond on that beam and restore communication.",
+            "incorrect": "While timing advance and contention resolution are important RACH concepts, the key design element reused in beam failure recovery is the beam-preamble association. This allows the UE to simultaneously request recovery and indicate which beam direction works, providing the gNB with spatial information in a single step."
+          }
+        }
+      ]
+    },
+    {
+      "type": "agreement-matrix",
+      "tier": "challenge",
+      "stem": "Classify each statement about MIMO and beamforming in 5G NR as Always True, Sometimes True, or Never True:",
+      "statements": [
+        {
+          "text": "Spatial multiplexing increases peak data throughput by transmitting multiple independent data layers simultaneously.",
+          "correct": "always"
+        },
+        {
+          "text": "Analog beamforming can form multiple independent beams simultaneously from a single antenna panel.",
+          "correct": "never"
+        },
+        {
+          "text": "Increasing the number of antenna elements at the gNB increases the spatial multiplexing rank that the channel can support.",
+          "correct": "sometimes"
+        },
+        {
+          "text": "The Rank Indicator (RI) reported by the UE changes dynamically as channel conditions evolve.",
+          "correct": "always"
+        },
+        {
+          "text": "MU-MIMO requires accurate CSI from all co-scheduled users to form their respective beams.",
+          "correct": "always"
+        },
+        {
+          "text": "Hybrid beamforming is used exclusively in FR2 (mmWave) deployments and never in FR1.",
+          "correct": "never"
+        },
+        {
+          "text": "Beam failure recovery is triggered when the serving beam's measured quality drops below a configured threshold.",
+          "correct": "always"
+        }
+      ],
+      "feedback": {
+        "correct": "The key distinctions revolve around hardware constraints vs. channel conditions. Analog beamforming is physically limited to one beam per panel (always). More antennas increase potential rank but the actual rank depends on the scattering environment (sometimes). Hybrid beamforming appears in some FR1 massive MIMO deployments too, so the exclusivity claim is false (never). RI, CSI requirements, and beam failure thresholds are fundamental NR mechanisms that always hold.",
+        "incorrect": "The most common errors: (1) Thinking analog beamforming can time-multiplex beams within an instant — it cannot, one phase-shift configuration means one beam per panel. (2) Confusing antenna count with channel rank — more antennas enable higher rank but only if the propagation environment provides sufficient scattering. (3) Assuming hybrid beamforming is mmWave-only when some FR1 massive MIMO products also use hybrid architectures for cost reasons."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "Classify each statement about beam management and CSI in 5G NR as Always True, Sometimes True, or Never True:",
+          "statements": [
+            {
+              "text": "The P1 beam management procedure uses SSB beam sweeping to provide initial coarse beam acquisition.",
+              "correct": "always"
+            },
+            {
+              "text": "Digital beamforming requires one complete RF chain per antenna element.",
+              "correct": "always"
+            },
+            {
+              "text": "A UE performing beam failure recovery must complete a full RRC re-establishment procedure.",
+              "correct": "never"
+            },
+            {
+              "text": "The PMI reported by the UE depends on the current instantaneous channel conditions.",
+              "correct": "always"
+            },
+            {
+              "text": "FR1 deployments require beam failure recovery procedures just as frequently as FR2 deployments.",
+              "correct": "never"
+            },
+            {
+              "text": "The gNB can use CSI-RS for both P2 beam refinement and channel quality estimation.",
+              "correct": "always"
+            },
+            {
+              "text": "SU-MIMO achieves higher total cell throughput than MU-MIMO.",
+              "correct": "sometimes"
+            }
+          ],
+          "feedback": {
+            "correct": "P1 always uses SSBs for coarse acquisition. Digital beamforming always needs a full RF chain per element (that's its defining architecture). Beam failure recovery is specifically designed to avoid RRC re-establishment (never required). FR1's wider beams and slower fading make beam failure much rarer than FR2 (never equally frequent). SU-MIMO vs. MU-MIMO throughput depends on the number of users and their spatial distribution.",
+            "incorrect": "Common errors include confusing beam failure recovery with radio link failure (they are different mechanisms) and assuming SU-MIMO is always inferior to MU-MIMO. With a single user with excellent channel rank, SU-MIMO can outperform MU-MIMO in per-user throughput, though MU-MIMO generally wins for total cell capacity in multi-user scenarios."
+          }
+        }
+      ]
+    },
+    {
+      "type": "slider-estimation",
+      "tier": "challenge",
+      "stem": "In 5G NR, the SSB burst set defines a maximum number of SSB beams (Lmax) that can be transmitted for beam sweeping. What is Lmax for FR2 (mmWave) frequencies?",
+      "unit": "beams",
+      "correctValue": 64,
+      "acceptableRange": [
+        56,
+        72
+      ],
+      "sliderMin": 0,
+      "sliderMax": 128,
+      "feedback": {
+        "correct": "Lmax = 64 for FR2 (above 6 GHz). This large number reflects the need for many narrow beams to sweep the entire cell coverage area at mmWave frequencies. Compare this to FR1 below 3 GHz (Lmax = 4) or FR1 between 3–6 GHz (Lmax = 8), where wider beams require fewer sweep directions.",
+        "incorrect": "Students often underestimate how many beams mmWave requires. At FR2, beams are very narrow (the array gain needed for link budget demands it), so 64 beam directions are specified to cover the cell. Those who overestimate may be confusing Lmax with the total number of antenna elements in the array."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "In 5G NR, the SSB burst set allows a maximum number of SSB beams (Lmax) for initial beam sweeping. What is Lmax for FR1 frequencies between 3 GHz and 6 GHz?",
+          "unit": "beams",
+          "correctValue": 8,
+          "acceptableRange": [
+            6,
+            10
+          ],
+          "sliderMin": 0,
+          "sliderMax": 32,
+          "feedback": {
+            "correct": "Lmax = 8 for the 3–6 GHz range of FR1. Beams at these frequencies are wider than mmWave but narrower than sub-3 GHz, so 8 beam directions suffice to cover the cell. Below 3 GHz, Lmax = 4 (even wider beams), while FR2 uses Lmax = 64 (very narrow beams).",
+            "incorrect": "At 3–6 GHz, beams are moderately wide, and 8 SSB beams can cover a typical cell sector. Students who guess much higher may be thinking of FR2 (Lmax = 64), and those who guess lower may be thinking of sub-3 GHz (Lmax = 4)."
+          }
+        }
+      ]
+    },
+    {
+      "type": "boss",
+      "tier": "boss",
+      "stem": "A 5G NR operator deploys a gNB at 26 GHz (FR2) with a 128-element antenna panel using hybrid beamforming. A pedestrian UE performs initial cell search, acquires SSB beam index 5, and then connects. After connection, the gNB performs CSI-RS-based beam refinement. The UE reports RI = 2, PMI indicating the optimal precoding weights, and CQI = 9. While the UE walks behind a pillar, the RSRP of the serving beam drops below the beam failure detection threshold. The UE identifies a candidate beam from recent SSB/CSI-RS measurements and initiates recovery.\n\nWhich statement correctly describes the full sequence of spatial-domain procedures this UE experiences, from initial access through beam failure recovery?",
+      "options": [
+        "P1 beam acquisition via SSB sweep → P2 gNB beam refinement via narrower CSI-RS beams → CSI feedback (RI/PMI/CQI) enabling rank-2 spatial multiplexing → beam failure detection → RACH-like recovery on the candidate beam",
+        "P2 beam refinement via SSB → P1 acquisition via CSI-RS → CQI-only feedback for link adaptation → beam failure detection → RRC re-establishment with the core network",
+        "P1 beam acquisition via CSI-RS → P3 UE beam refinement → PMI-only feedback for analog beamforming adjustment → beam failure detection → handover to a neighboring FR1 cell",
+        "P3 UE receive beam sweep → P2 gNB beam refinement via SSB → RI-only feedback → beam failure detection → scheduling request on PUCCH for beam recovery"
+      ],
+      "correctIndex": 0,
+      "justifications": [
+        "SSB beam sweep provides coarse P1 acquisition; CSI-RS enables finer P2 gNB-side refinement; the UE's RI/PMI/CQI feedback lets the gNB configure rank-2 spatial multiplexing with appropriate precoding and MCS; beam failure triggers a RACH-like preamble on the candidate beam for fast recovery without RRC re-establishment",
+        "CSI-RS is used for initial beam acquisition because SSBs are only for synchronization and carry no beam information, so P1 must use CSI-RS while P2 uses SSB",
+        "Beam failure always requires full RRC re-establishment because the UE has lost all communication with the gNB and must re-register with the AMF in the 5G core",
+        "The UE only reports CQI during beam failure recovery, and RI and PMI are not relevant because the UE switches to single-layer transmission automatically during any recovery procedure"
+      ],
+      "correctJustificationIndex": 0,
+      "feedback": {
+        "correct": "This scenario integrates four major chapter concepts: (1) P1 uses SSB sweep for coarse acquisition — the same SSBs from Chapter 4's cell search. (2) P2 refines the gNB beam using narrower CSI-RS beams within the P1 beam's coverage. (3) CSI feedback (RI=2, PMI, CQI) enables the gNB to configure rank-2 SU-MIMO with optimal precoding and MCS — linking to Chapter 10's link adaptation via CQI. (4) Beam failure recovery uses a RACH-like procedure (Chapter 6) on a candidate beam, avoiding full RRC re-establishment.",
+        "incorrect": "The most common errors: confusing the order of P1/P2/P3 (P1 is always first, using SSBs), believing SSBs carry no beam information (each SSB index corresponds to a specific beam direction), thinking beam failure requires RRC re-establishment (recovery is specifically designed to be faster), or believing CSI feedback is reduced during normal operation. All three CSI components (RI, PMI, CQI) work together to enable the full MIMO configuration.",
+        "wrongReason": "A student may correctly identify the procedure sequence (P1 → P2 → CSI → recovery) but select a wrong justification that, for example, claims SSBs are only for synchronization (wrong — SSBs are transmitted on specific beams) or that beam failure triggers RRC re-establishment. The key is understanding that each procedure has a specific signal type (SSB for P1, CSI-RS for P2) and that recovery reuses RACH mechanisms without tearing down the full connection."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "A 5G NR gNB at 39 GHz (FR2) with a 256-element hybrid beamforming array serves a vehicle-mounted UE. The UE completes cell search on SSB beam 12, the gNB refines its transmit beam using CSI-RS, and the UE simultaneously sweeps its own receive beams. The UE then reports RI = 1 (limited scattering on the highway), PMI for single-layer beamforming, and CQI = 13 (excellent SNR due to focused beam). As the vehicle passes behind a truck, the serving beam signal collapses and the UE must recover.\n\nWhich statement correctly describes the full spatial procedure chain?",
+          "options": [
+            "P1 (SSB sweep) → P2 (CSI-RS gNB beam refinement) → P3 (UE receive beam sweep) → single-layer beamforming configured via RI=1/PMI/CQI feedback → beam failure detection → RACH-like recovery on a candidate beam",
+            "P1 (CSI-RS sweep) → P2 (SSB refinement) → P3 skipped because vehicle has omnidirectional antenna → rank-4 MIMO via RI=1 feedback → beam failure → handover to FR1 cell",
+            "P3 (UE beam sweep) → P1 (SSB acquisition) → P2 (gNB refinement) → open-loop MIMO without CSI → beam failure → DCI-triggered beam switch on PDCCH",
+            "P2 (CSI-RS) → P1 (SSB) → CQI-only feedback with no PMI needed for single layer → beam failure → UE-initiated RRC release and reconnection"
+          ],
+          "correctIndex": 0,
+          "justifications": [
+            "The full P1→P2→P3 chain with concurrent CSI feedback enables maximum beamforming gain (critical for single-layer RI=1 on an open highway), and beam failure recovery reuses RACH-like preamble transmission to restore the beam link quickly without RRC re-establishment",
+            "P3 is unnecessary for vehicle UEs because they always use omnidirectional antennas, so the procedure simplifies to P1→P2 only with recovery via RRC re-establishment",
+            "With RI=1, no PMI is needed because single-layer transmission does not require precoding matrix selection — only CQI matters for link adaptation",
+            "Beam failure at FR2 always triggers an inter-frequency handover to FR1 because mmWave cannot maintain reliability for mobile users"
+          ],
+          "correctJustificationIndex": 0,
+          "feedback": {
+            "correct": "This variant emphasizes two key points: (1) All three beam management stages (P1/P2/P3) are needed at FR2, especially for vehicular UEs with directional antennas. (2) RI=1 does not eliminate MIMO processing — the gNB still uses PMI for optimal beamforming weights and CQI for MCS selection, concentrating all 256 elements' energy into a single beam for maximum range. Recovery remains RACH-like regardless of the scenario.",
+            "incorrect": "Common misconceptions: P3 is relevant whenever the UE has a directional antenna array (common at mmWave), PMI is still needed for single-layer beamforming (it tells the gNB which direction to point), and beam failure recovery does not require handover or RRC re-establishment — it is a local L1/L2 recovery mechanism.",
+            "wrongReason": "Students may correctly identify the P1→P2→P3→recovery sequence but incorrectly believe PMI is irrelevant for RI=1. In fact, PMI is critical for single-layer beamforming — it encodes the optimal beam direction. Without PMI, the gNB wouldn't know where to point its beam even for a single layer."
+          }
+        }
+      ]
+    }
+  ]
+}

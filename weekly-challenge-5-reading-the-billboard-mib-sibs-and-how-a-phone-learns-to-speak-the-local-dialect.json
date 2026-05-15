@@ -1,0 +1,468 @@
+{
+  "metadata": {
+    "chapterTitle": "Reading the Billboard — MIB, SIBs, and How a Phone Learns to Speak the Local Dialect",
+    "weekNumber": 5,
+    "estimatedMinutes": 10
+  },
+  "questions": [
+    {
+      "type": "mcq",
+      "tier": "warmup",
+      "stem": "After a UE successfully detects the SSB and decodes the PBCH, what is the primary purpose of the MIB (Master Information Block)?",
+      "options": [
+        "To provide just enough information for the UE to locate and decode SIB1",
+        "To deliver the complete cell configuration including RACH parameters and paging setup",
+        "To inform the UE of the cell's total bandwidth and operating frequency",
+        "To provide neighboring cell lists so the UE can perform handover evaluation"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "The MIB is deliberately minimal — it contains the pdcch-ConfigSIB1 field that tells the UE where CORESET#0 is located, along with a few other essentials like partial SFN and subcarrier spacing. Its sole job is to bootstrap the path to SIB1, which carries the richer cell configuration.",
+        "incorrect": "The MIB is not a comprehensive configuration message. It carries only about 24 bits of information — just enough to point the UE toward CORESET#0 so it can find the PDCCH scheduling SIB1. Detailed parameters like RACH configuration and bandwidth information come from SIB1 and other SIBs."
+      },
+      "difficulty": 1,
+      "variants": [
+        {
+          "stem": "What key information does the MIB's pdcch-ConfigSIB1 field provide to the UE?",
+          "options": [
+            "The time and frequency resource configuration for CORESET#0, where the UE will find PDCCH scheduling SIB1",
+            "The transport block size and modulation scheme used for SIB1 transmission",
+            "The paging occasion schedule so the UE knows when to listen for system information changes",
+            "The random access preamble format and power ramping parameters"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "The pdcch-ConfigSIB1 field is the critical link in the bootstrap chain: it tells the UE exactly where in the resource grid CORESET#0 lives, so the UE can monitor PDCCH there and find the downlink control information (DCI) that schedules SIB1.",
+            "incorrect": "The pdcch-ConfigSIB1 field does not carry SIB1 content or scheduling details directly. Instead, it specifies the CORESET#0 configuration — the control resource set where the UE must search for the PDCCH that will dynamically schedule SIB1."
+          }
+        }
+      ]
+    },
+    {
+      "type": "mcq",
+      "tier": "warmup",
+      "stem": "Which of the following correctly describes 'minimum system information' in 5G NR?",
+      "options": [
+        "MIB and SIB1, which are always broadcast by the cell",
+        "MIB, SIB1, and SIB2, which are always broadcast by the cell",
+        "Only the MIB, since it is the first system information the UE decodes",
+        "SIB1 through SIB9, which collectively contain all information needed to access the cell"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "Minimum system information consists of exactly the MIB and SIB1. These two are always broadcast and together contain everything a UE needs to initiate access to the cell. Other SIBs (SIB2–SIB9) are classified as 'other system information' and may be broadcast or provided on-demand.",
+        "incorrect": "The 3GPP specification draws a clear line: minimum SI = MIB + SIB1 (always broadcast). All other SIBs are 'other SI' that the network may choose to broadcast or deliver via dedicated signaling upon request. The MIB alone is insufficient because it lacks RACH parameters and access barring information."
+      },
+      "difficulty": 1,
+      "variants": [
+        {
+          "stem": "A UE that has decoded both the MIB and SIB1 has received what category of system information?",
+          "options": [
+            "The complete minimum system information, which is sufficient to initiate cell access",
+            "Only partial system information — it must also decode SIB2 before attempting RACH",
+            "The full system information suite, meaning no further SIBs are needed for any purpose",
+            "Preliminary system information that must be confirmed through a dedicated RRC exchange"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "MIB + SIB1 together constitute the minimum system information. SIB1 contains the essential RACH configuration, cell access barring information, UE timers, and references to other SIBs. After decoding both, the UE has enough to attempt random access.",
+            "incorrect": "The distinction is important: minimum SI (MIB + SIB1) provides everything needed to initiate access. SIB2 and beyond carry additional information such as frequency-specific reselection parameters, but they are not required before the UE can attempt RACH."
+          }
+        }
+      ]
+    },
+    {
+      "type": "two-stage",
+      "tier": "core",
+      "stem": "A UE has just decoded the PBCH and extracted the MIB. What must it do next to obtain SIB1?",
+      "options": [
+        "Use the pdcch-ConfigSIB1 field to configure CORESET#0 and monitor PDCCH for SIB1 scheduling",
+        "Read SIB1 directly from a fixed, predetermined location in the resource grid",
+        "Initiate random access to request SIB1 delivery via dedicated signaling",
+        "Wait for the next SSB burst set, which will carry SIB1 alongside the PBCH"
+      ],
+      "correctIndex": 0,
+      "justifications": [
+        "SIB1 is dynamically scheduled via DCI on PDCCH, so the UE must first know where CORESET#0 is — information provided exclusively by the MIB's pdcch-ConfigSIB1 field — forming the chain MIB→CORESET#0→PDCCH→SIB1",
+        "SIB1 always occupies the same physical resource blocks immediately adjacent to the SSB in the frequency domain, so no PDCCH search is required",
+        "The gNB transmits SIB1 on a separate synchronization channel that the UE can decode using only the physical cell ID",
+        "CORESET#0 directly contains SIB1 data rather than a scheduling grant, so the UE reads SIB1 from the control channel itself"
+      ],
+      "correctJustificationIndex": 0,
+      "feedback": {
+        "correct": "This is the elegant bootstrap chain at the heart of the chapter: SSB→MIB→CORESET#0→PDCCH→SIB1. The MIB's pdcch-ConfigSIB1 field specifies the CORESET#0 configuration, the UE monitors PDCCH in that CORESET for a DCI that schedules SIB1 on PDSCH, and only then can SIB1 be decoded.",
+        "incorrect": "SIB1 is not at a fixed location and is not embedded in the SSB or CORESET itself. It is carried on PDSCH and dynamically scheduled by PDCCH — the UE must monitor CORESET#0 to find this scheduling grant. Without the MIB's pdcch-ConfigSIB1 field, the UE cannot even locate CORESET#0.",
+        "wrongReason": "Students sometimes correctly identify that CORESET#0 monitoring is the next step but misunderstand what happens there — CORESET#0 carries the PDCCH with the scheduling DCI, not SIB1 data itself. SIB1 is delivered on PDSCH, pointed to by the DCI found in CORESET#0."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "A colleague claims: 'Once you have the MIB, you can read SIB1 immediately because its location is fixed.' Why is this claim incorrect?",
+          "options": [
+            "SIB1 is dynamically scheduled via PDCCH in CORESET#0, whose configuration comes from the MIB",
+            "SIB1 is only transmitted upon explicit request via random access",
+            "SIB1 is embedded within the PBCH payload and decoded alongside the MIB",
+            "SIB1 location depends on the physical cell ID, not the MIB"
+          ],
+          "correctIndex": 0,
+          "justifications": [
+            "The UE must use the MIB's pdcch-ConfigSIB1 to find CORESET#0, then search for a DCI on PDCCH that provides the exact PDSCH resources carrying SIB1 — this dynamic scheduling is why the location is not fixed",
+            "SIB1 uses a fixed frequency-hopping pattern derived from the cell ID, so each cell places SIB1 differently but predictably",
+            "The MIB only provides the SIB1 modulation and coding scheme; the time-frequency resources are determined by the SSB index",
+            "SIB1 is always in the first slot after the SSB, so the timing is fixed but the frequency varies"
+          ],
+          "correctJustificationIndex": 0,
+          "feedback": {
+            "correct": "SIB1 is scheduled dynamically: the gNB decides where to place it on PDSCH and signals this through DCI on PDCCH in CORESET#0. The MIB provides CORESET#0 configuration, making it the essential first link in the chain to finding SIB1.",
+            "incorrect": "SIB1 does not occupy a fixed or predictable resource location. The network dynamically schedules it via PDCCH control information in CORESET#0, which the UE can only configure after reading the MIB.",
+            "wrongReason": "Some students know SIB1 is dynamically scheduled but confuse what the MIB provides — it gives CORESET#0 configuration (where to find PDCCH), not the SIB1 resource allocation directly."
+          }
+        }
+      ]
+    },
+    {
+      "type": "assertion-reason",
+      "tier": "core",
+      "stem": "Evaluate the relationship between these two statements:",
+      "assertion": "A UE cannot determine where CORESET#0 is located in the resource grid without first decoding the MIB.",
+      "reason": "The MIB's pdcch-ConfigSIB1 field specifies the frequency and time domain configuration of CORESET#0 and its associated search space.",
+      "correctRelationship": "both-true-reason-explains",
+      "feedback": {
+        "correct": "Both statements are true and the reason directly explains the assertion. CORESET#0's position is not standardised to a single fixed location — it depends on the pdcch-ConfigSIB1 field in the MIB. This is the fundamental bootstrap dependency: without the MIB, the UE has no way to know which resource blocks and OFDM symbols constitute CORESET#0.",
+        "incorrect": "A common error is thinking CORESET#0 has a fixed, standard location that doesn't require MIB information. In reality, the pdcch-ConfigSIB1 field indexes into a table that specifies the number of RBs, the number of symbols, and the frequency offset of CORESET#0 — all of which vary by configuration."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "Evaluate the relationship between these two statements:",
+          "assertion": "SIB1 must always be acquired before the UE can attempt random access.",
+          "reason": "SIB1 carries the RACH configuration parameters including preamble format, power ramping steps, and PRACH resources.",
+          "correctRelationship": "both-true-reason-explains",
+          "feedback": {
+            "correct": "Both statements are true and causally linked. The UE cannot perform random access without knowing the PRACH configuration — preamble format, time-frequency resources, power parameters, and other RACH essentials — all of which are delivered in SIB1. Without SIB1, the UE literally does not know how to knock on the cell's door.",
+            "incorrect": "Some students think the UE might derive RACH parameters from the MIB or from the physical cell ID. In fact, the MIB contains no RACH information — its role ends at pointing the UE to CORESET#0. All RACH configuration resides in SIB1."
+          }
+        }
+      ]
+    },
+    {
+      "type": "confidence-weighted",
+      "tier": "core",
+      "stem": "A UE is camped on a cell and the network updates its system information. How is the UE notified that system information has changed?",
+      "options": [
+        "Via a short message carried on PDCCH using the paging mechanism",
+        "The UE detects the change by periodically re-decoding the PBCH and comparing MIB content",
+        "Through a dedicated RRC Reconfiguration message sent over the established signaling bearer",
+        "By a special flag embedded in the SSS sequence of the next SSB burst"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "System information change notification uses the paging mechanism: a short message is sent on PDCCH during the UE's paging occasion. This alerts the UE that SI has changed, prompting it to re-acquire the relevant SIBs. This is efficient because the UE already monitors paging occasions while in idle or inactive mode.",
+        "incorrect": "The UE does not detect SI changes by continuously re-reading the MIB or SSB. Instead, the network explicitly notifies UEs using paging — specifically, a short message field in the paging DCI on PDCCH. This ensures UEs learn about changes promptly without wasting energy on constant re-decoding."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "Which mechanism does 5G NR use to alert idle-mode UEs that the cell's system information has been updated?",
+          "options": [
+            "A short message on PDCCH transmitted during the UE's paging occasion",
+            "A change in the PSS/SSS sequence that the UE detects during periodic cell measurements",
+            "An update flag in the MIB that toggles between 0 and 1 with each SI modification",
+            "A broadcast MAC CE (Control Element) sent on the PDSCH alongside the next SIB1 transmission"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "System information change notification piggybacks on the paging mechanism. A short message in the paging DCI on PDCCH tells the UE that SI has changed. Since idle-mode UEs already wake up to monitor their paging occasions, this is an elegant and power-efficient notification method.",
+            "incorrect": "PSS/SSS sequences do not change — they are permanently tied to the physical cell ID. The notification mechanism leverages paging, which idle-mode UEs already monitor. The short message in the paging DCI indicates a system information change, after which the UE re-acquires the updated SIBs."
+          }
+        }
+      ]
+    },
+    {
+      "type": "agreement-matrix",
+      "tier": "challenge",
+      "stem": "Classify each statement about system information acquisition in 5G NR:",
+      "statements": [
+        {
+          "text": "The MIB is periodically broadcast by an active cell.",
+          "correct": "always"
+        },
+        {
+          "text": "SIB1 is broadcast on the same carrier where the UE detected the SSB.",
+          "correct": "sometimes"
+        },
+        {
+          "text": "The UE must complete the random access procedure before it can read the MIB.",
+          "correct": "never"
+        },
+        {
+          "text": "SIBs 2 through 9 can be requested by the UE via dedicated RRC signaling.",
+          "correct": "sometimes"
+        },
+        {
+          "text": "SIB1 contains the random access configuration needed for initial PRACH transmission.",
+          "correct": "always"
+        },
+        {
+          "text": "The UE knows the cell's full channel bandwidth after decoding only the MIB.",
+          "correct": "never"
+        },
+        {
+          "text": "System information change notifications use the paging mechanism.",
+          "correct": "always"
+        }
+      ],
+      "feedback": {
+        "correct": "The key distinctions are: minimum SI (MIB + SIB1) is always broadcast, but SIB1 may not be present on every carrier (e.g., non-standalone secondary carriers set pdcch-ConfigSIB1 to reserved). Other SIBs may be broadcast or on-demand. The MIB provides only bootstrap information — full bandwidth and RACH details come from SIB1.",
+        "incorrect": "The tricky cases are: SIB1 is 'sometimes' broadcast on the SSB carrier because in non-standalone deployments the pdcch-ConfigSIB1 can indicate SIB1 is absent on that carrier. SIBs 2–9 are 'sometimes' available on-demand because the network must configure this option — it's not guaranteed. The UE never needs random access to read the MIB, since MIB is decoded from PBCH during initial cell search."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "Classify each statement about the information bootstrap chain in 5G NR:",
+          "statements": [
+            {
+              "text": "The UE can decode the PBCH (and thus the MIB) using only information derived from PSS/SSS detection.",
+              "correct": "always"
+            },
+            {
+              "text": "CORESET#0 occupies the same resource blocks in every cell.",
+              "correct": "never"
+            },
+            {
+              "text": "SIB1 scheduling information is carried on PDCCH within CORESET#0.",
+              "correct": "always"
+            },
+            {
+              "text": "Other SIBs (SIB2–SIB9) are always broadcast periodically alongside SIB1.",
+              "correct": "sometimes"
+            },
+            {
+              "text": "A UE can camp on a cell after reading only the MIB without SIB1.",
+              "correct": "never"
+            },
+            {
+              "text": "The pdcch-ConfigSIB1 field in the MIB can indicate that SIB1 is not available on the current carrier.",
+              "correct": "sometimes"
+            },
+            {
+              "text": "The system information window determines when SIBs other than SIB1 are transmitted.",
+              "correct": "always"
+            }
+          ],
+          "feedback": {
+            "correct": "CORESET#0 configuration varies per cell based on the MIB's pdcch-ConfigSIB1 — it is never at a universal fixed location. SIBs 2–9 are only 'sometimes' broadcast because the network may choose on-demand delivery instead. The pdcch-ConfigSIB1 reserved value is used in non-standalone scenarios.",
+            "incorrect": "Common errors: assuming CORESET#0 is always in the same place (it is configured by the MIB), or that all SIBs are always broadcast (SIBs 2–9 may be on-demand). The system information window governs the transmission timing of other SIBs, which is always true by specification."
+          }
+        }
+      ]
+    },
+    {
+      "type": "slider-estimation",
+      "tier": "challenge",
+      "stem": "The PBCH has a specific transmission time interval (TTI) over which its content, including the MIB, is repeated with redundancy versions. What is the PBCH TTI in milliseconds?",
+      "unit": "ms",
+      "correctValue": 80,
+      "acceptableRange": [
+        64,
+        96
+      ],
+      "sliderMin": 0,
+      "sliderMax": 320,
+      "feedback": {
+        "correct": "The PBCH TTI is 80 ms. Within this interval, the PBCH is transmitted multiple times (across SSB burst occasions) with different redundancy versions, allowing the UE to soft-combine multiple receptions. This 80 ms period also means the MIB content can change at most every 80 ms.",
+        "incorrect": "Students commonly confuse this with the SSB burst set periodicity (default 20 ms) or the radio frame duration (10 ms). The PBCH TTI is 80 ms — spanning 8 radio frames — during which the same MIB content is transmitted repeatedly with different DMRS scrambling to enable the UE to determine timing."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "The MIB carried within the PBCH is a very compact message. How many bits is the MIB payload?",
+          "unit": "bits",
+          "correctValue": 24,
+          "acceptableRange": [
+            20,
+            28
+          ],
+          "sliderMin": 0,
+          "sliderMax": 128,
+          "feedback": {
+            "correct": "The MIB is exactly 24 bits — deliberately compact because it must be decodable even in very poor radio conditions. These 24 bits carry the partial SFN (6 bits), subCarrierSpacingCommon, ssb-SubcarrierOffset, dmrs-TypeA-Position, pdcch-ConfigSIB1 (8 bits), cellBarred, intraFreqReselection, and a spare bit.",
+            "incorrect": "Students often overestimate the MIB size because they assume it carries substantial configuration data. The MIB is intentionally minimal — only 24 bits — because it must be reliably decoded before the UE knows anything about the cell's bandwidth or link conditions."
+          }
+        }
+      ]
+    },
+    {
+      "type": "boss",
+      "tier": "boss",
+      "stem": "A UE performing initial cell selection successfully detects an SSB and decodes the PBCH. It extracts the MIB and reads the pdcch-ConfigSIB1 field, which is set to a special reserved value indicating that SIB1 is not available on this carrier. The UE also notes that the cellBarred field is set to 'not barred.' Given the complete bootstrap chain and the role of SIB1, what should the UE conclude?",
+      "options": [
+        "The cell does not provide autonomous access on this carrier — the UE cannot camp here because without SIB1 it has no RACH configuration, and it should look for another carrier or cell",
+        "The cell is operational and the UE should proceed to random access using default RACH parameters since the cell is not barred",
+        "SIB1 will arrive in the next system information window, so the UE should wait and retry after the modification period expires",
+        "The UE should request SIB1 on-demand via dedicated signaling by accessing the cell using the PRACH resources from the MIB"
+      ],
+      "correctIndex": 0,
+      "justifications": [
+        "Without SIB1, the bootstrap chain is broken at a critical point: the UE has no CORESET#0 to monitor, no RACH configuration for random access, and no cell access parameters — regardless of the cellBarred status, the absence of SIB1 means this carrier cannot independently support initial access",
+        "The cellBarred field being 'not barred' overrides the missing SIB1, so the UE can use standardized default parameters for random access",
+        "The reserved pdcch-ConfigSIB1 is a temporary condition that resolves in the next 80 ms PBCH TTI cycle when the MIB is updated with a valid configuration",
+        "The MIB contains sufficient information for the UE to derive CORESET#0 from the SSB position alone, bypassing the need for pdcch-ConfigSIB1"
+      ],
+      "correctJustificationIndex": 0,
+      "feedback": {
+        "correct": "This question synthesizes three chapter concepts: the bootstrap chain (SSB→MIB→CORESET#0→PDCCH→SIB1), the role of SIB1 as the gateway to cell access (carrying RACH configuration), and the pdcch-ConfigSIB1 field's function. When pdcch-ConfigSIB1 is reserved, CORESET#0 cannot be configured, which breaks the chain entirely. This occurs in non-standalone deployments where another carrier provides the cell's system information. Even though the cell is 'not barred,' the UE simply lacks the information to do anything on this carrier.",
+        "incorrect": "The key error is thinking the UE can somehow work around the missing SIB1. There are no 'default' RACH parameters — every RACH configuration detail comes from SIB1. The MIB's 'not barred' status is irrelevant when the fundamental bootstrap chain is broken. The UE cannot access what it cannot find.",
+        "wrongReason": "A student might correctly identify that the UE cannot camp on this carrier but then reason that cellBarred or a timeout mechanism is responsible. The real reason is architectural: pdcch-ConfigSIB1 being reserved means no CORESET#0 exists on this carrier, so no PDCCH can be monitored, so SIB1 can never be found — breaking the chain at its root."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "A UE camps on a 5G NR cell and has successfully acquired MIB and SIB1. SIB1 indicates that SIB4 (containing inter-frequency cell reselection information) is available. While monitoring its paging occasion, the UE receives a system information change notification via a short message on PDCCH. The UE then re-reads SIB1 and discovers the RACH configuration has been modified. What is the correct sequence of events and the UE's required response?",
+          "options": [
+            "The UE must update its stored RACH configuration from the new SIB1 before any future random access attempts, since the previous parameters are now invalid",
+            "The UE should ignore the RACH change since it is already camped and only needs to update SIB4",
+            "The UE must immediately perform random access with the new parameters to re-register with the cell",
+            "The change notification only applies to on-demand SIBs like SIB4, so the UE should request SIB4 again but keep its existing SIB1 information"
+          ],
+          "correctIndex": 0,
+          "justifications": [
+            "The SI change notification covers all system information; upon re-acquiring SIB1 and finding updated RACH parameters, the UE must use the new configuration for any subsequent access — this connects the paging-based notification mechanism, SIB1's role as the RACH parameter source, and the distinction between minimum and other SI",
+            "System information changes only affect SIBs that were explicitly listed in the change notification bitmap, and SIB1 is never included because it is minimum SI",
+            "The UE must re-perform the full cell search procedure (SSB detection and MIB re-reading) whenever system information changes, since the bootstrap chain must be re-validated from the beginning",
+            "RACH configuration changes require the UE to immediately detach and re-select the cell, starting from initial cell selection"
+          ],
+          "correctJustificationIndex": 0,
+          "feedback": {
+            "correct": "This variant synthesizes the SI change notification mechanism (paging short message), the content of SIB1 (RACH configuration), and the distinction between minimum SI (always broadcast, always re-acquired) and other SI. The notification prompts the UE to re-read system information, and any changed parameters — including RACH in SIB1 — must be adopted immediately.",
+            "incorrect": "SI change notifications apply broadly — the UE should re-acquire updated system information including SIB1. There is no need to redo cell search, but the UE must not use stale RACH parameters. The notification mechanism and SIB1's role are tightly coupled by design.",
+            "wrongReason": "A student might correctly identify the need to update RACH parameters but incorrectly reason that SIB1 is somehow exempt from change notifications, or that the full bootstrap chain must be repeated. SIB1 is minimum SI and is always re-broadcast — the UE simply re-reads it."
+          }
+        }
+      ]
+    },
+    {
+      "type": "confidence-weighted",
+      "tier": "core",
+      "stem": "In 5G NR, how many unique Physical Cell Identities (PCIs) exist?",
+      "options": [
+        "1008",
+        "504",
+        "336",
+        "2016"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "There are exactly 1008 unique PCIs in 5G NR, derived from 3 PSS sequences (N_ID^2 = 0, 1, 2) × 336 SSS sequences (N_ID^1 = 0 to 335), giving PCI = 3 × N_ID^1 + N_ID^2. This is a fundamental parameter from cell search that directly feeds into subsequent system information decoding.",
+        "incorrect": "The number 504 was the count in LTE (168 groups × 3 sectors). NR expanded this: with 336 cell ID groups and 3 sector IDs, NR has 336 × 3 = 1008 unique PCIs. The distractor 336 is just the number of SSS sequences (cell ID groups), not the total PCI count."
+      },
+      "difficulty": 2,
+      "isSpacedReview": true,
+      "sourceChapter": 4,
+      "variants": [
+        {
+          "stem": "During cell search, a UE detects the PSS and determines N_ID^2 = 1, then decodes the SSS and determines N_ID^1 = 150. What is the Physical Cell ID?",
+          "options": [
+            "451",
+            "150",
+            "151",
+            "452"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "PCI = 3 × N_ID^1 + N_ID^2 = 3 × 150 + 1 = 451. The PCI formula ensures a unique identity from the combination of the PSS-derived sector index and the SSS-derived cell ID group.",
+            "incorrect": "Remember the PCI formula: PCI = 3 × N_ID^1 + N_ID^2. It's not a simple addition (150 + 1 = 151), and N_ID^1 is multiplied by 3 because there are 3 possible PSS sequences per group."
+          }
+        }
+      ]
+    },
+    {
+      "type": "two-stage",
+      "tier": "core",
+      "stem": "In 5G NR SSB beam sweeping, why does the gNB transmit multiple SSBs at different beam directions within a single burst set?",
+      "options": [
+        "To provide coverage across the cell's angular range so UEs in different spatial locations can detect the cell",
+        "To transmit different system information content on each beam, parallelizing MIB delivery",
+        "To enable the UE to estimate its precise distance from the base station using beam arrival times",
+        "To create a uniform omnidirectional radiation pattern through constructive beam combination"
+      ],
+      "correctIndex": 0,
+      "justifications": [
+        "Especially at higher frequencies, individual beams are narrow, so the gNB must sweep SSBs across multiple directions to ensure that UEs at any angular position within the cell can receive at least one SSB with sufficient signal strength",
+        "Each SSB beam uses a different PCI so that UEs can distinguish beams from different cells more easily",
+        "Beam sweeping compensates for Doppler shift by transmitting each SSB at a slightly different frequency offset",
+        "The multiple beams are needed because each SSB can only carry a fraction of the MIB due to the limited number of subcarriers per beam"
+      ],
+      "correctJustificationIndex": 0,
+      "feedback": {
+        "correct": "SSB beam sweeping is fundamentally about spatial coverage. At mmWave frequencies, antenna arrays produce narrow beams with high gain. The gNB must transmit the SSB in multiple directions to ensure that all potential UE locations receive at least one strong SSB. Each SSB in the burst carries the same MIB content but is beamformed in a different direction.",
+        "incorrect": "All SSBs within a burst set from the same cell carry the same MIB content and share the same PCI. Beam sweeping is not about parallelizing data delivery or creating omnidirectional patterns — it sequentially covers different angular directions to compensate for the spatial selectivity of directional beams.",
+        "wrongReason": "A student might correctly identify spatial coverage as the goal but then incorrectly reason that each beam carries different content or uses a different PCI. The beams differ only in their spatial direction, not in their information content."
+      },
+      "difficulty": 2,
+      "isSpacedReview": true,
+      "sourceChapter": 4,
+      "variants": [
+        {
+          "stem": "The maximum number of SSB positions within a burst set (L_max) varies by frequency range. At frequencies below 3 GHz, L_max = 4, while above 6 GHz, L_max = 64. What is the primary reason for this difference?",
+          "options": [
+            "Higher frequencies use narrower beams, requiring more beam directions to cover the same angular range",
+            "Higher frequencies have more subcarriers available, allowing more SSBs to be frequency-multiplexed",
+            "Lower frequency cells are smaller, so fewer beams are sufficient to reach all UEs",
+            "The standard allocates more SSB resources at higher frequencies to compensate for higher path loss"
+          ],
+          "correctIndex": 0,
+          "justifications": [
+            "Beamwidth is inversely related to frequency for a given antenna aperture — higher frequencies produce narrower beams, so more beam positions are needed to sweep across the cell's coverage area",
+            "Higher frequencies suffer more from multipath, so additional SSBs provide diversity against fading in different directions",
+            "The number of SSBs determines the number of cells that can coexist on the same frequency, and higher bands support more cells",
+            "L_max is higher at higher frequencies simply because more bandwidth is available, allowing the SSBs to be packed more densely"
+          ],
+          "correctJustificationIndex": 0,
+          "feedback": {
+            "correct": "At higher frequencies, antenna arrays of practical size produce narrower beams. To cover the same angular sector, more beam directions are needed. Hence L_max = 64 above 6 GHz versus L_max = 4 below 3 GHz. This is a direct consequence of the physics of beamforming.",
+            "incorrect": "The reason is physical: narrower beams at higher frequencies mean each beam covers less angular area, requiring more beams for full coverage. It's not about bandwidth availability or path loss compensation.",
+            "wrongReason": "Students might correctly link higher frequencies to narrower beams but then cite path loss or bandwidth as the driving factor. The key principle is angular coverage: narrower beams cover less angle per beam, so more beams are needed."
+          }
+        }
+      ]
+    },
+    {
+      "type": "slider-estimation",
+      "tier": "challenge",
+      "stem": "In 5G NR with numerology μ = 1 (30 kHz subcarrier spacing), how many slots are there in one 10 ms radio frame?",
+      "unit": "slots",
+      "correctValue": 20,
+      "acceptableRange": [
+        18,
+        22
+      ],
+      "sliderMin": 0,
+      "sliderMax": 80,
+      "feedback": {
+        "correct": "With μ = 1 (30 kHz SCS), there are 2^μ = 2 slots per subframe and 10 subframes per frame, giving 20 slots per 10 ms frame. Each slot is 0.5 ms long and contains 14 OFDM symbols. Understanding slot structure is essential for mapping where CORESET#0 and system information transmissions fall within the frame.",
+        "incorrect": "A common error is using the μ = 0 (15 kHz) baseline of 10 slots per frame, or confusing subframes with slots. The formula is straightforward: slots per frame = 10 × 2^μ. For μ = 1: 10 × 2 = 20 slots. For μ = 0: 10 × 1 = 10 slots."
+      },
+      "difficulty": 3,
+      "isSpacedReview": true,
+      "sourceChapter": 2,
+      "variants": [
+        {
+          "stem": "In 5G NR with numerology μ = 2 (60 kHz subcarrier spacing), how many slots are there in one 10 ms radio frame?",
+          "unit": "slots",
+          "correctValue": 40,
+          "acceptableRange": [
+            35,
+            45
+          ],
+          "sliderMin": 0,
+          "sliderMax": 160,
+          "feedback": {
+            "correct": "With μ = 2 (60 kHz SCS), there are 2^μ = 4 slots per subframe and 10 subframes per frame, giving 40 slots per 10 ms frame. Each slot duration is 0.25 ms. The doubling pattern is consistent: μ=0→10 slots, μ=1→20, μ=2→40, μ=3→80.",
+            "incorrect": "Remember the formula: slots per frame = 10 × 2^μ. For μ = 2: 10 × 4 = 40 slots. Each doubling of the subcarrier spacing halves the slot duration and doubles the number of slots per frame."
+          }
+        }
+      ]
+    }
+  ]
+}

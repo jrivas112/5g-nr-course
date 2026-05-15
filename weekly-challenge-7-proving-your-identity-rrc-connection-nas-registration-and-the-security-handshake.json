@@ -1,0 +1,448 @@
+{
+  "metadata": {
+    "chapterTitle": "Proving Your Identity — RRC Connection, NAS Registration, and the Security Handshake",
+    "weekNumber": 7,
+    "estimatedMinutes": 14
+  },
+  "questions": [
+    {
+      "type": "mcq",
+      "tier": "warmup",
+      "stem": "Which RRC state was newly introduced in 5G NR and did not exist in LTE?",
+      "options": [
+        "RRC_INACTIVE",
+        "RRC_IDLE",
+        "RRC_CONNECTED",
+        "RRC_DETACHED"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "RRC_INACTIVE is the new third RRC state introduced in 5G NR. LTE had only two RRC states — RRC_IDLE and RRC_CONNECTED. RRC_INACTIVE maintains a suspended context at the gNB, enabling faster connection resumption and battery savings for devices like IoT sensors.",
+        "incorrect": "RRC_IDLE and RRC_CONNECTED both existed in LTE. RRC_DETACHED is not a defined RRC state in the 3GPP specifications. The new state in 5G NR is RRC_INACTIVE, which sits between IDLE and CONNECTED and preserves a suspended context for fast resume."
+      },
+      "difficulty": 1,
+      "variants": [
+        {
+          "stem": "How many distinct RRC states does a 5G NR UE support, and what are they?",
+          "options": [
+            "Three: RRC_IDLE, RRC_INACTIVE, and RRC_CONNECTED",
+            "Two: RRC_IDLE and RRC_CONNECTED",
+            "Four: RRC_IDLE, RRC_INACTIVE, RRC_CONNECTED, and RRC_SUSPENDED",
+            "Two: RRC_INACTIVE and RRC_CONNECTED"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "5G NR defines exactly three RRC states: RRC_IDLE (no connection, UE-based mobility), RRC_INACTIVE (suspended context, UE-based mobility within an RNA), and RRC_CONNECTED (active connection, network-controlled mobility). LTE had only two states; INACTIVE is the new addition.",
+            "incorrect": "LTE had only two states (IDLE and CONNECTED), but 5G NR added a third: RRC_INACTIVE. There is no state called RRC_SUSPENDED in the standard — the suspended context behavior is a property of the RRC_INACTIVE state itself."
+          }
+        }
+      ]
+    },
+    {
+      "type": "mcq",
+      "tier": "warmup",
+      "stem": "After the UE enters RRC_CONNECTED, what does its first uplink message on the dedicated channel carry?",
+      "options": [
+        "A NAS Registration Request encapsulated inside an RRC UL Information Transfer",
+        "A standalone PRACH preamble requesting identity verification",
+        "An AS Security Mode Complete with pre-computed ciphering keys",
+        "A direct IP data packet addressed to the UPF"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "The UE's first dedicated-channel uplink after entering RRC_CONNECTED carries a NAS Registration Request wrapped inside the RRC Setup Complete / UL Information Transfer message. This is how the UE begins its identity and authentication procedure with the core network (AMF), tunneled through the gNB's RRC layer.",
+        "incorrect": "The PRACH preamble was already sent during the random access procedure (Chapter 6) before RRC_CONNECTED was established. Security Mode messages come later in the procedure, and direct IP data cannot be sent until the full registration and security activation is complete."
+      },
+      "difficulty": 1,
+      "variants": [
+        {
+          "stem": "The RRC Setup Complete message that the UE sends to the gNB after entering RRC_CONNECTED typically contains what additional payload?",
+          "options": [
+            "A NAS Registration Request destined for the AMF",
+            "An RRC Reconfiguration Complete for bearer setup",
+            "A HARQ acknowledgment for the Msg4 reception",
+            "A Tracking Area Update request to the gNB"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "The RRC Setup Complete message piggybacks the NAS Registration Request, which is the UE's first communication with the core network. This NAS message is transparently forwarded by the gNB to the AMF via the N2 interface, initiating the NAS registration and authentication procedure.",
+            "incorrect": "RRC Reconfiguration Complete and HARQ ACKs serve different purposes and occur at different stages. The Tracking Area Update is a NAS procedure, but it is not the first NAS message sent — the initial step is always the Registration Request."
+          }
+        }
+      ]
+    },
+    {
+      "type": "two-stage",
+      "tier": "core",
+      "stem": "In an NSA (EN-DC Option 3x) deployment, how does the UE achieve NAS registration?",
+      "options": [
+        "NAS registration occurs with the EPC via the LTE master node; no separate 5GC registration takes place",
+        "NAS registration occurs over NR RRC directly to the AMF",
+        "The UE performs simultaneous NAS registration with both the MME and the AMF",
+        "The NR secondary node independently handles NAS registration with the 5GC after LTE attach completes"
+      ],
+      "correctIndex": 0,
+      "justifications": [
+        "In NSA Option 3x, the LTE eNB serves as the master node and anchors all NAS signaling to the MME/EPC; the NR gNB is added only as a secondary radio leg for user-plane throughput and has no NAS relationship with a 5G Core",
+        "The NR gNB is chosen for NAS because its higher bandwidth makes control-plane signaling faster than LTE",
+        "Dual registration ensures that the UE can fall back to LTE seamlessly if the NR link degrades",
+        "Once dual connectivity is established, NAS responsibilities transfer from the LTE master node to the NR secondary node"
+      ],
+      "correctJustificationIndex": 0,
+      "feedback": {
+        "correct": "In NSA (EN-DC), the entire NAS registration is handled through the LTE infrastructure to the MME/EPC. The NR gNB is added purely as a secondary radio leg for additional user-plane capacity. There is no AMF or 5G Core involved in the NSA control plane.",
+        "incorrect": "A common misconception is that any deployment using NR must involve a 5G Core. In NSA Option 3x, the core network remains the EPC (with MME, SGW, PGW), and the NR gNB has no independent NAS signaling path to a 5GC.",
+        "wrongReason": "Students sometimes correctly identify that NSA uses LTE for NAS but incorrectly believe the reason is bandwidth-related. The real reason is architectural: NSA Option 3x connects to the EPC, not the 5GC, so there is no AMF to register with."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "A UE is operating in a 5G SA (Option 2) deployment. Through which path does the NAS Registration Request travel from the UE to the core network?",
+          "options": [
+            "Over NR RRC to the gNB, which forwards it to the AMF via the N2 interface",
+            "Over LTE RRC to the eNB, which forwards it to the MME via the S1 interface",
+            "Directly from the UE to the AMF over the user plane via the UPF",
+            "Over NR RRC to the gNB, which forwards it to the MME via the S1 interface"
+          ],
+          "correctIndex": 0,
+          "justifications": [
+            "In SA Option 2, the gNB connects directly to the 5G Core; NAS messages from the UE are carried in RRC containers to the gNB, which transparently forwards them to the AMF over the N2 (NGAP) interface",
+            "The gNB inspects and processes the NAS message content before deciding which core network function should receive it",
+            "SA deployments still route through the EPC for backward compatibility with LTE NAS procedures",
+            "The AMF receives NAS messages directly from the UE's IP stack without any RRC encapsulation"
+          ],
+          "correctJustificationIndex": 0,
+          "feedback": {
+            "correct": "In SA, the NAS Registration Request is encapsulated within RRC signaling (UL Information Transfer) and sent to the gNB, which acts as a transparent relay, forwarding the NAS payload to the AMF over the N2 interface using NGAP. The gNB does not interpret the NAS content.",
+            "incorrect": "In SA deployments, there is no LTE eNB or EPC involved. The gNB connects to the 5GC (AMF) via N2, not to the MME via S1. NAS messages are always carried inside RRC containers — they do not travel over the user plane.",
+            "wrongReason": "Some students correctly identify the SA path but think the gNB actively processes NAS messages. In reality, the gNB treats NAS as an opaque payload and forwards it without inspection — maintaining the separation between Access Stratum and Non-Access Stratum."
+          }
+        }
+      ]
+    },
+    {
+      "type": "assertion-reason",
+      "tier": "core",
+      "stem": "Evaluate the relationship between these two statements:",
+      "assertion": "The RRC Security Mode Command and the NAS Security Mode Command are separate messages that activate different security contexts at different protocol layers.",
+      "reason": "RRC security (AS security) protects the radio bearer between the UE and gNB, while NAS security protects signaling between the UE and AMF — and the gNB cannot decrypt NAS-layer security.",
+      "correctRelationship": "both-true-reason-explains",
+      "feedback": {
+        "correct": "Both statements are true, and the reason correctly explains the assertion. AS and NAS security operate at different layers with different endpoints: AS security terminates at the gNB (protecting the air interface), while NAS security terminates at the AMF (protecting core network signaling end-to-end). This is why two separate Security Mode Command procedures exist — they establish different key sets for different purposes.",
+        "incorrect": "A common error is to think that AS and NAS security are redundant or that one subsumes the other. They are complementary: NAS security provides end-to-end protection between UE and AMF that the gNB cannot see, while AS security protects the radio link including user-plane data that the AMF does not handle."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "assertion": "In the 5G registration flow, NAS authentication (5G-AKA) is completed before AS-level security (RRC Security Mode Command) is activated.",
+          "reason": "The AS security key hierarchy is derived from keys established during NAS authentication, so AS keys cannot exist until NAS authentication succeeds.",
+          "correctRelationship": "both-true-reason-explains",
+          "feedback": {
+            "correct": "Both are true, and the reason explains the ordering. The key hierarchy flows: 5G-AKA produces KAUSF → KSEAF → KAMF → KgNB → (KRRCint, KRRCenc, KUPenc). Since AS keys derive from KAMF, which is established during NAS authentication, the NAS authentication and NAS Security Mode Command must precede the RRC Security Mode Command.",
+            "incorrect": "Some students assume AS and NAS security are independent procedures that can occur in any order. In reality, the 5G key hierarchy creates a dependency: NAS-level authentication must complete first because it generates the root keys from which AS-level keys are derived."
+          }
+        }
+      ]
+    },
+    {
+      "type": "confidence-weighted",
+      "tier": "core",
+      "stem": "During the 5G-AKA authentication procedure in an SA deployment, which core network functions work together to verify the UE's credentials?",
+      "options": [
+        "AUSF and UDM",
+        "AMF and SMF",
+        "AMF and UPF",
+        "SMF and UDM"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "The AUSF (Authentication Server Function) and UDM (Unified Data Management) collaborate for 5G-AKA. The AMF initiates the process, but delegates the actual credential verification to the AUSF, which in turn retrieves authentication vectors from the UDM (which holds the subscriber's permanent credentials). The SMF and UPF handle session management and user plane, not authentication.",
+        "incorrect": "The AMF orchestrates the registration procedure but does not perform authentication itself — it delegates to the AUSF. The SMF manages PDU sessions, and the UPF handles user-plane forwarding. Neither is involved in authentication. The AUSF and UDM are the authentication-specific functions in the 5GC."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "What is the final outcome that the UE receives upon successful completion of the NAS registration procedure in a 5G SA network?",
+          "options": [
+            "A 5G-GUTI (Globally Unique Temporary Identifier) in the Registration Accept message",
+            "A permanent SUPI allocation in the Authentication Response",
+            "An IP address in the RRC Security Mode Complete message",
+            "A cell-level C-RNTI in the NAS Security Mode Command"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "The NAS registration procedure concludes with a Registration Accept message from the AMF, which includes a 5G-GUTI — a temporary identifier that protects the UE's permanent identity (SUPI) from being transmitted over the air. The SUPI is never sent in cleartext; instead, the SUCI (encrypted form) is used initially, and the 5G-GUTI is used thereafter.",
+            "incorrect": "The SUPI is the permanent identity stored in the UDM and is never allocated — it already exists. IP addresses are assigned during PDU session establishment (handled by SMF), not during NAS registration. The C-RNTI is a radio-level identifier assigned by the gNB during random access, not a NAS-layer identifier."
+          }
+        }
+      ]
+    },
+    {
+      "type": "two-stage",
+      "tier": "core",
+      "stem": "During the 4-step RACH procedure described in Chapter 6, which RRC message does the UE send in Msg3?",
+      "options": [
+        "RRC Setup Request",
+        "RRC Setup Complete",
+        "RRC Resume Request",
+        "RRC Reconfiguration Complete"
+      ],
+      "correctIndex": 0,
+      "justifications": [
+        "Msg3 is the UE's first scheduled uplink transmission on a shared channel; it carries the RRC Setup Request on the CCCH logical channel to initiate RRC connection establishment with the gNB",
+        "Msg3 confirms the completed connection by sending RRC Setup Complete after the gNB has already accepted the UE",
+        "Msg3 always carries RRC Resume Request because the UE must have a prior context to perform random access",
+        "Msg3 carries the RRC Reconfiguration Complete to acknowledge the bearer configuration sent in the RAR"
+      ],
+      "correctJustificationIndex": 0,
+      "feedback": {
+        "correct": "In the 4-step RACH, Msg3 carries the RRC Setup Request for UEs in RRC_IDLE performing initial access. This is the UE's first scheduled (non-contention) uplink, transmitted on resources granted by the RAR in Msg2. The gNB responds with RRC Setup in Msg4, after which the UE enters RRC_CONNECTED.",
+        "incorrect": "RRC Setup Complete comes after Msg4, once the UE has received the RRC Setup message and entered RRC_CONNECTED. RRC Resume Request would be used by a UE in RRC_INACTIVE, not one performing initial access from IDLE. The RAR (Msg2) contains timing advance and grants, not bearer configuration.",
+        "wrongReason": "Some students correctly identify Msg3 as the first uplink but confuse RRC Setup Request with RRC Setup Complete. Remember: the 'Request' is sent by the UE (Msg3), and the 'Setup' response comes from the gNB (Msg4). The 'Complete' follows after Msg4."
+      },
+      "difficulty": 2,
+      "isSpacedReview": true,
+      "sourceChapter": 6,
+      "variants": [
+        {
+          "stem": "In the 4-step RACH procedure, what is the role of Msg4 in establishing the RRC connection?",
+          "options": [
+            "It carries the RRC Setup message and resolves contention for CBRA",
+            "It carries the NAS Registration Accept from the AMF",
+            "It transmits the Random Access Response with timing advance",
+            "It delivers the RRC Security Mode Command to activate ciphering"
+          ],
+          "correctIndex": 0,
+          "justifications": [
+            "Msg4 is the gNB's response to the RRC Setup Request in Msg3; it carries the RRC Setup message which configures the SRB1 dedicated bearer, and for CBRA it also resolves contention by echoing the UE's contention resolution identity",
+            "Msg4 completes the NAS registration because the AMF piggybacks its response onto the contention resolution message",
+            "Msg4 delivers the RAR because the gNB needs to confirm the timing advance before establishing the RRC connection",
+            "Msg4 activates security because no unprotected signaling is permitted after the preamble exchange"
+          ],
+          "correctJustificationIndex": 0,
+          "feedback": {
+            "correct": "Msg4 carries the RRC Setup message from the gNB, which configures signaling radio bearer SRB1 and transitions the UE to RRC_CONNECTED. For contention-based random access (CBRA), Msg4 also serves as the contention resolution step. The RAR was already sent in Msg2, and security activation occurs much later in the procedure.",
+            "incorrect": "The RAR is Msg2, not Msg4. NAS Registration Accept comes much later, after authentication and security procedures. Security Mode Command also comes later — Msg4 establishes the basic RRC connection, after which NAS and security procedures can begin on the dedicated channel.",
+            "wrongReason": "Students may correctly identify Msg4 as carrying RRC Setup but miss the contention resolution role. In CBRA, Msg4 serves a dual purpose: establishing the RRC connection and confirming which UE won the contention if multiple UEs sent the same preamble."
+          }
+        }
+      ]
+    },
+    {
+      "type": "confidence-weighted",
+      "tier": "core",
+      "stem": "In an NSA Option 3x (EN-DC) deployment, which core network does the UE attach to, and which node acts as the Master Node?",
+      "options": [
+        "The UE attaches to the EPC via the LTE eNB (Master Node), while the NR gNB serves as the Secondary Node",
+        "The UE attaches to the 5GC via the NR gNB (Master Node), while the LTE eNB serves as the Secondary Node",
+        "The UE attaches to both the EPC and 5GC simultaneously, with the NR gNB as Master Node",
+        "The UE attaches to the 5GC via the LTE eNB (Master Node), which connects to the AMF"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "In NSA Option 3x, the LTE eNB is the Master Node (MN) anchoring the control plane to the EPC (MME/SGW/PGW). The NR gNB acts as the Secondary Node (SN) providing additional radio capacity for the user plane. There is no 5GC involvement in NSA — the core network is entirely the EPC.",
+        "incorrect": "A key distinction is that NSA uses the EPC, not the 5GC. The LTE eNB is always the Master Node in EN-DC (Option 3x), handling all NAS signaling to the MME. The NR gNB does not connect to the AMF and has no NAS role. The '3x' variant specifies that the NR SN connects to the SGW for split user-plane bearers."
+      },
+      "difficulty": 2,
+      "isSpacedReview": true,
+      "sourceChapter": 3,
+      "variants": [
+        {
+          "stem": "What is the fundamental architectural difference between 5G SA (Option 2) and 5G NSA (Option 3x) in terms of core network connectivity?",
+          "options": [
+            "SA connects the gNB to the 5GC (AMF/SMF/UPF), while NSA connects the LTE eNB to the EPC (MME/SGW/PGW) with NR added as a secondary radio leg",
+            "SA uses a single radio technology while NSA always uses dual connectivity, but both connect to the 5GC",
+            "SA requires the UE to support both LTE and NR, while NSA requires only NR capability",
+            "SA uses the N2 interface for user-plane data while NSA uses the S1 interface for user-plane data"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "The defining difference is the core network: SA (Option 2) uses the 5G Core (AMF, SMF, UPF) with the gNB as the sole radio access, while NSA (Option 3x) uses the EPC (MME, SGW, PGW) with LTE as the primary and NR as an added secondary radio. This core network difference drives all the NAS registration differences discussed in this chapter.",
+            "incorrect": "Both SA and NSA can theoretically use dual connectivity (NR-DC in SA, EN-DC in NSA), so dual connectivity alone doesn't define the difference. In SA, the UE only needs NR capability. N2 is a control-plane interface (to AMF), not user-plane; the user plane uses N3 (gNB to UPF) in SA and S1-U (eNB to SGW) in NSA."
+          }
+        }
+      ]
+    },
+    {
+      "type": "agreement-matrix",
+      "tier": "challenge",
+      "stem": "Classify each statement about 5G NR RRC states and security procedures:",
+      "statements": [
+        {
+          "text": "A UE in RRC_CONNECTED uses network-controlled handover for mobility",
+          "correct": "always"
+        },
+        {
+          "text": "A UE in RRC_INACTIVE maintains a suspended UE context at the gNB",
+          "correct": "always"
+        },
+        {
+          "text": "A UE can transmit user-plane data while in RRC_INACTIVE state",
+          "correct": "never"
+        },
+        {
+          "text": "The UE performs autonomous cell reselection for mobility",
+          "correct": "sometimes"
+        },
+        {
+          "text": "A full NAS re-registration with 5G-AKA is required when the UE transitions from RRC_IDLE to RRC_CONNECTED",
+          "correct": "sometimes"
+        },
+        {
+          "text": "The 5G-GUTI assigned during NAS registration remains valid across RRC state transitions",
+          "correct": "always"
+        }
+      ],
+      "feedback": {
+        "correct": "The key distinctions: In CONNECTED, the network controls mobility via handover commands. In IDLE and INACTIVE, the UE autonomously reselects cells (hence 'sometimes' — it depends on the state). INACTIVE preserves context but requires resuming to CONNECTED before data transmission. The 5G-GUTI persists as a NAS-layer identifier regardless of RRC state. NAS re-registration from IDLE is only required for initial attach or when the periodic registration timer expires — most IDLE-to-CONNECTED transitions use the existing registration.",
+        "incorrect": "Common errors include thinking INACTIVE allows data transmission (it doesn't — the UE must resume to CONNECTED first), or that every IDLE→CONNECTED transition requires full authentication (it doesn't — the NAS registration context persists in the core network). Autonomous cell reselection is state-dependent: always in IDLE, within the RNA in INACTIVE, and never in CONNECTED."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "Classify each statement about the 5G registration and security procedures:",
+          "statements": [
+            {
+              "text": "NAS security is activated before AS security during initial registration",
+              "correct": "always"
+            },
+            {
+              "text": "The gNB can read the contents of NAS messages exchanged between the UE and AMF",
+              "correct": "never"
+            },
+            {
+              "text": "RRC_INACTIVE state is available in LTE networks",
+              "correct": "never"
+            },
+            {
+              "text": "The UE uses an RRC Resume procedure instead of full RRC Setup when transitioning to CONNECTED",
+              "correct": "sometimes"
+            },
+            {
+              "text": "NAS registration is required before the UE can establish a PDU session for data transfer",
+              "correct": "always"
+            },
+            {
+              "text": "In an NSA deployment, NAS messages travel over the NR radio interface to the AMF",
+              "correct": "never"
+            }
+          ],
+          "feedback": {
+            "correct": "Key principles: NAS authentication establishes the key hierarchy from which AS keys are derived, so NAS security always precedes AS security. The gNB treats NAS payloads as opaque — it forwards them without inspection. RRC Resume is used only from INACTIVE; from IDLE the full RRC Setup is required (hence 'sometimes'). RRC_INACTIVE is a 5G NR innovation not present in LTE. In NSA, NAS goes through LTE to the MME/EPC — there is no AMF.",
+            "incorrect": "A frequent error is thinking the gNB processes NAS content — it doesn't, because NAS security is end-to-end between UE and AMF. Another common mistake is assuming RRC Resume is always used; it only applies when the UE has a suspended context in INACTIVE. From IDLE, the full RRC Setup procedure is required."
+          }
+        }
+      ]
+    },
+    {
+      "type": "slider-estimation",
+      "tier": "challenge",
+      "stem": "During a complete 5G SA initial registration (from the RRC Setup Request through to the NAS Registration Complete), approximately how many signaling messages are exchanged over the air interface between the UE and the network? Count all RRC and NAS messages including: RRC Setup Request/Setup, NAS Registration Request, Identity Request/Response, Authentication Request/Response, NAS Security Mode Command/Complete, RRC Security Mode Command/Complete, Registration Accept/Complete, and RRC Reconfiguration.",
+      "unit": "messages",
+      "correctValue": 13,
+      "acceptableRange": [
+        10,
+        16
+      ],
+      "sliderMin": 2,
+      "sliderMax": 25,
+      "feedback": {
+        "correct": "A typical full SA initial registration involves approximately 13 over-the-air messages: RRC Setup Request, RRC Setup, RRC Setup Complete (with NAS Registration Request), NAS Identity Request, NAS Identity Response, NAS Authentication Request, NAS Authentication Response, NAS Security Mode Command, NAS Security Mode Complete, RRC Security Mode Command, RRC Security Mode Complete, RRC Reconfiguration (with Registration Accept), and RRC Reconfiguration Complete (with Registration Complete).",
+        "incorrect": "Students often underestimate the count by forgetting that NAS messages are encapsulated in separate RRC DL/UL Information Transfer messages, and that both NAS Security Mode and RRC Security Mode are separate procedures. Others overestimate by counting core-network-internal messages (AMF↔AUSF↔UDM), which are not over the air interface."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "In a 5G SA initial registration, approximately how many round-trip exchanges (request-response pairs) occur over the air interface between the UE and the network, counting RRC Setup, NAS identity, authentication, NAS security mode, RRC security mode, and registration accept as separate round trips?",
+          "unit": "round trips",
+          "correctValue": 6,
+          "acceptableRange": [
+            5,
+            8
+          ],
+          "sliderMin": 1,
+          "sliderMax": 15,
+          "feedback": {
+            "correct": "Approximately 6 round trips occur: (1) RRC Setup Request/Setup, (2) RRC Setup Complete with NAS Registration Request / NAS Identity Request, (3) NAS Identity Response / NAS Auth Request, (4) NAS Auth Response / NAS Security Mode Command, (5) NAS SMC Complete / RRC Security Mode Command, (6) RRC SMC Complete / RRC Reconfiguration with Registration Accept. Some messages may be pipelined, slightly reducing the count.",
+            "incorrect": "Under-estimation usually comes from treating NAS and RRC security as a single step or forgetting the identity exchange. Over-estimation comes from counting each individual message as a separate round trip rather than pairing the request-response exchanges."
+          }
+        }
+      ]
+    },
+    {
+      "type": "assertion-reason",
+      "tier": "core",
+      "stem": "Evaluate the relationship between these two statements:",
+      "assertion": "NAS messages are part of the control plane, not the user plane.",
+      "reason": "The control plane handles signaling for connection management, mobility, and session setup, while the user plane carries application data — and NAS registration and authentication are signaling procedures.",
+      "correctRelationship": "both-true-reason-explains",
+      "feedback": {
+        "correct": "Both statements are true, and the reason correctly explains why NAS belongs to the control plane. NAS messages handle registration, authentication, security activation, and session management — all signaling functions. User-plane traffic (e.g., IP packets from applications) only flows after these control-plane procedures successfully complete and a PDU session is established.",
+        "incorrect": "A common error is confusing protocol layer position with plane membership. NAS sits at the top of the control-plane protocol stack (above RRC), and all NAS procedures — registration, authentication, security mode — are signaling. The user plane has its own stack (SDAP/PDCP/RLC/MAC/PHY) that carries application data, which is entirely separate."
+      },
+      "difficulty": 2,
+      "isSpacedReview": true,
+      "sourceChapter": 1,
+      "variants": [
+        {
+          "assertion": "The RRC protocol operates within the control plane of the 5G NR protocol stack.",
+          "reason": "RRC is responsible for broadcasting system information, paging, and connection management — functions that manage the radio link rather than carrying user application data.",
+          "correctRelationship": "both-true-reason-explains",
+          "feedback": {
+            "correct": "Both are true, and the reason explains the assertion. RRC is a control-plane protocol that manages the radio connection: it handles system information broadcast (from Chapter 5), paging in IDLE/INACTIVE states, connection setup/release, measurement configuration, and handover. None of these functions involve carrying user application data, which is the user plane's job.",
+            "incorrect": "Some students confuse the fact that RRC messages are carried over radio bearers (SRBs) with being part of the user plane. SRBs (Signaling Radio Bearers) are control-plane bearers, distinct from DRBs (Data Radio Bearers) which carry user-plane traffic. The protocol layer (RRC) and the bearer type (SRB) both belong to the control plane."
+          }
+        }
+      ]
+    },
+    {
+      "type": "boss",
+      "tier": "boss",
+      "stem": "An IoT smart meter in a 5G SA network has been in RRC_INACTIVE for 20 minutes after its last data transmission. It now needs to send a brief telemetry update. The device initiates an RRC Resume procedure and successfully transitions to RRC_CONNECTED. Which of the following correctly describes what happens with NAS registration and security during this transition?",
+      "options": [
+        "The device skips full NAS re-registration because its NAS context is preserved; AS security is re-established via the RRC Resume procedure while the existing NAS security context remains active",
+        "The device must perform a complete NAS re-registration including 5G-AKA authentication because 20 minutes exceeds the NAS context retention timer",
+        "The device skips both NAS and AS security re-establishment because RRC_INACTIVE preserves all security contexts in their fully active state",
+        "The device performs NAS re-registration but skips AS security activation because the gNB retained the active AS keys during INACTIVE state"
+      ],
+      "correctIndex": 0,
+      "justifications": [
+        "RRC_INACTIVE preserves the UE's NAS registration context at the AMF and suspends (but does not delete) the AS context at the gNB; upon resume, the AS security context is reactivated via the RRC Resume procedure, while the NAS layer remains registered and security-protected without requiring re-authentication",
+        "The NAS periodic registration timer is typically much shorter than 20 minutes, so the AMF has already deregistered the UE and requires full re-authentication",
+        "RRC_INACTIVE keeps both AS and NAS security fully active with no changes needed, which is why the resume latency is near zero",
+        "The gNB discards all context when the UE enters INACTIVE, so only the NAS context at the AMF is available upon resume"
+      ],
+      "correctJustificationIndex": 0,
+      "feedback": {
+        "correct": "This question synthesises three key concepts: (1) RRC_INACTIVE preserves UE context — both the NAS registration at the AMF and a suspended AS context at the gNB, (2) NAS and AS security are separate layers — NAS security persists independently because it terminates at the AMF, and (3) the RRC Resume procedure re-establishes the AS connection without repeating the full NAS registration and authentication flow. The periodic registration timer is typically set to hours (e.g., 54 minutes to several hours), so 20 minutes does not trigger re-registration.",
+        "incorrect": "The most common errors stem from not understanding the separation between NAS and AS layers. Some students think INACTIVE loses all context (confusing it with IDLE), while others think it preserves everything in a fully active state (ignoring that AS security must be reactivated). The key insight is that INACTIVE suspends but preserves context, and the NAS/AS security layers have different lifecycles managed by different network entities (AMF vs. gNB).",
+        "wrongReason": "Students who correctly choose the first answer but pick the wrong justification often confuse the NAS periodic registration timer duration or incorrectly believe the gNB discards all context. The gNB retains a suspended context in INACTIVE — this is precisely what distinguishes INACTIVE from IDLE and enables the fast resume procedure."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "A connected car in a 5G SA network is driving through an area with intermittent coverage. After losing coverage, the UE transitions to RRC_IDLE (not INACTIVE) as its context times out. When coverage is restored, the UE needs to re-establish its connection. Which of the following correctly describes the procedures the UE must perform?",
+          "options": [
+            "The UE must perform full RRC Setup via RACH (not RRC Resume) but may skip NAS re-registration if its existing registration has not expired",
+            "The UE performs RRC Resume because the gNB retains its context in IDLE state",
+            "The UE must perform both full RRC Setup and complete NAS re-registration with 5G-AKA regardless of prior registration status",
+            "The UE can immediately send data once coverage returns because IDLE preserves the active data bearers"
+          ],
+          "correctIndex": 0,
+          "justifications": [
+            "In RRC_IDLE, no UE context exists at the gNB, so full RRC Setup via RACH is required; however, NAS registration is maintained at the AMF independently of RRC state, so re-registration is needed only if the periodic registration timer has expired",
+            "RRC_IDLE and RRC_INACTIVE both preserve gNB context, so RRC Resume can be used from either state",
+            "Any time the RRC connection is lost, the entire protocol stack including NAS must be rebuilt from scratch for security reasons",
+            "IDLE state preserves the data radio bearers (DRBs) in a suspended state similar to INACTIVE"
+          ],
+          "correctJustificationIndex": 0,
+          "feedback": {
+            "correct": "This tests the critical distinction between IDLE and INACTIVE: In IDLE, the gNB has no UE context, so the UE must perform full RACH and RRC Setup (as covered in Chapters 6-7). However, the NAS registration at the AMF is independent of RRC state — it persists based on its own timers. The UE also needs AS security to be fully established again (RRC Security Mode Command), but NAS security context at the AMF may still be valid.",
+            "incorrect": "The key misconception is confusing IDLE with INACTIVE. Only INACTIVE preserves a suspended context at the gNB for RRC Resume. IDLE means a clean slate at the radio level — full RACH and RRC Setup are required. However, NAS registration is a core-network concern managed by the AMF, not the gNB, so it follows its own lifecycle independent of RRC state transitions.",
+            "wrongReason": "Students who get the answer right but choose the wrong justification often incorrectly believe that IDLE preserves some gNB context, or that NAS must always be re-established alongside RRC. The separation of RRC state (radio layer, gNB-managed) from NAS registration state (core layer, AMF-managed) is the fundamental insight."
+          }
+        }
+      ]
+    }
+  ]
+}

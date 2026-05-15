@@ -1,0 +1,442 @@
+{
+  "metadata": {
+    "chapterTitle": "The Conductor's Baton — Scheduling, PDCCH, DCI, and Every Millisecond Decision",
+    "weekNumber": 9,
+    "estimatedMinutes": 14
+  },
+  "questions": [
+    {
+      "type": "mcq",
+      "tier": "warmup",
+      "stem": "Which DCI format is used by the gNB to schedule uplink PUSCH transmissions with full flexibility, including codebook-based MIMO configuration and detailed HARQ parameters?",
+      "options": [
+        "DCI Format 0_1",
+        "DCI Format 1_1",
+        "DCI Format 0_0",
+        "DCI Format 1_0"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "DCI Format 0_1 is the full-flexibility uplink grant format for PUSCH scheduling. The '0' prefix denotes uplink, and the '_1' suffix indicates the non-fallback version with extended fields for features like codebook-based precoding, bandwidth part indication, and multiple antenna configurations.",
+        "incorrect": "Remember the DCI naming convention: the first digit indicates direction (0 = uplink/PUSCH, 1 = downlink/PDSCH), and the second digit after the underscore indicates flexibility level (0 = fallback/compact, 1 = full flexibility). DCI Format 0_1 is the full-flexibility uplink grant."
+      },
+      "difficulty": 1,
+      "variants": [
+        {
+          "stem": "The gNB needs to send a downlink PDSCH assignment to a UE that includes bandwidth part switching, full MIMO configuration, and detailed resource allocation. Which DCI format carries this information?",
+          "options": [
+            "DCI Format 1_1",
+            "DCI Format 0_1",
+            "DCI Format 1_0",
+            "DCI Format 0_0"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "DCI Format 1_1 is the full-flexibility downlink assignment format for PDSCH scheduling. The '1' prefix denotes downlink, and the '_1' suffix indicates the non-fallback version with extended fields including BWP indicator, full MIMO parameters, and advanced resource allocation.",
+            "incorrect": "Remember the DCI naming convention: the first digit indicates direction (0 = uplink/PUSCH, 1 = downlink/PDSCH), and the second digit after the underscore indicates flexibility level (0 = fallback/compact, 1 = full flexibility). DCI Format 1_1 is the full-flexibility downlink assignment."
+          }
+        }
+      ]
+    },
+    {
+      "type": "mcq",
+      "tier": "warmup",
+      "stem": "A UE in RRC_CONNECTED state receives a DCI message on PDCCH that is scrambled with a specific RNTI. Which RNTI type identifies DCI messages intended for that UE's dedicated data scheduling?",
+      "options": [
+        "C-RNTI",
+        "SI-RNTI",
+        "RA-RNTI",
+        "P-RNTI"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "The Cell-RNTI (C-RNTI) is a unique identifier assigned to each UE in RRC_CONNECTED state and is used to scramble DCI messages meant specifically for that UE's dedicated uplink and downlink data scheduling. It is the primary RNTI for normal connected-mode operation.",
+        "incorrect": "Each RNTI type serves a distinct purpose: SI-RNTI identifies system information broadcasts, RA-RNTI identifies random access responses, and P-RNTI identifies paging messages. For a connected UE's dedicated data scheduling, the Cell-RNTI (C-RNTI) is used because it uniquely identifies that specific UE within the cell."
+      },
+      "difficulty": 1,
+      "variants": [
+        {
+          "stem": "A UE in RRC_IDLE mode needs to detect a paging message. Which RNTI is used to scramble the DCI that schedules the paging message on PDSCH?",
+          "options": [
+            "P-RNTI",
+            "C-RNTI",
+            "SI-RNTI",
+            "RA-RNTI"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "The Paging-RNTI (P-RNTI) is used to scramble DCI messages that schedule paging messages on PDSCH. Since paging targets UEs in IDLE or INACTIVE states that don't yet have a C-RNTI assignment, the P-RNTI is a well-known identifier that all UEs monitor during their paging occasions.",
+            "incorrect": "Remember that different RNTI types map to different scheduling purposes. C-RNTI is for dedicated connected-mode scheduling, SI-RNTI for system information, RA-RNTI for random access responses, and P-RNTI specifically for paging. Paging uses P-RNTI because it must reach UEs that aren't yet in connected state."
+          }
+        }
+      ]
+    },
+    {
+      "type": "two-stage",
+      "tier": "core",
+      "stem": "A UE is in RRC_CONNECTED state and the network broadcasts an updated System Information Block. Where does the UE find the DCI that schedules this system information update?",
+      "options": [
+        "In a common search space within its monitored CORESET",
+        "In a UE-specific search space within its monitored CORESET",
+        "Embedded directly within the SSB, bypassing PDCCH entirely",
+        "In a dedicated SIB-CORESET that is separate from all other CORESETs"
+      ],
+      "correctIndex": 0,
+      "justifications": [
+        "System information is broadcast to all UEs in the cell, so its DCI is placed in the common search space and scrambled with SI-RNTI, which any UE — whether idle or connected — can decode",
+        "Connected UEs receive all scheduling through UE-specific search spaces because the gNB knows their identity and can address them individually",
+        "Common search spaces are only relevant during initial access; once a UE enters RRC_CONNECTED, it transitions entirely to UE-specific search spaces for all control information",
+        "System information uses a fixed resource location pre-configured in the MIB, so no dynamic PDCCH scheduling is needed after initial access"
+      ],
+      "correctJustificationIndex": 0,
+      "feedback": {
+        "correct": "System information DCI is always placed in common search spaces because it must be receivable by any UE regardless of its RRC state. The DCI is scrambled with SI-RNTI, a well-known identifier. Connected UEs continue to monitor common search spaces alongside their UE-specific search spaces.",
+        "incorrect": "A common misconception is that connected UEs only use UE-specific search spaces. In reality, connected UEs monitor both common and UE-specific search spaces. Common search spaces carry broadcast information (system information, paging, RAR) while UE-specific search spaces carry dedicated scheduling.",
+        "wrongReason": "Students sometimes correctly identify the common search space but misattribute the reason — for example, thinking it's because the gNB 'doesn't know' the UE is connected, rather than understanding that broadcast information is inherently placed in common search spaces for universal accessibility."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "During RRC_CONNECTED state, a UE receives a DCI message on PDCCH that grants it specific uplink resources for its PUSCH data transmission. In which type of search space does the UE find this DCI?",
+          "options": [
+            "In a UE-specific search space within its configured CORESET",
+            "In the common search space alongside system information",
+            "In CORESET#0, which handles all scheduling after initial access",
+            "In a random access search space triggered by the gNB"
+          ],
+          "correctIndex": 0,
+          "justifications": [
+            "Dedicated data scheduling for a specific UE uses UE-specific search spaces, where the DCI is scrambled with that UE's C-RNTI so only the intended UE acts on the grant",
+            "All PDCCH messages go through common search spaces first, and the RNTI filtering determines which UE responds to which message",
+            "The gNB places all connected-mode grants in CORESET#0 because it was the first CORESET the UE learned during initial access",
+            "Uplink grants use a different physical channel than PDCCH, so search space type is irrelevant for PUSCH scheduling"
+          ],
+          "correctJustificationIndex": 0,
+          "feedback": {
+            "correct": "Dedicated uplink grants for a specific UE are placed in UE-specific search spaces and scrambled with that UE's C-RNTI. This ensures efficient scheduling because only the target UE needs to decode the message, and the UE-specific search space can be tailored to each UE's monitoring capability.",
+            "incorrect": "Dedicated data scheduling (both UL grants and DL assignments) for individual UEs uses UE-specific search spaces, not common search spaces. Common search spaces are reserved for broadcast messages like system information, paging, and random access responses that multiple UEs may need to receive.",
+            "wrongReason": "Students may correctly identify UE-specific search spaces but incorrectly reason that it's because 'common search spaces don't carry PDCCH' or because 'CORESET#0 is only for initial access.' The real reason is that dedicated per-UE scheduling uses C-RNTI scrambling in UE-specific search spaces for targeted delivery."
+          }
+        }
+      ]
+    },
+    {
+      "type": "assertion-reason",
+      "tier": "core",
+      "stem": "Evaluate the relationship between these two statements:",
+      "assertion": "The gNB can instruct a UE to switch from a wide bandwidth part (BWP) to a narrow BWP during periods of low data activity.",
+      "reason": "Operating on a narrower BWP allows the UE to reduce power consumption because it only needs to monitor and process a smaller number of subcarriers.",
+      "correctRelationship": "both-true-reason-explains",
+      "feedback": {
+        "correct": "Both statements are true, and the reason correctly explains the assertion. BWP switching is a key power-saving mechanism in NR. When traffic is light, the gNB switches the UE to a narrow BWP, reducing the RF bandwidth the UE must process. When high throughput is needed, the gNB switches the UE back to a wide BWP. This is signaled through DCI messages on PDCCH.",
+        "incorrect": "BWP switching is indeed a real NR mechanism triggered by the gNB via DCI. The power saving from narrow BWPs is the primary motivation — a UE processing 20 MHz consumes significantly less power than one processing 100 MHz. Both the assertion about BWP switching and the reason about power savings through reduced subcarrier processing are true, and the power saving directly motivates the switching behavior."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "Evaluate the relationship between these two statements:",
+          "assertion": "Mini-slot scheduling in NR enables transmission durations shorter than a full 14-symbol slot.",
+          "reason": "Mini-slots were introduced to support URLLC traffic that requires lower latency than slot-based scheduling can provide.",
+          "correctRelationship": "both-true-reason-explains",
+          "feedback": {
+            "correct": "Both statements are true, and the reason correctly explains the assertion. Mini-slots allow transmissions as short as 2 OFDM symbols, dramatically reducing latency compared to waiting for a full slot boundary. This was specifically designed for URLLC use cases like industrial automation and remote surgery, where single-digit millisecond latency is required.",
+            "incorrect": "Mini-slot scheduling is a genuine NR feature that allows sub-slot transmissions (as few as 2 OFDM symbols), and its primary motivation is enabling the low-latency requirements of URLLC traffic. The two statements are causally related — mini-slots exist precisely because URLLC demanded shorter transmission intervals than slot-based scheduling could offer."
+          }
+        }
+      ]
+    },
+    {
+      "type": "confidence-weighted",
+      "tier": "core",
+      "stem": "A gNB scheduler needs to assign several non-contiguous clusters of resource blocks spread across the carrier bandwidth to a UE, in order to exploit frequency-selective channel conditions. Which frequency-domain resource allocation type supports this?",
+      "options": [
+        "Type 0, which uses a bitmap to indicate assigned resource block groups",
+        "Type 1, which uses a resource indication value (RIV) for a contiguous block allocation",
+        "Type 2, which uses an interleaved virtual-to-physical RB mapping",
+        "Both Type 0 and Type 1 support non-contiguous allocations equally"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "Resource allocation Type 0 uses a bitmap where each bit corresponds to a resource block group (RBG). By setting non-adjacent bits, the scheduler can allocate non-contiguous frequency resources, which is essential for exploiting frequency-selective fading across the carrier. Type 1, in contrast, can only allocate a single contiguous block of resource blocks specified by a starting position and length.",
+        "incorrect": "The key distinction is: Type 0 = bitmap (each bit maps to an RBG, enabling non-contiguous allocation), while Type 1 = contiguous (a single start+length parameter pair defines one contiguous block). When the scheduler needs to 'cherry-pick' the best frequencies for a UE across the band, only Type 0 provides this flexibility."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "A scheduler wants to quickly assign a single contiguous block of resource blocks to a UE using minimal DCI overhead. Which frequency-domain resource allocation type is most appropriate?",
+          "options": [
+            "Type 1, which encodes a contiguous allocation using a compact resource indication value (RIV)",
+            "Type 0, which uses a bitmap to indicate each assigned resource block group",
+            "Type 0, because bitmaps always use fewer bits than RIV encoding",
+            "Neither — contiguous allocation requires a special DCI format not covered by standard resource allocation types"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "Resource allocation Type 1 is designed exactly for this purpose. It encodes the starting RB position and the length of the contiguous allocation into a single Resource Indication Value (RIV), which is compact and efficient for contiguous assignments. This uses fewer DCI bits than a full bitmap when only a single contiguous block is needed.",
+            "incorrect": "Type 1 is the contiguous allocation method, encoding start+length as a compact RIV. Type 0 uses a bitmap where each bit represents an RBG — this is more flexible for non-contiguous allocations but uses more bits for simple contiguous assignments. The scheduler selects between them based on the allocation pattern needed."
+          }
+        }
+      ]
+    },
+    {
+      "type": "agreement-matrix",
+      "tier": "challenge",
+      "stem": "Classify each statement about NR scheduling and PDCCH as 'Always true', 'Sometimes true', or 'Never true':",
+      "statements": [
+        {
+          "text": "A DCI message includes a modulation and coding scheme (MCS) field for the scheduled transmission.",
+          "correct": "always"
+        },
+        {
+          "text": "A UE in RRC_CONNECTED monitors only UE-specific search spaces and ignores common search spaces.",
+          "correct": "never"
+        },
+        {
+          "text": "Mini-slot scheduling preempts ongoing eMBB slot-based transmissions.",
+          "correct": "sometimes"
+        },
+        {
+          "text": "Frequency-domain resource allocation Type 1 assigns contiguous resource blocks.",
+          "correct": "always"
+        },
+        {
+          "text": "DCI Format 0_0 provides the same scheduling flexibility as DCI Format 0_1.",
+          "correct": "never"
+        },
+        {
+          "text": "A CORESET spans the full carrier bandwidth.",
+          "correct": "sometimes"
+        },
+        {
+          "text": "The HARQ process number is included in the DCI to identify the retransmission context.",
+          "correct": "always"
+        }
+      ],
+      "feedback": {
+        "correct": "The key distinctions here revolve around understanding what is mandatory in every DCI (MCS, HARQ process number), what is structurally impossible (0_0 matching 0_1 flexibility), what is configurable (CORESET bandwidth), and what depends on traffic conditions (mini-slot preemption). Connected UEs always monitor common search spaces for broadcast information in addition to their UE-specific search spaces.",
+        "incorrect": "The most common errors are: (1) thinking connected UEs stop monitoring common search spaces — they must continue for SI updates, paging, etc.; (2) confusing 'can happen' with 'always happens' for mini-slot preemption — it's a capability triggered when URLLC traffic arrives, not a constant behavior; (3) assuming CORESETs always span full bandwidth — they are flexibly configured by the gNB and often occupy only part of the carrier."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "Classify each statement about NR control channels and scheduling as 'Always true', 'Sometimes true', or 'Never true':",
+          "statements": [
+            {
+              "text": "The new data indicator (NDI) field in DCI distinguishes between new transmissions and retransmissions.",
+              "correct": "always"
+            },
+            {
+              "text": "Common search spaces are only used during initial access and become irrelevant in RRC_CONNECTED.",
+              "correct": "never"
+            },
+            {
+              "text": "The gNB switches a UE between narrow and wide bandwidth parts during a connection.",
+              "correct": "sometimes"
+            },
+            {
+              "text": "Resource allocation Type 0 uses a bitmap to indicate assigned resource block groups.",
+              "correct": "always"
+            },
+            {
+              "text": "DCI Format 1_0 and DCI Format 1_1 carry identical fields.",
+              "correct": "never"
+            },
+            {
+              "text": "A CORESET occupies exactly 3 OFDM symbols in the time domain.",
+              "correct": "sometimes"
+            },
+            {
+              "text": "A UE can be configured to monitor multiple CORESETs simultaneously.",
+              "correct": "sometimes"
+            }
+          ],
+          "feedback": {
+            "correct": "Key patterns: NDI and resource allocation Type 0 bitmap behavior are defined by the specification and are always true. Common search spaces remain relevant throughout the connection. BWP switching and multi-CORESET monitoring are configurable capabilities that the gNB activates when needed. CORESET duration can be 1, 2, or 3 symbols — not fixed at 3. DCI 1_0 is a compact fallback format with fewer fields than the full-flexibility 1_1.",
+            "incorrect": "Common errors include: (1) assuming common search spaces are only for initial access — they carry SI updates and paging even for connected UEs; (2) thinking CORESET duration is fixed — it's configurable as 1, 2, or 3 OFDM symbols; (3) conflating DCI Format 1_0 (fallback) with 1_1 (full flexibility) — they differ significantly in the number of fields and capabilities they support."
+          }
+        }
+      ]
+    },
+    {
+      "type": "slider-estimation",
+      "tier": "challenge",
+      "stem": "In NR, each DCI scheduling message includes a HARQ process number so the UE can manage parallel stop-and-wait processes. What is the maximum number of downlink HARQ processes a UE can support simultaneously in NR?",
+      "unit": "processes",
+      "correctValue": 16,
+      "acceptableRange": [
+        14,
+        18
+      ],
+      "sliderMin": 1,
+      "sliderMax": 32,
+      "feedback": {
+        "correct": "NR supports up to 16 parallel downlink HARQ processes per UE (per carrier). This is double the 8 processes available in LTE and allows the scheduler to keep more transmissions 'in flight' simultaneously, which is especially important at higher throughputs and longer round-trip times where waiting for each ACK/NACK before scheduling the next transmission would waste capacity.",
+        "incorrect": "Students familiar with LTE often estimate 8 (the LTE maximum), while others overshoot by assuming unlimited parallelism. NR doubled the HARQ process count to 16 to handle higher data rates and the variable slot durations introduced by different numerologies, which can increase the time between transmission and feedback."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "A UE must perform blind decoding of PDCCH candidates across all its configured search spaces each slot, testing whether each candidate's CRC matches its RNTIs. In NR, approximately how many blind PDCCH decoding attempts can a UE be required to perform per slot per serving cell?",
+          "unit": "blind decodes",
+          "correctValue": 44,
+          "acceptableRange": [
+            36,
+            52
+          ],
+          "sliderMin": 5,
+          "sliderMax": 100,
+          "feedback": {
+            "correct": "The NR specification (for the most common UE capability) limits the maximum number of PDCCH blind decodes to 44 per slot per serving cell. This budget is distributed across all configured search spaces and aggregation levels. The limit exists to bound UE processing complexity — each blind decode attempt requires CRC checking with multiple RNTIs.",
+            "incorrect": "Students tend to underestimate this number, often guessing around 10-20. The actual value of 44 reflects the many combinations of search space, CORESET, and aggregation level that a connected UE may need to monitor. Overestimation beyond 60-70 is also common, but the specification caps the value to manage UE power consumption and processing requirements."
+          }
+        }
+      ]
+    },
+    {
+      "type": "boss",
+      "tier": "boss",
+      "stem": "A UE is in RRC_CONNECTED state, currently operating on a narrow 10 MHz BWP to conserve battery during a period of light activity. Suddenly, a latency-critical URLLC downlink packet arrives at the gNB for this UE, requiring both high bandwidth and minimal delay. The gNB scheduler must deliver this data as quickly as possible. Which combination of actions and signaling correctly describes what happens?",
+      "options": [
+        "The gNB sends a DCI Format 1_1 scrambled with the UE's C-RNTI in the UE-specific search space, containing a BWP switching indicator to a wider BWP and a mini-slot PDSCH assignment with the specified MCS and HARQ process",
+        "The gNB sends a DCI Format 0_1 scrambled with the UE's C-RNTI in the common search space, scheduling a PUSCH transmission where the UE sends the URLLC data on the wider BWP",
+        "The gNB sends a DCI Format 1_0 scrambled with RA-RNTI in CORESET#0, triggering a new random access procedure to re-establish the connection on a wider BWP before scheduling the URLLC data",
+        "The gNB cannot switch BWPs and schedule mini-slots simultaneously — it must first switch the UE to the wider BWP in one slot, wait for confirmation, then schedule the URLLC data in a subsequent slot"
+      ],
+      "correctIndex": 0,
+      "justifications": [
+        "DCI Format 1_1 is the full-flexibility downlink format that includes a BWP indicator field for switching, supports mini-slot scheduling for URLLC latency, carries MCS and HARQ fields, and is delivered via C-RNTI in the UE-specific search space for dedicated scheduling to this particular UE",
+        "DCI Format 1_0 is sufficient because it is the standard downlink assignment, and BWP switching is automatic whenever the gNB detects URLLC traffic arriving for any UE",
+        "The BWP switch must happen through RRC reconfiguration rather than DCI because changing the operating bandwidth is a semi-static configuration change, not a dynamic scheduling decision",
+        "Mini-slot scheduling only works within the UE's current BWP and cannot be combined with BWP switching in the same DCI message, so two separate scheduling steps are always required"
+      ],
+      "correctJustificationIndex": 0,
+      "feedback": {
+        "correct": "This scenario integrates four key chapter concepts: (1) DCI Format 1_1 is required because only the full-flexibility format carries the BWP indicator field — DCI Format 1_0 lacks it; (2) C-RNTI scrambling ensures only the target UE acts on the message; (3) the UE-specific search space is used for dedicated scheduling; (4) mini-slot scheduling enables sub-slot PDSCH delivery for URLLC latency requirements. NR was designed so that BWP switching and mini-slot scheduling can be signaled together in a single DCI, enabling rapid adaptation without multi-step procedures.",
+        "incorrect": "The most common error is selecting a fallback DCI format (1_0 or 0_0) or the wrong direction format (0_1 for uplink when downlink delivery is needed). DCI Format 1_1 is essential here because it is the only downlink format that carries the BWP indicator field. Another trap is thinking BWP switching requires RRC reconfiguration — dynamic BWP switching via DCI is a core NR feature designed exactly for this kind of rapid adaptation.",
+        "wrongReason": "Students who correctly identify DCI Format 1_1 with C-RNTI may incorrectly believe that BWP switching and mini-slot scheduling cannot coexist in one DCI, or that RRC reconfiguration is needed. The full-flexibility DCI Format 1_1 was specifically designed to carry all these fields simultaneously, enabling the gNB to make rapid, comprehensive scheduling decisions in a single control message."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "A factory floor has 50 connected UEs performing routine sensor uploads on narrow BWPs. One sensor suddenly detects a critical safety event and the gNB must immediately send a high-priority downlink URLLC command to that specific UE, potentially preempting ongoing eMBB traffic from other UEs. The gNB has configured both common and UE-specific search spaces. Which scheduling approach correctly handles this scenario?",
+          "options": [
+            "The gNB sends a DCI Format 1_1 scrambled with the target UE's C-RNTI in its UE-specific search space, triggering a BWP switch to a wider BWP and scheduling a mini-slot PDSCH that may preempt ongoing eMBB transmissions",
+            "The gNB broadcasts the URLLC command using DCI Format 1_0 scrambled with SI-RNTI in the common search space so that all 50 UEs receive it and the target UE can identify itself",
+            "The gNB must first page the target UE using P-RNTI to wake it from its narrow BWP, then send the URLLC data after the UE responds",
+            "The gNB sends the URLLC data without PDCCH scheduling because latency-critical traffic bypasses the normal DCI-based scheduling chain"
+          ],
+          "correctIndex": 0,
+          "justifications": [
+            "DCI Format 1_1 with C-RNTI targets the specific UE in its UE-specific search space, the BWP indicator enables dynamic bandwidth expansion, and mini-slot scheduling with potential eMBB preemption minimizes latency — all within a single DCI message",
+            "Broadcasting via common search space is the fastest approach because all UEs are already monitoring it, and the SI-RNTI ensures system-wide priority for the safety message",
+            "The UE must first be paged because operating on a narrow BWP means it cannot receive full-bandwidth control messages until it transitions to a wider operating mode",
+            "URLLC traffic uses a dedicated low-latency physical channel separate from PDSCH, so it doesn't need PDCCH scheduling and can preempt eMBB without any DCI signaling"
+          ],
+          "correctJustificationIndex": 0,
+          "feedback": {
+            "correct": "This scenario tests the same integration of concepts in an industrial IoT context: DCI Format 1_1 provides full flexibility (BWP switching + mini-slot scheduling), C-RNTI ensures targeted delivery to one UE among many, UE-specific search spaces are used for dedicated scheduling, and mini-slot preemption enables URLLC to interrupt eMBB when latency is critical. The UE is already connected and monitoring — no paging is needed.",
+            "incorrect": "Key misconceptions: (1) URLLC doesn't bypass the normal scheduling chain — it still uses DCI/PDCCH/PDSCH, just with mini-slots for lower latency; (2) a connected UE on a narrow BWP is NOT in an idle-like state requiring paging — it's actively monitoring its PDCCH; (3) broadcasting via SI-RNTI would deliver system information, not targeted user-plane data to a specific UE.",
+            "wrongReason": "Students may correctly select the DCI Format 1_1 + C-RNTI option but misunderstand the preemption mechanism, thinking it requires a separate signaling step rather than being inherent in mini-slot scheduling that overlaps with ongoing eMBB resource allocations."
+          }
+        }
+      ]
+    },
+    {
+      "type": "assertion-reason",
+      "tier": "core",
+      "stem": "Evaluate the relationship between these two statements:",
+      "assertion": "CORESET#0, which the UE first discovers during initial access to decode SIB1, remains the primary CORESET for dedicated data scheduling in RRC_CONNECTED state.",
+      "reason": "The gNB configures additional CORESETs and UE-specific search spaces via RRC signaling for connected-mode scheduling.",
+      "correctRelationship": "a-false-b-true",
+      "feedback": {
+        "correct": "The assertion is false but the reason is true. CORESET#0 serves a bootstrap role — it allows the UE to find and decode SIB1 during initial access (as covered in Chapter 5). Once the UE enters RRC_CONNECTED, the gNB configures dedicated CORESETs and search spaces tailored to the UE's scheduling needs. CORESET#0 may still be monitored for common search space functions, but it is not the primary CORESET for dedicated data scheduling.",
+        "incorrect": "CORESET#0's role is to bootstrap the UE's ability to receive SIB1 during initial cell access. It is NOT the primary control channel for dedicated scheduling in connected mode. The gNB configures separate CORESETs (often CORESET#1 or higher) with UE-specific search spaces for ongoing data scheduling. The reason statement about RRC-configured CORESETs is correct and actually contradicts the assertion."
+      },
+      "difficulty": 2,
+      "isSpacedReview": true,
+      "sourceChapter": 5,
+      "variants": [
+        {
+          "stem": "Evaluate the relationship between these two statements:",
+          "assertion": "After reading the MIB from the PBCH, the UE can immediately begin receiving dedicated user data on PDSCH.",
+          "reason": "The MIB provides the configuration for CORESET#0, which the UE needs to find and decode SIB1 before any further system access can proceed.",
+          "correctRelationship": "a-false-b-true",
+          "feedback": {
+            "correct": "The assertion is false because the MIB only starts a multi-step process: MIB → CORESET#0 → SIB1 → RACH → RRC connection → dedicated scheduling. The UE cannot receive user data immediately after MIB. The reason is true — the MIB does provide CORESET#0 configuration for SIB1 reception, which is a necessary intermediate step, not a direct path to user data.",
+            "incorrect": "The MIB does not enable direct data reception. It provides CORESET#0 parameters so the UE can locate and decode SIB1. After SIB1, the UE must still perform random access, establish an RRC connection, and complete NAS registration before dedicated data scheduling begins. The reason correctly describes the MIB's actual purpose."
+          }
+        }
+      ]
+    },
+    {
+      "type": "confidence-weighted",
+      "tier": "core",
+      "stem": "During the 4-step random access procedure, the UE sends a preamble (Msg1) and monitors for a Random Access Response (Msg2). Which RNTI does the UE use to identify the DCI that schedules the RAR message on PDSCH?",
+      "options": [
+        "RA-RNTI, which is derived from the time-frequency resources used for the preamble transmission",
+        "C-RNTI, which was pre-assigned to the UE before it initiated random access",
+        "TC-RNTI, which is temporarily assigned after the UE sends the preamble",
+        "SI-RNTI, because the RAR is broadcast as part of system information"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "The RA-RNTI is calculated from the PRACH occasion (time slot and frequency index) where the UE transmitted its preamble. Since the UE doesn't yet have a C-RNTI at this stage, the RA-RNTI serves as a temporary identifier linking the preamble transmission to the corresponding RAR window. The TC-RNTI is only assigned later, within the RAR itself.",
+        "incorrect": "At the point of monitoring for Msg2, the UE has no C-RNTI (not yet connected) and no TC-RNTI (assigned within the RAR, which hasn't been received yet). The RA-RNTI is computed from the PRACH resources used, allowing the UE to identify the correct RAR among potentially multiple responses. This connects scheduling (Chapter 9) back to the RACH procedure (Chapter 6)."
+      },
+      "difficulty": 2,
+      "isSpacedReview": true,
+      "sourceChapter": 6,
+      "variants": [
+        {
+          "stem": "After the UE completes the random access procedure and receives Msg4 (contention resolution), which RNTI transition occurs for the UE's subsequent dedicated scheduling?",
+          "options": [
+            "The TC-RNTI assigned during random access is promoted to become the UE's C-RNTI for dedicated scheduling",
+            "The RA-RNTI continues to be used for all subsequent scheduling until RRC reconfiguration",
+            "A completely new RNTI is assigned via a separate RRC message unrelated to the random access procedure",
+            "The UE uses SI-RNTI for all scheduling until the security handshake completes"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "Upon successful contention resolution (Msg4), the Temporary C-RNTI (TC-RNTI) that was assigned in the RAR (Msg2) is promoted to become the UE's C-RNTI. This C-RNTI then serves as the UE's permanent identifier for dedicated scheduling throughout its RRC_CONNECTED state. This is the bridge between the RACH procedure and ongoing scheduling.",
+            "incorrect": "The TC-RNTI to C-RNTI promotion upon successful contention resolution is the standard mechanism. The RA-RNTI is only valid during the RAR window and has no role after random access completes. The TC-RNTI isn't discarded — it becomes the C-RNTI, providing continuity from random access into connected-mode scheduling."
+          }
+        }
+      ]
+    },
+    {
+      "type": "mcq",
+      "tier": "core",
+      "stem": "A 5G NR cell is configured with 30 kHz subcarrier spacing (numerology μ=1). What is the duration of one slot in this configuration?",
+      "options": [
+        "0.5 ms",
+        "1 ms",
+        "0.25 ms",
+        "2 ms"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "With 30 kHz SCS (μ=1), there are 2 slots per subframe (1 ms), making each slot 0.5 ms in duration. This is directly relevant to scheduling because the slot duration determines how frequently the gNB can make scheduling decisions. Shorter slots at higher numerologies enable lower-latency scheduling, which is why the relationship between numerology and scheduling granularity is fundamental.",
+        "incorrect": "Remember the NR numerology relationship: slot duration = 1 ms / 2^μ. For μ=0 (15 kHz): 1 ms slots. For μ=1 (30 kHz): 0.5 ms slots. For μ=2 (60 kHz): 0.25 ms slots. The subcarrier spacing doubles with each numerology step, and the slot duration halves correspondingly."
+      },
+      "difficulty": 2,
+      "isSpacedReview": true,
+      "sourceChapter": 2,
+      "variants": [
+        {
+          "stem": "A gNB is using numerology μ=2 (60 kHz subcarrier spacing) for a URLLC service. How many slots fit within a single 10 ms radio frame?",
+          "options": [
+            "40 slots",
+            "10 slots",
+            "20 slots",
+            "80 slots"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "With μ=2, there are 2^2 = 4 slots per subframe (1 ms), giving 4 × 10 = 40 slots per 10 ms frame. Each slot is 0.25 ms. This high slot rate is valuable for URLLC scheduling because the gNB gets 40 scheduling opportunities per frame instead of 10 (at μ=0), reducing the waiting time before the next scheduling decision.",
+            "incorrect": "The formula is: slots per frame = 10 × 2^μ. For μ=0: 10 slots/frame. For μ=1: 20 slots/frame. For μ=2: 40 slots/frame. Higher numerologies provide more slots (and thus more scheduling opportunities) per unit time, which is one reason they pair well with low-latency services."
+          }
+        }
+      ]
+    }
+  ]
+}

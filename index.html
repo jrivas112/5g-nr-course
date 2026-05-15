@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5G NR Course</title>
+<style>
+  :root {
+    --bg: #0f1220;
+    --panel: #171b2e;
+    --panel-2: #20263d;
+    --text: #f4f7fb;
+    --muted: #aab4c8;
+    --line: #303851;
+    --accent: #41d6c3;
+    --accent-2: #f2b84b;
+    --danger: #ff6b7a;
+    --radius: 8px;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background:
+      radial-gradient(circle at top left, rgba(65, 214, 195, 0.14), transparent 34rem),
+      linear-gradient(135deg, #0f1220 0%, #15172a 48%, #101624 100%);
+    color: var(--text);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.5;
+  }
+
+  a { color: inherit; }
+
+  .page {
+    width: min(1180px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: 48px 0 56px;
+  }
+
+  header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 24px;
+    align-items: end;
+    padding: 16px 0 32px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  h1 {
+    margin: 0;
+    max-width: 760px;
+    font-size: clamp(2.1rem, 4vw, 4.25rem);
+    line-height: 1;
+    letter-spacing: 0;
+  }
+
+  .intro {
+    margin: 18px 0 0;
+    max-width: 720px;
+    color: var(--muted);
+    font-size: 1.05rem;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(88px, 1fr));
+    gap: 10px;
+    min-width: min(100%, 330px);
+  }
+
+  .stat {
+    padding: 14px;
+    background: rgba(23, 27, 46, 0.84);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    text-align: center;
+  }
+
+  .stat strong {
+    display: block;
+    font-size: 1.4rem;
+  }
+
+  .stat span {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    margin: 28px 0 18px;
+  }
+
+  .toolbar h2 {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--muted);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .filter {
+    width: min(100%, 360px);
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+  }
+
+  .modules {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .module {
+    display: flex;
+    flex-direction: column;
+    min-height: 250px;
+    padding: 18px;
+    background: rgba(23, 27, 46, 0.88);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.22);
+  }
+
+  .module-number {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(65, 214, 195, 0.16);
+    color: var(--accent);
+    font-weight: 800;
+  }
+
+  .module h3 {
+    margin: 16px 0 10px;
+    font-size: 1.16rem;
+    line-height: 1.25;
+  }
+
+  .module p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.94rem;
+  }
+
+  .links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin-top: auto;
+    padding-top: 18px;
+  }
+
+  .links a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--panel-2);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  .links a:hover,
+  .links a:focus-visible {
+    border-color: var(--accent);
+    outline: none;
+  }
+
+  .links a.primary {
+    grid-column: 1 / -1;
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #061614;
+  }
+
+  .links a.download { color: var(--accent-2); }
+  .links a.data { color: #b8a4ff; }
+
+  footer {
+    margin-top: 34px;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 780px) {
+    header { grid-template-columns: 1fr; }
+    .stats { min-width: 0; }
+  }
+
+  @media (max-width: 420px) {
+    .page { width: min(100% - 20px, 1180px); padding-top: 28px; }
+    .links { grid-template-columns: 1fr; }
+    .links a.primary { grid-column: auto; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <div>
+      <h1>5G NR Course</h1>
+      <p class="intro">A 12-module course bundle with chapter readings, interactive quizzes, slide decks, in-class quiz packages, and weekly challenge data.</p>
+    </div>
+    <div class="stats" aria-label="Course materials summary">
+      <div class="stat"><strong>12</strong><span>Chapters</span></div>
+      <div class="stat"><strong>12</strong><span>Quizzes</span></div>
+      <div class="stat"><strong>48</strong><span>Assets</span></div>
+    </div>
+  </header>
+
+  <section class="toolbar" aria-label="Course module tools">
+    <h2>Modules</h2>
+    <input class="filter" id="filter" type="search" placeholder="Search modules" aria-label="Search modules">
+  </section>
+
+  <section class="modules" id="modules">
+    <article class="module" data-search="invisible handshake connecting cell tower complex">
+      <div class="module-number">1</div>
+      <h3>The Invisible Handshake</h3>
+      <p>Why connecting to a cell tower is astonishingly complex.</p>
+      <div class="links">
+        <a class="primary" href="chapter-1-the-invisible-handshake-why-connecting-to-a-cell-tower-is-astonishingly-complex.html">Read Chapter</a>
+        <a href="quiz-1-the-invisible-handshake-why-connecting-to-a-cell-tower-is-astonishingly-complex.html">Quiz</a>
+        <a class="download" href="slides-1-the-invisible-handshake-why-connecting-to-a-cell-tower-is-astonishingly-complex.pptx">Slides</a>
+        <a class="download" href="in-class-quiz-1-the-invisible-handshake-why-connecting-to-a-cell-tower-is-astonishingly-complex.zip">In-Class</a>
+        <a class="data" href="weekly-challenge-1-the-invisible-handshake-why-connecting-to-a-cell-tower-is-astonishingly-complex.json">Challenge JSON</a>
+      </div>
+    </article>
+
+    <article class="module" data-search="resource grid ofdm numerology language 5g speaks">
+      <div class="module-number">2</div>
+      <h3>The Resource Grid</h3>
+      <p>OFDM, numerology, and the language 5G speaks.</p>
+      <div class="links">
+        <a class="primary" href="chapter-2-the-resource-grid-ofdm-numerology-and-the-language-5g-speaks.html">Read Chapter</a>
+        <a href="quiz-2-the-resource-grid-ofdm-numerology-and-the-language-5g-speaks.html">Quiz</a>
+        <a class="download" href="slides-2-the-resource-grid-ofdm-numerology-and-the-language-5g-speaks.pptx">Slides</a>
+        <a class="download" href="in-class-quiz-2-the-resource-grid-ofdm-numerology-and-the-language-5g-speaks.zip">In-Class</a>
+        <a class="data" href="weekly-challenge-2-the-resource-grid-ofdm-numerology-and-the-language-5g-speaks.json">Challenge JSON</a>
+      </div>
+    </article>
+
+    <article class="module" data-search="two roads standalone non standalone architecture">
+      <div class="module-number">3</div>
+      <h3>Two Roads to 5G</h3>
+      <p>Standalone, non-standalone, and the architecture that shapes everything.</p>
+      <div class="links">
+        <a class="primary" href="chapter-3-two-roads-to-5g-standalone-non-standalone-and-the-architecture-that-shapes-everything.html">Read Chapter</a>
+        <a href="quiz-3-two-roads-to-5g-standalone-non-standalone-and-the-architecture-that-shapes-everything.html">Quiz</a>
+        <a class="download" href="slides-3-two-roads-to-5g-standalone-non-standalone-and-the-architecture-that-shapes-everything.pptx">Slides</a>
+        <a class="download" href="in-class-quiz-3-two-roads-to-5g-standalone-non-standalone-and-the-architecture-that-shapes-everything.zip">In-Class</a>
+        <a class="data" href="weekly-challenge-3-two-roads-to-5g-standalone-non-standalone-and-the-architecture-that-shapes-everything.json">Challenge JSON</a>
+      </div>
+    </article>
+
+    <article class="module" data-search="needle spectrum cell search ssb synchronization">
+      <div class="module-number">4</div>
+      <h3>A Needle in the Spectrum</h3>
+      <p>Cell search, SSB, and the art of synchronization.</p>
+      <div class="links">
+        <a class="primary" href="chapter-4-a-needle-in-the-spectrum-cell-search-ssb-and-the-art-of-synchronization.html">Read Chapter</a>
+        <a href="quiz-4-a-needle-in-the-spectrum-cell-search-ssb-and-the-art-of-synchronization.html">Quiz</a>
+        <a class="download" href="slides-4-a-needle-in-the-spectrum-cell-search-ssb-and-the-art-of-synchronization.pptx">Slides</a>
+        <a class="download" href="in-class-quiz-4-a-needle-in-the-spectrum-cell-search-ssb-and-the-art-of-synchronization.zip">In-Class</a>
+        <a class="data" href="weekly-challenge-4-a-needle-in-the-spectrum-cell-search-ssb-and-the-art-of-synchronization.json">Challenge JSON</a>
+      </div>
+    </article>
+
+    <article class="module" data-search="reading billboard mib sibs phone local dialect">
+      <div class="module-number">5</div>
+      <h3>Reading the Billboard</h3>
+      <p>MIB, SIBs, and how a phone learns to speak the local dialect.</p>
+      <div class="links">
+        <a class="primary" href="chapter-5-reading-the-billboard-mib-sibs-and-how-a-phone-learns-to-speak-the-local-dialect.html">Read Chapter</a>
+        <a href="quiz-5-reading-the-billboard-mib-sibs-and-how-a-phone-learns-to-speak-the-local-dialect.html">Quiz</a>
+        <a class="download" href="slides-5-reading-the-billboard-mib-sibs-and-how-a-phone-learns-to-speak-the-local-dialect.pptx">Slides</a>
+        <a class="download" href="in-class-quiz-5-reading-the-billboard-mib-sibs-and-how-a-phone-learns-to-speak-the-local-dialect.zip">In-Class</a>
+        <a class="data" href="weekly-challenge-5-reading-the-billboard-mib-sibs-and-how-a-phone-learns-to-speak-the-local-dialect.json">Challenge JSON</a>
+      </div>
+    </article>
+
+    <article class="module" data-search="knocking door random access procedure first transmission">
+      <div class="module-number">6</div>
+      <h3>Knocking on the Door</h3>
+      <p>The random access procedure and a phone's first transmission.</p>
+      <div class="links">
+        <a class="primary" href="chapter-6-knocking-on-the-door-the-random-access-procedure-and-a-phone-s-first-transmission.html">Read Chapter</a>
+        <a href="quiz-6-knocking-on-the-door-the-random-access-procedure-and-a-phone-s-first-transmission.html">Quiz</a>
+        <a class="download" href="slides-6-knocking-on-the-door-the-random-access-procedure-and-a-phone-s-first-transmission.pptx">Slides</a>
+        <a class="download" href="in-class-quiz-6-knocking-on-the-door-the-random-access-procedure-and-a-phone-s-first-transmission.zip">In-Class</a>
+        <a class="data" href="weekly-challenge-6-knocking-on-the-door-the-random-access-procedure-and-a-phone-s-first-transmission.json">Challenge JSON</a>
+      </div>
+    </article>
+
+    <article class="module" data-search="proving identity rrc connection nas registration security handshake">
+      <div class="module-number">7</div>
+      <h3>Proving Your Identity</h3>
+      <p>RRC connection, NAS registration, and the security handshake.</p>
+      <div class="links">
+        <a class="primary" href="chapter-7-proving-your-identity-rrc-connection-nas-registration-and-the-security-handshake.html">Read Chapter</a>
+        <a href="quiz-7-proving-your-identity-rrc-connection-nas-registration-and-the-security-handshake.html">Quiz</a>
+        <a class="download" href="slides-7-proving-your-identity-rrc-connection-nas-registration-and-the-security-handshake.pptx">Slides</a>
+        <a class="download" href="in-class-quiz-7-proving-your-identity-rrc-connection-nas-registration-and-the-security-handshake.zip">In-Class</a>
+        <a class="data" href="weekly-challenge-7-proving-your-identity-rrc-connection-nas-registration-and-the-security-handshake.json">Challenge JSON</a>
+      </div>
+    </article>
+
+    <article class="module" data-search="building data highway pdu sessions qos flows bearer architecture">
+      <div class="module-number">8</div>
+      <h3>Building the Data Highway</h3>
+      <p>PDU sessions, QoS flows, and the bearer architecture.</p>
+      <div class="links">
+        <a class="primary" href="chapter-8-building-the-data-highway-pdu-sessions-qos-flows-and-the-bearer-architecture.html">Read Chapter</a>
+        <a href="quiz-8-building-the-data-highway-pdu-sessions-qos-flows-and-the-bearer-architecture.html">Quiz</a>
+        <a class="download" href="slides-8-building-the-data-highway-pdu-sessions-qos-flows-and-the-bearer-architecture.pptx">Slides</a>
+        <a class="download" href="in-class-quiz-8-building-the-data-highway-pdu-sessions-qos-flows-and-the-bearer-architecture.zip">In-Class</a>
+        <a class="data" href="weekly-challenge-8-building-the-data-highway-pdu-sessions-qos-flows-and-the-bearer-architecture.json">Challenge JSON</a>
+      </div>
+    </article>
+
+    <article class="module" data-search="conductor baton scheduling pdcch dci millisecond decision">
+      <div class="module-number">9</div>
+      <h3>The Conductor's Baton</h3>
+      <p>Scheduling, PDCCH, DCI, and every millisecond decision.</p>
+      <div class="links">
+        <a class="primary" href="chapter-9-the-conductor-s-baton-scheduling-pdcch-dci-and-every-millisecond-decision.html">Read Chapter</a>
+        <a href="quiz-9-the-conductor-s-baton-scheduling-pdcch-dci-and-every-millisecond-decision.html">Quiz</a>
+        <a class="download" href="slides-9-the-conductor-s-baton-scheduling-pdcch-dci-and-every-millisecond-decision.pptx">Slides</a>
+        <a class="download" href="in-class-quiz-9-the-conductor-s-baton-scheduling-pdcch-dci-and-every-millisecond-decision.zip">In-Class</a>
+        <a class="data" href="weekly-challenge-9-the-conductor-s-baton-scheduling-pdcch-dci-and-every-millisecond-decision.json">Challenge JSON</a>
+      </div>
+    </article>
+
+    <article class="module" data-search="bits wrong harq link adaptation reliability">
+      <div class="module-number">10</div>
+      <h3>When Bits Go Wrong</h3>
+      <p>HARQ, link adaptation, and the relentless pursuit of reliability.</p>
+      <div class="links">
+        <a class="primary" href="chapter-10-when-bits-go-wrong-harq-link-adaptation-and-the-relentless-pursuit-of-reliability.html">Read Chapter</a>
+        <a href="quiz-10-when-bits-go-wrong-harq-link-adaptation-and-the-relentless-pursuit-of-reliability.html">Quiz</a>
+        <a class="download" href="slides-10-when-bits-go-wrong-harq-link-adaptation-and-the-relentless-pursuit-of-reliability.pptx">Slides</a>
+        <a class="download" href="in-class-quiz-10-when-bits-go-wrong-harq-link-adaptation-and-the-relentless-pursuit-of-reliability.zip">In-Class</a>
+        <a class="data" href="weekly-challenge-10-when-bits-go-wrong-harq-link-adaptation-and-the-relentless-pursuit-of-reliability.json">Challenge JSON</a>
+      </div>
+    </article>
+
+    <article class="module" data-search="steering signal mimo beamforming spatial dimension">
+      <div class="module-number">11</div>
+      <h3>Steering the Signal</h3>
+      <p>MIMO, beamforming, and the spatial dimension of 5G.</p>
+      <div class="links">
+        <a class="primary" href="chapter-11-steering-the-signal-mimo-beamforming-and-the-spatial-dimension-of-5g.html">Read Chapter</a>
+        <a href="quiz-11-steering-the-signal-mimo-beamforming-and-the-spatial-dimension-of-5g.html">Quiz</a>
+        <a class="download" href="slides-11-steering-the-signal-mimo-beamforming-and-the-spatial-dimension-of-5g.pptx">Slides</a>
+        <a class="download" href="in-class-quiz-11-steering-the-signal-mimo-beamforming-and-the-spatial-dimension-of-5g.zip">In-Class</a>
+        <a class="data" href="weekly-challenge-11-steering-the-signal-mimo-beamforming-and-the-spatial-dimension-of-5g.json">Challenge JSON</a>
+      </div>
+    </article>
+
+    <article class="module" data-search="life motion mobility handover carrier aggregation connected 120 km h">
+      <div class="module-number">12</div>
+      <h3>Life in Motion</h3>
+      <p>Mobility, handover, carrier aggregation, and staying connected at 120 km/h.</p>
+      <div class="links">
+        <a class="primary" href="chapter-12-life-in-motion-mobility-handover-carrier-aggregation-and-staying-connected-at-120-km-h.html">Read Chapter</a>
+        <a href="quiz-12-life-in-motion-mobility-handover-carrier-aggregation-and-staying-connected-at-120-km-h.html">Quiz</a>
+        <a class="download" href="slides-12-life-in-motion-mobility-handover-carrier-aggregation-and-staying-connected-at-120-km-h.pptx">Slides</a>
+        <a class="download" href="in-class-quiz-12-life-in-motion-mobility-handover-carrier-aggregation-and-staying-connected-at-120-km-h.zip">In-Class</a>
+        <a class="data" href="weekly-challenge-12-life-in-motion-mobility-handover-carrier-aggregation-and-staying-connected-at-120-km-h.json">Challenge JSON</a>
+      </div>
+    </article>
+  </section>
+
+  <footer>
+    Static course site ready for GitHub Pages. Publish from the repository root.
+  </footer>
+</main>
+
+<script>
+  const filter = document.querySelector("#filter");
+  const modules = Array.from(document.querySelectorAll(".module"));
+
+  filter.addEventListener("input", () => {
+    const query = filter.value.trim().toLowerCase();
+    modules.forEach((module) => {
+      const haystack = `${module.textContent} ${module.dataset.search}`.toLowerCase();
+      module.hidden = query.length > 0 && !haystack.includes(query);
+    });
+  });
+</script>
+</body>
+</html>

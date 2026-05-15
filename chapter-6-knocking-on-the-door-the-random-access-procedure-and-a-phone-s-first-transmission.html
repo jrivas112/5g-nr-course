@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Knocking on the Door — The Random Access Procedure and a Phone's First Transmission</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=system-ui,+-apple-system,+sans-serif:wght@400;600;700&family='Georgia',+'Times+New+Roman',+serif:ital,wght@0,400;0,600;1,400&display=swap');
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --page-bg: #0f0f1a;
+    --card-bg: #1a1a2e;
+    --elevated: #252540;
+    --accent: #8b5cf6;
+    --accent-light: #a78bfa;
+    --warm: #f59e0b;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --success: #22c55e;
+    --heading-font: 'system-ui, -apple-system, sans-serif', Georgia, serif;
+    --body-font: ''Georgia', 'Times New Roman', serif', system-ui, sans-serif;
+  }
+
+  body {
+    background: var(--page-bg);
+    color: var(--text-primary);
+    font-family: var(--body-font);
+    line-height: 1.8;
+    font-size: 1.05rem;
+  }
+
+  #progress-bar {
+    position: fixed; top: 0; left: 0; height: 3px; z-index: 100;
+    background: linear-gradient(90deg, var(--accent), var(--accent-light));
+    width: 0%; transition: width 0.2s ease;
+  }
+
+  .container {
+    max-width: 800px; margin: 0 auto; padding: 3rem 1.5rem 4rem;
+  }
+
+  .chapter-header {
+    text-align: center; margin-bottom: 3rem; padding-bottom: 2rem;
+    border-bottom: 1px solid #8b5cf620;
+  }
+  .chapter-label {
+    display: inline-block; font-family: var(--heading-font);
+    font-size: 0.8rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 0.75rem;
+  }
+  .chapter-title {
+    font-family: var(--heading-font); font-size: 2.4rem; font-weight: 700;
+    color: var(--text-primary); line-height: 1.2; margin-bottom: 0.75rem;
+  }
+  .chapter-subtitle {
+    font-size: 1.05rem; color: var(--text-secondary); font-style: italic; max-width: 600px; margin: 0 auto;
+  }
+
+  .hook-box {
+    background: var(--card-bg); border-radius: 12px; padding: 1.75rem;
+    border-left: 3px solid var(--accent); margin-bottom: 2.5rem;
+    box-shadow: 0 4px 24px #8b5cf60d;
+  }
+
+  h2 {
+    font-family: var(--heading-font); font-size: 1.6rem; font-weight: 700;
+    color: var(--text-primary); margin: 2.5rem 0 1rem;
+    padding-bottom: 0.5rem; border-bottom: 2px solid #8b5cf630;
+  }
+  h3 {
+    font-family: var(--heading-font); font-size: 1.25rem; font-weight: 600;
+    color: var(--accent-light); margin: 2rem 0 0.75rem;
+  }
+
+  p { margin-bottom: 1.25rem; color: var(--text-primary); }
+
+  .key-term {
+    background: #f59e0b1a; padding: 2px 6px; border-radius: 4px;
+    color: var(--warm); font-weight: 600;
+  }
+
+  .callout {
+    background: var(--elevated); border-radius: 8px; padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0; border-left: 3px solid var(--accent);
+  }
+  .callout-label {
+    font-size: 0.8rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--accent); margin-bottom: 0.5rem;
+  }
+  .callout p { margin-bottom: 0; color: var(--text-secondary); }
+
+  blockquote {
+    border-left: 3px solid var(--accent); padding: 0.75rem 1.25rem;
+    margin: 1.5rem 0; background: var(--card-bg); border-radius: 0 8px 8px 0;
+  }
+  blockquote p { color: var(--text-secondary); margin-bottom: 0; }
+
+  ul, ol { padding-left: 1.5rem; margin-bottom: 1.25rem; }
+  li { margin-bottom: 0.5rem; color: var(--text-primary); }
+
+  .widget-container {
+    background: var(--card-bg); border: 1px solid #8b5cf620;
+    border-radius: 12px; padding: 1.5rem; margin: 2rem 0;
+    box-shadow: 0 4px 24px #8b5cf60d;
+  }
+
+  .widget-container input[type="range"] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+    border-radius: 3px; background: var(--elevated); outline: none; cursor: pointer;
+  }
+  .widget-container input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 18px; height: 18px;
+    border-radius: 50%; background: var(--accent); cursor: pointer;
+    border: 2px solid var(--accent-light); box-shadow: 0 2px 6px #8b5cf640;
+  }
+  .widget-container input[type="range"]::-moz-range-thumb {
+    width: 18px; height: 18px; border-radius: 50%; background: var(--accent);
+    cursor: pointer; border: 2px solid var(--accent-light); box-shadow: 0 2px 6px #8b5cf640;
+  }
+  .widget-container input[type="range"]::-moz-range-track {
+    height: 6px; border-radius: 3px; background: var(--elevated);
+  }
+  .widget-container button {
+    background: var(--accent); color: #fff; border: none; border-radius: 6px;
+    padding: 0.5rem 1rem; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    font-family: var(--body-font); transition: opacity 0.15s;
+  }
+  .widget-container button:hover { opacity: 0.85; }
+  .widget-container select,
+  .widget-container input[type="text"],
+  .widget-container input[type="number"] {
+    background: var(--elevated); color: var(--text-primary); border: 1px solid #8b5cf630;
+    border-radius: 6px; padding: 0.4rem 0.75rem; font-size: 0.9rem;
+    font-family: var(--body-font); outline: none;
+  }
+  .widget-container select:focus,
+  .widget-container input[type="text"]:focus,
+  .widget-container input[type="number"]:focus { border-color: var(--accent); }
+  .widget-container label {
+    color: var(--text-secondary); font-size: 0.9rem; display: block; margin-bottom: 0.35rem;
+  }
+
+  .widget-container ::-webkit-scrollbar { width: 8px; height: 8px; }
+  .widget-container ::-webkit-scrollbar-track { background: var(--elevated); border-radius: 4px; }
+  .widget-container ::-webkit-scrollbar-thumb { background: #8b5cf650; border-radius: 4px; }
+  .widget-container ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  .takeaways {
+    background: var(--card-bg); border-radius: 12px; padding: 1.75rem;
+    margin: 2.5rem 0; border: 1px solid #8b5cf630;
+    box-shadow: 0 4px 24px #8b5cf60d;
+  }
+  .takeaways h2 { border-bottom: none; margin-top: 0; padding-bottom: 0; }
+  .takeaways ul { list-style: none; padding-left: 0; }
+  .takeaways li { padding-left: 1.5rem; position: relative; margin-bottom: 0.75rem; }
+  .takeaways li::before {
+    content: '✓'; position: absolute; left: 0; color: var(--success); font-weight: 700;
+  }
+
+  .looking-ahead {
+    background: linear-gradient(135deg, #8b5cf610, #a78bfa10);
+    border-radius: 12px; padding: 1.5rem; margin: 2rem 0;
+    border: 1px solid #8b5cf620;
+  }
+
+  .references {
+    border-top: 2px solid #8b5cf630; margin-top: 3rem; padding-top: 1.5rem;
+  }
+  .references h2 { font-size: 1.2rem; margin-top: 0; border-bottom: none; }
+  .references p {
+    font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6;
+    padding-left: 2em; text-indent: -2em; margin-bottom: 0.5rem;
+  }
+  .references a { color: var(--accent-light); text-decoration: none; }
+  .references a:hover { text-decoration: underline; }
+
+  .section-divider {
+    height: 1px; border: none; margin: 2.5rem auto;
+    background: linear-gradient(90deg, transparent, #8b5cf640, transparent);
+  }
+
+  @media (max-width: 640px) {
+    .container { padding: 2rem 1rem; }
+    .chapter-title { font-size: 1.8rem; }
+    h2 { font-size: 1.35rem; }
+  }
+</style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <div class="container">
+    <header class="chapter-header">
+      <div class="chapter-label">Class 6</div>
+      <h1 class="chapter-title">Knocking on the Door — The Random Access Procedure and a Phone's First Transmission</h1>
+      <p class="chapter-subtitle">How a phone that nobody knows exists announces itself to a base station, and the elegant engineering that makes it possible</p>
+    </header>
+
+    <div class="hook-box">
+      <p>Imagine you are standing in a crowded auditorium. A speaker is on stage delivering a talk through a microphone, and you can hear every word perfectly. Now you want to ask a question — but you have no microphone, you don't know how far you are from the stage, and a hundred other people might try to speak at the same instant. If you simply shout, your voice might arrive out of sync with the speaker's rhythm, collide with someone else's shout, and be unintelligible. You need a protocol: a way to raise your hand, be acknowledged, and then — and only then — begin speaking at the right moment.</p>
+      <p>This is precisely the predicament facing a UE that has completed everything we have discussed so far. It has found an SSB, decoded the MIB, read SIB1, and knows the cell's full configuration. But all of this has been <em>listening</em>. The UE has never transmitted a single bit. The gNB has absolutely no idea this phone exists. The <span class="key-term">Random Access Channel (RACH)</span> procedure is the mechanism that bridges this gap — and its design is one of the most elegant solutions in all of cellular engineering.</p>
+    </div>
+
+    <h2>The Fundamental Problem: Why Can't the UE Just Transmit?</h2>
+
+    <p>To understand why random access is hard, we must first understand a deceptively simple problem: <span class="key-term">uplink timing</span>. In the downlink direction, the UE has precise timing. It locked onto the PSS and SSS (Chapter 3), derived the frame boundary, and now knows exactly when each OFDM symbol begins. But timing in the uplink direction is an entirely different matter.</p>
+
+    <p>OFDM — the modulation scheme underpinning 5G NR — is exquisitely sensitive to timing alignment. Each subcarrier's orthogonality depends on every UE's signals arriving at the gNB within the <span class="key-term">cyclic prefix (CP)</span> window. If a UE's signal arrives late, it spills into the next symbol and destroys orthogonality, creating inter-symbol interference that corrupts not just that UE's data, but everyone else's too (Dahlman et al., 2021).</p>
+
+    <p>The problem is that the gNB doesn't know how far away the UE is. A phone 200 meters from the tower experiences roughly 1.3 microseconds of round-trip propagation delay. A phone 30 kilometers away experiences 200 microseconds. The normal CP in 5G NR at 15 kHz subcarrier spacing is only about 4.7 microseconds — which means a UE even a few hundred meters away, if it transmits based solely on its downlink timing reference, will have its signal arrive late at the gNB. A UE at a cell edge could be off by tens or even hundreds of microseconds, hopelessly misaligned.</p>
+
+    <p>This is the core challenge: before the UE can transmit anything useful, the network must measure its distance and tell it exactly how much to advance its transmission timing. But how do you measure the distance of a device that hasn't transmitted yet?</p>
+
+    <div class="callout">
+      <div class="callout-label">Think About It</div>
+      <p>If the normal cyclic prefix is ~4.7 μs at 15 kHz SCS, and radio waves travel at the speed of light (3 × 10⁸ m/s), what is the maximum one-way distance a UE can be from the gNB before its signal exceeds the CP duration — assuming no timing advance correction?</p>
+    </div>
+
+    <p>The answer is roughly 700 meters — a tiny fraction of a typical cell's radius. Without timing advance, OFDM simply breaks at cellular distances. The RACH procedure exists, in its most fundamental sense, to solve this timing problem.</p>
+
+    <hr class="section-divider">
+
+    <h2>The PRACH Preamble: A Clever Knock on the Door</h2>
+
+    <p>The solution begins with the <span class="key-term">Physical Random Access Channel (PRACH)</span> and its preamble. Rather than attempting to send data — which would require precise timing the UE doesn't have — the UE transmits a special signal specifically designed to be timing-tolerant and to reveal the UE's propagation delay to the gNB.</p>
+
+    <p>This preamble is a <span class="key-term">Zadoff-Chu (ZC) sequence</span>, a family of complex-valued sequences with remarkable mathematical properties. A ZC sequence of a given root index has constant amplitude (which is efficient for the UE's power amplifier) and, critically, has an ideal periodic autocorrelation: when the gNB correlates the received signal against the known sequence, it produces a sharp, unambiguous peak at the exact time offset corresponding to the UE's propagation delay (Singh et al., 2024). The position of this correlation peak directly gives the <span class="key-term">round-trip propagation delay</span>, from which the gNB computes the <span class="key-term">Timing Advance (TA)</span> value.</p>
+
+    <h3>Preamble Indices and Cyclic Shifts</h3>
+
+    <p>Each RACH occasion supports <span class="key-term">64 available preambles</span>, generated from ZC root sequences using different cyclic shifts. The UE randomly selects one of these 64 preamble indices — its "knock" — and transmits it on a designated PRACH time-frequency resource. Because different cyclic shifts of the same ZC root produce orthogonal-like correlation peaks at distinct time offsets, the gNB can simultaneously detect multiple preambles from different UEs in the same RACH occasion, as long as they chose different preamble indices (Dahlman et al., 2021).</p>
+
+    <p>5G NR defines two families of ZC sequence lengths: <span class="key-term">long sequences</span> of length 839 (used with subcarrier spacings of 1.25 kHz and 5 kHz for larger cells) and <span class="key-term">short sequences</span> of length 139 (used with 15 kHz and 30 kHz SCS for smaller cells and millimeter-wave deployments). The long sequences provide finer timing resolution and more distinguishable cyclic shifts, which is essential for large cells where the range of possible propagation delays is wide (Singh et al., 2024).</p>
+
+    <h3>PRACH Formats and Cell Radius</h3>
+
+    <p>The PRACH preamble is transmitted within a special time-domain structure that includes a generous <span class="key-term">cyclic prefix</span> and a <span class="key-term">guard time</span> — both much longer than those of normal OFDM data symbols. The CP must be long enough to absorb the round-trip propagation delay of the farthest UE in the cell, because without timing advance, the preamble from a distant UE will arrive late. The guard time prevents the late-arriving preamble from spilling into the next uplink slot.</p>
+
+    <p>NR defines multiple <span class="key-term">PRACH preamble formats</span> with different sequence durations and CP lengths. Format 0, for example, uses a single 800 μs sequence with approximately 100 μs of CP, supporting cell radii up to about 15 km. Format 3 extends the CP to roughly 700 μs, supporting cell radii exceeding 100 km — suitable for rural macro cells and maritime coverage. Short-sequence formats (A1, A2, B1, etc.) are designed for smaller cells and higher numerologies, with correspondingly shorter CPs and smaller maximum cell radii (Dahlman et al., 2021).</p>
+
+    <hr class="section-divider">
+
+    <h2>The 4-Step RACH Procedure: Msg1 Through Msg4</h2>
+
+    <p>With the preamble design understood, we can now walk through the complete <span class="key-term">4-step contention-based random access (CBRA)</span> procedure — the standard mechanism by which a UE announces itself to the network.</p>
+
+    <h3>Msg1: Preamble Transmission</h3>
+
+    <p>The UE selects one of the 64 available preamble indices at random and transmits it on a valid <span class="key-term">RACH occasion (RO)</span>. Which time-frequency resources constitute valid RACH occasions is configured by SIB1 parameters — specifically, the RACH configuration index, which determines the periodicity and slot positions of RACH opportunities (connecting directly to the SIB1 content we decoded in Chapter 5). The UE transmits the preamble at an initial power level calculated from path-loss estimates derived from SSB measurements.</p>
+
+    <h3>Msg2: Random Access Response (RAR)</h3>
+
+    <p>The gNB detects the preamble through ZC correlation, estimates the propagation delay from the correlation peak offset, and responds with the <span class="key-term">Random Access Response (RAR)</span> on the PDSCH, addressed on the PDCCH using the <span class="key-term">RA-RNTI</span> — a special identifier derived from the time and frequency position of the RACH occasion. The RAR contains three critical pieces of information:</p>
+
+    <ul>
+      <li><strong>Timing Advance command:</strong> The TA value (in units of 16·T<sub>c</sub>) telling the UE exactly how much earlier to begin its uplink transmissions so they arrive aligned at the gNB.</li>
+      <li><strong>Uplink grant:</strong> A specific time-frequency resource allocation for the UE's next message (Msg3).</li>
+      <li><strong>Temporary Cell-RNTI (TC-RNTI):</strong> A temporary identifier the UE will use to monitor for its Msg4.</li>
+    </ul>
+
+    <p>The RAR must arrive within a configured window (the <span class="key-term">RAR window</span>, typically a few milliseconds). If the UE doesn't receive a RAR within this window, it assumes the preamble failed — perhaps due to insufficient power — and retransmits with <span class="key-term">power ramping</span>: increasing the preamble power by a configured step (e.g., 2 dB) on each retry (Pratas et al., 2019).</p>
+
+    <h3>Msg3: RRC Setup Request</h3>
+
+    <p>Now equipped with the TA value and an uplink grant, the UE transmits for the first time on a scheduled uplink resource with proper timing alignment. Msg3 carries the <span class="key-term">RRC Setup Request</span>, which includes the UE's identity — typically a random number (the <span class="key-term">contention resolution identity</span>) since at this stage, the UE hasn't yet been authenticated or assigned a permanent identifier.</p>
+
+    <h3>Msg4: Contention Resolution</h3>
+
+    <p>The gNB responds with Msg4 on the PDSCH, addressed using the TC-RNTI assigned in Msg2. Msg4 echoes back the UE's contention resolution identity from Msg3. Upon receiving Msg4 and verifying that the echoed identity matches what it sent, the UE considers the random access procedure successful. The TC-RNTI is promoted to the UE's <span class="key-term">C-RNTI</span> — its permanent cell-level identifier for all subsequent communications (Dahlman et al., 2021).</p>
+
+    <div class="callout">
+      <div class="callout-label">Think About It</div>
+      <p>Why does the gNB echo the UE's identity back in Msg4 rather than simply sending an acknowledgment? What specific problem does this solve? Consider what happens if two UEs happen to choose the same preamble index in the same RACH occasion.</p>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>Contention: When Two UEs Knock at the Same Time</h2>
+
+    <p>The answer to the question above lies in <span class="key-term">contention</span> — the defining challenge of CBRA. With only 64 preamble indices available per RACH occasion, there is a non-trivial probability that two or more UEs select the same preamble. When this happens, a <span class="key-term">preamble collision</span> occurs.</p>
+
+    <p>From the gNB's perspective, a collision is invisible at Msg1. The two preambles (if the UEs are at similar distances) superimpose and appear as a single, slightly distorted correlation peak. The gNB responds with a single RAR containing one TA value, one UL grant, and one TC-RNTI. Both UEs receive this RAR and both believe the response is for them.</p>
+
+    <p>The collision becomes apparent at Msg3. Both UEs transmit on the same uplink grant, but their Msg3 payloads contain different contention resolution identities (different random numbers). The gNB can typically decode one of these — often the one with stronger signal power — and ignores or fails to decode the other. It then sends Msg4 containing the winning UE's identity. The winning UE sees its identity echoed and completes the procedure. The losing UE sees a different identity, recognizes it has lost the contention, and must restart the entire RACH procedure from Msg1, typically after a randomized backoff delay to reduce the probability of another collision (Dahlman et al., 2021).</p>
+
+    <p>The probability of collision is governed by the birthday paradox: with 64 preambles, even a moderate number of simultaneous access attempts produces a surprisingly high collision rate. With 10 UEs attempting access on the same RO, the collision probability is roughly 50%. This is acceptable for normal access — initial registration or service requests — where a few milliseconds of additional delay from a retry is tolerable. But for scenarios demanding guaranteed, low-latency access, contention is unacceptable.</p>
+
+    <hr class="section-divider">
+
+    <h2>Contention-Free RACH: Dedicated Preambles for Critical Moments</h2>
+
+    <p><span class="key-term">Contention-Free Random Access (CFRA)</span> eliminates collision risk entirely by having the network assign a <em>specific, dedicated</em> preamble index to a UE before the RACH procedure begins. Because no other UE will use that preamble on that RACH occasion, there is no possibility of collision — and the procedure requires only Msg1 and Msg2 (no Msg3/Msg4 contention resolution is needed).</p>
+
+    <p>CFRA is used in two critical scenarios. First, during <span class="key-term">handover</span>: when a UE is moving from one cell to another, the source gNB coordinates with the target gNB to pre-assign a dedicated preamble. The UE transmits this preamble to the target cell and receives an immediate RAR, completing the handover with minimal interruption. Karabulut et al. (2021) showed that CFRA significantly reduces signaling overhead and handover interruption time compared to CBRA in beamformed millimeter-wave systems. Second, CFRA is used during <span class="key-term">beam failure recovery</span>: when a UE detects that its serving beam has degraded, the network can assign a dedicated preamble for rapid beam recovery without contention delays.</p>
+
+    <p>However, CFRA consumes dedicated preamble resources. In a cell with 64 total preambles per RACH occasion, every preamble reserved for CFRA is one fewer preamble available for CBRA users. Stanczak et al. (2023) highlighted that in conditional handover scenarios — where the UE may not execute the handover for some time after preparation — CFRA resources can expire and become wasted, reducing utilization by up to 13% unless beam-specific measurement reporting is used to refresh allocations. The balance between CFRA reservation and CBRA availability is a key network optimization parameter.</p>
+
+    <hr class="section-divider">
+
+    <h2>Connecting Beams to Knocks: RACH-SSB Beam Association</h2>
+
+    <p>Recall from Chapter 4 that the gNB sweeps its SSB beams directionally — beam 0 might point north, beam 3 east, beam 7 south. When the UE selects the best SSB beam based on RSRP, it implicitly identifies a spatial direction. But how does the gNB know which direction to "listen" for the PRACH preamble?</p>
+
+    <p>The answer is <span class="key-term">SSB-to-RACH-occasion mapping</span>. SIB1 configures a deterministic mapping between SSB beam indices and RACH occasions. For example, SSB index 0 might be mapped to RACH occasion slot 0, SSB index 1 to slot 1, and so on. When the UE transmits its preamble on the RACH occasion associated with its chosen SSB, the gNB knows to listen with the corresponding receive beam pointed in the right direction (Giordani et al., 2019).</p>
+
+    <p>This mapping is especially critical at millimeter-wave frequencies, where beams are extremely narrow. Without this association, the gNB would have to listen omnidirectionally — which at mmWave means almost certainly missing the preamble due to insufficient receive gain. The SSB-RACH mapping ensures that beam sweeping in the downlink and preamble reception in the uplink are coherently linked, creating a closed loop: the gNB sweeps its TX beams, the UE picks the best one, and the gNB points its RX beam in the matching direction during the associated RACH occasion (Giordani et al., 2019).</p>
+
+    <div class="callout">
+      <div class="callout-label">Think About It</div>
+      <p>If a gNB transmits 8 SSB beams (indices 0–7) and the RACH configuration provides 2 RACH occasions per SSB, how many total RACH occasions are needed per RACH period? And with 64 preambles per occasion, how many simultaneous CBRA attempts can the cell support before any preamble collisions become likely?</p>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>The 2-Step RACH: Compressing the Handshake</h2>
+
+    <p>While the 4-step procedure is robust, it introduces latency — four message exchanges take time, particularly when the UE must wait for each response. 3GPP Release 16 introduced the <span class="key-term">2-step RACH</span> procedure to compress this handshake for latency-sensitive scenarios (Kim et al., 2021).</p>
+
+    <p>In the 2-step procedure, <span class="key-term">MsgA</span> combines the preamble (Msg1) with a payload (analogous to Msg3) transmitted on the <span class="key-term">PUSCH</span> immediately following the PRACH preamble. The UE sends both its knock and its identity in a single transmission. <span class="key-term">MsgB</span> combines the RAR (Msg2) with the contention resolution (Msg4) into a single downlink response (Peralta et al., 2021).</p>
+
+    <p>This halves the number of round trips but introduces a fundamental tension: when the UE transmits the PUSCH payload in MsgA, it does so <em>without timing advance correction</em> — because the TA hasn't been estimated yet. This means the PUSCH portion of MsgA arrives at the gNB with the same timing misalignment that the PRACH preamble was designed to tolerate. Peralta et al. (2021) showed that this timing misalignment degrades demodulation performance in medium and wide-area cells, limiting the 2-step procedure's effectiveness primarily to small cells where propagation delays are modest.</p>
+
+    <p>The SSB-to-RACH-occasion mapping from 4-step RACH is reused for the 2-step procedure, preserving the beam association logic. The preamble space is partitioned: some preambles are designated for 2-step RACH and others for 4-step, or the network may configure separate RACH occasions for each type (Kim et al., 2021).</p>
+
+    <div class="widget-container" id="rach-sim-widget">
+      <h3 style="color: var(--accent-light); margin-top: 0;">RACH Procedure Step-Through Simulator</h3>
+      <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">Walk through the 4-step and 2-step RACH procedures. Toggle collision mode to see contention resolution in action, or switch to CFRA mode.</p>
+      <div id="rach-sim-controls" style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; align-items: center;">
+        <button id="rach-step-btn">Send Preamble (Msg1)</button>
+        <button id="rach-reset-btn">Reset</button>
+        <label style="display: inline-flex; align-items: center; gap: 0.3rem; margin-left: 0.5rem;">
+          <input type="checkbox" id="rach-collision-toggle"> <span style="color: var(--text-secondary); font-size: 0.85rem;">Collision Mode</span>
+        </label>
+        <label style="display: inline-flex; align-items: center; gap: 0.3rem;">
+          <input type="checkbox" id="rach-cfra-toggle"> <span style="color: var(--text-secondary); font-size: 0.85rem;">CFRA Mode</span>
+        </label>
+        <label style="display: inline-flex; align-items: center; gap: 0.3rem;">
+          <input type="checkbox" id="rach-2step-toggle"> <span style="color: var(--text-secondary); font-size: 0.85rem;">2-Step RACH</span>
+        </label>
+      </div>
+      <div id="rach-sim-info" style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
+        <div style="background: var(--elevated); border-radius: 6px; padding: 0.4rem 0.75rem; font-size: 0.85rem;">
+          <span style="color: var(--text-muted);">Preamble Index:</span> <span id="rach-preamble-idx" style="color: var(--warm); font-weight: 600;">—</span>
+        </div>
+        <div style="background: var(--elevated); border-radius: 6px; padding: 0.4rem 0.75rem; font-size: 0.85rem;">
+          <span style="color: var(--text-muted);">TX Power:</span> <span id="rach-power" style="color: var(--accent-light); font-weight: 600;">—</span>
+        </div>
+        <div style="background: var(--elevated); border-radius: 6px; padding: 0.4rem 0.75rem; font-size: 0.85rem;">
+          <span style="color: var(--text-muted);">Retries:</span> <span id="rach-retries" style="color: var(--success); font-weight: 600;">0</span>
+        </div>
+      </div>
+      <canvas id="rach-sim-canvas" width="760" height="520" style="width: 100%; border-radius: 8px; background: var(--elevated);"></canvas>
+      <div id="rach-detail-box" style="margin-top: 0.75rem; padding: 0.75rem; background: var(--elevated); border-radius: 6px; font-size: 0.85rem; color: var(--text-secondary); min-height: 2.5rem;">
+        Click <strong>Send Preamble</strong> to begin the random access procedure.
+      </div>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>RACH Failures as a Diagnostic Window</h2>
+
+    <p>For network engineers, the RACH procedure is not just a mechanism — it is a <span class="key-term">diagnostic window</span> into cell health. The patterns of RACH failures and retries reveal specific configuration problems:</p>
+
+    <ul>
+      <li><strong>Excessive preamble power ramping:</strong> If UEs consistently need many retries with increasing power before their preamble is detected, it suggests the initial preamble power target is set too low, or uplink interference is high. The power ramping pattern — how many dB steps are needed before success — directly indicates the gap between the configured initial power and the actual required power (Pratas et al., 2019).</li>
+      <li><strong>High TA values:</strong> If many UEs receive large TA corrections, the cell may be serving UEs far beyond its intended radius. This could indicate missing neighboring cells, or coverage gaps that force distant UEs to attach to an inappropriate cell.</li>
+      <li><strong>Frequent contention failures:</strong> If the Msg4 contention resolution failure rate is high, the cell may be experiencing congestion — too many UEs attempting access on too few RACH occasions with too few preambles. Solutions include increasing RACH occasion periodicity or reserving more preamble resources.</li>
+      <li><strong>RAR window timeouts:</strong> If UEs frequently fail to receive a RAR within the configured window, it could indicate gNB processing delays, fronthaul congestion, or a misconfigured RAR window duration.</li>
+    </ul>
+
+    <p>Emerging research explores using AI/ML approaches to improve RACH performance. Singh et al. (2024) demonstrated that neural-network-based preamble detection can improve both the accuracy of preamble index (RAPID) identification and TA estimation over conventional correlation methods, especially in low-SNR conditions — validated on a real 5G testbed.</p>
+
+    <div class="widget-container" id="ta-widget">
+      <h3 style="color: var(--accent-light); margin-top: 0;">Timing Advance and Cell Radius Explorer</h3>
+      <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">Adjust the UE distance and PRACH format to see how timing advance and maximum cell radius interact.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; align-items: end;">
+        <div style="flex: 1; min-width: 200px;">
+          <label>UE Distance: <span id="ta-dist-label" style="color: var(--warm);">5.0 km</span></label>
+          <input type="range" id="ta-dist-slider" min="100" max="100000" value="5000" step="100">
+        </div>
+        <div style="min-width: 160px;">
+          <label>PRACH Format:</label>
+          <select id="ta-format-select">
+            <option value="0">Format 0 (max ~15 km)</option>
+            <option value="1">Format 1 (max ~100 km)</option>
+            <option value="2">Format 2 (max ~30 km)</option>
+            <option value="3">Format 3 (max ~100 km)</option>
+          </select>
+        </div>
+      </div>
+      <div id="ta-stats" style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem;">
+        <div style="background: var(--elevated); border-radius: 6px; padding: 0.5rem 0.75rem; font-size: 0.85rem; flex: 1; min-width: 130px; text-align: center;">
+          <div style="color: var(--text-muted); font-size: 0.75rem;">Round-Trip Delay</div>
+          <div id="ta-rtd" style="color: var(--accent-light); font-weight: 700; font-size: 1.1rem;">—</div>
+        </div>
+        <div style="background: var(--elevated); border-radius: 6px; padding: 0.5rem 0.75rem; font-size: 0.85rem; flex: 1; min-width: 130px; text-align: center;">
+          <div style="color: var(--text-muted); font-size: 0.75rem;">TA Value (N<sub>TA</sub>)</div>
+          <div id="ta-nta" style="color: var(--warm); font-weight: 700; font-size: 1.1rem;">—</div>
+        </div>
+        <div style="background: var(--elevated); border-radius: 6px; padding: 0.5rem 0.75rem; font-size: 0.85rem; flex: 1; min-width: 130px; text-align: center;">
+          <div style="color: var(--text-muted); font-size: 0.75rem;">Max Cell Radius</div>
+          <div id="ta-maxr" style="color: var(--success); font-weight: 700; font-size: 1.1rem;">—</div>
+        </div>
+        <div style="background: var(--elevated); border-radius: 6px; padding: 0.5rem 0.75rem; font-size: 0.85rem; flex: 1; min-width: 130px; text-align: center;">
+          <div style="color: var(--text-muted); font-size: 0.75rem;">Status</div>
+          <div id="ta-status" style="font-weight: 700; font-size: 1.1rem;">—</div>
+        </div>
+      </div>
+      <canvas id="ta-canvas" width="760" height="370" style="width: 100%; border-radius: 8px; background: var(--elevated);"></canvas>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>Putting It All Together: From Silence to Scheduled Access</h2>
+
+    <p>Let us trace the complete journey one more time, now with the full picture. A UE powers on, finds the strongest SSB beam (Chapter 3–4), decodes the MIB and reads SIB1 (Chapter 5), which tells it the RACH configuration: which PRACH format to use, which RACH occasions are available, how those occasions map to SSB beams, and the initial preamble power target. Armed with this information, the UE:</p>
+
+    <ol>
+      <li>Selects the RACH occasion corresponding to its chosen SSB beam.</li>
+      <li>Randomly picks one of the 64 available preamble indices.</li>
+      <li>Transmits the Zadoff-Chu preamble at the configured initial power on the selected RACH occasion.</li>
+      <li>Waits for the RAR within the configured window.</li>
+      <li>Upon receiving the RAR, applies the TA correction and transmits Msg3 on the granted uplink resource.</li>
+      <li>Receives Msg4, verifies its identity, and is now a known, scheduled UE with a C-RNTI.</li>
+    </ol>
+
+    <p>This entire handshake — from preamble to C-RNTI assignment — takes only a few milliseconds under good conditions. Yet it solves one of the hardest problems in wireless engineering: enabling a device that nobody knows exists to announce itself, synchronize its timing, resolve contention with other devices, and establish a unique identity — all over a shared, interference-limited radio channel. It is, as we noted at the start, one of the most elegant solutions in cellular engineering.</p>
+
+    <div class="takeaways">
+      <h2>Key Takeaways</h2>
+      <ul>
+        <li>The fundamental reason for the RACH procedure is uplink timing: without a Timing Advance, a UE's transmission arrives misaligned at the gNB, destroying OFDM orthogonality.</li>
+        <li>The PRACH preamble is a Zadoff-Chu sequence whose correlation properties allow the gNB to estimate the UE's round-trip propagation delay and compute a precise TA value.</li>
+        <li>The 4-step CBRA procedure (Msg1→Msg2→Msg3→Msg4) handles preamble transmission, TA estimation, uplink grant, and contention resolution in a systematic sequence.</li>
+        <li>Preamble collisions are resolved at Msg4 by echoing the winning UE's identity; losing UEs must restart with backoff and power ramping.</li>
+        <li>CFRA uses dedicated, pre-assigned preambles to eliminate collision risk, used for handover and beam failure recovery where delay is intolerable.</li>
+        <li>SSB-to-RACH-occasion mapping ensures the gNB listens with the correct receive beam during preamble reception — critical at mmWave frequencies.</li>
+        <li>The 2-step RACH (MsgA + MsgB) halves the round-trip latency but is limited to smaller cells where TA misalignment on the PUSCH payload is tolerable.</li>
+        <li>RACH failure patterns (power ramping, TA distribution, contention rate) are powerful diagnostics for identifying cell configuration problems.</li>
+      </ul>
+    </div>
+
+    <div class="looking-ahead">
+      <h3>Looking Ahead</h3>
+      <p>With the RACH procedure complete, the UE has a C-RNTI and the gNB knows it exists. But the UE is not yet connected in any meaningful sense — there is no security context, no bearer established, no data path. In Chapter 7, we will follow the RRC Setup procedure that immediately follows successful random access: the signaling exchange that transitions the UE from RRC_IDLE to RRC_CONNECTED state, establishing the control-plane connection that makes everything else possible.</p>
+    </div>
+
+    <div class="references">
+      <h2>References</h2>
+      <p>Dahlman, E., Parkvall, S., &amp; Sköld, J. (2021). <em>5G NR: The next generation wireless access technology</em> (2nd ed.). Academic Press. <a href="https://www.elsevier.com/books/5g-nr-the-next-generation-wireless-access-technology/dahlman/978-0-12-822320-8">https://www.elsevier.com/books/5g-nr-the-next-generation-wireless-access-technology/dahlman/978-0-12-822320-8</a></p>
+      <p>Giordani, M., Polese, M., Roy, A., Castor, D., &amp; Zorzi, M. (2019). A tutorial on beam management for 3GPP NR at mmWave frequencies. <em>IEEE Communications Surveys &amp; Tutorials, 21</em>(1), 173–196. <a href="https://doi.org/10.1109/COMST.2018.2869411">https://doi.org/10.1109/COMST.2018.2869411</a></p>
+      <p>Karabulut, U., Awada, A., Viering, I., Noll Barreto, A., &amp; Fettweis, G. P. (2021). RACH optimization with decision tree based supervised learning for conditional handover in 5G beamformed systems. <em>arXiv</em>. <a href="https://arxiv.org/abs/1910.11890">https://arxiv.org/abs/1910.11890</a></p>
+      <p>Kim, J., Lee, G., Kim, S., Taleb, T., Choi, S., &amp; Bahk, S. (2021). Two-step random access for 5G system: Latest trends and challenges. <em>IEEE Network, 35</em>(1), 273–279. <a href="https://doi.org/10.1109/MNET.011.2000390">https://doi.org/10.1109/MNET.011.2000390</a></p>
+      <p>Peralta, E., Levanen, T., Frederiksen, F., &amp; Valkama, M. (2021). Two-step random access in 5G New Radio: Channel structure design and performance. In <em>Proceedings of IEEE VTC 2021-Spring</em>. <a href="https://www.researchgate.net/publication/352418320">https://www.researchgate.net/publication/352418320</a></p>
+      <p>Pratas, N. K., Thomsen, H., Navarro Manchón, C., Popovski, P., et al. (2019). On performance evaluation of random access for URLLC in 5G networks. <em>arXiv</em>. <a href="https://arxiv.org/abs/1901.07006">https://arxiv.org/abs/1901.07006</a></p>
+      <p>Singh, R., Yerrapragada, A. K., Ganti, R. K., et al. (2024). Enhancements for 5G NR PRACH reception: An AI/ML approach. <em>arXiv</em>. <a href="https://arxiv.org/abs/2401.12803">https://arxiv.org/abs/2401.12803</a></p>
+      <p>Stanczak, J., Karabulut, U., &amp; Awada, A. (2023). Conditional handover modelling for increased contention free resource use in 5G-Advanced. In <em>Proceedings of IEEE PIMRC 2023</em>. <a href="https://arxiv.org/abs/2307.14870">https://arxiv.org/abs/2307.14870</a></p>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById('progress-bar').style.width = pct + '%';
+    });
+  </script>
+
+  <script>
+  (function() {
+    try {
+      const container = document.getElementById('rach-sim-widget');
+      const canvas = document.getElementById('rach-sim-canvas');
+      const ctx = canvas.getContext('2d');
+      const stepBtn = document.getElementById('rach-step-btn');
+      const resetBtn = document.getElementById('rach-reset-btn');
+      const collisionToggle = document.getElementById('rach-collision-toggle');
+      const cfraToggle = document.getElementById('rach-cfra-toggle');
+      const twoStepToggle = document.getElementById('rach-2step-toggle');
+      const preambleDisplay = document.getElementById('rach-preamble-idx');
+      const powerDisplay = document.getElementById('rach-power');
+      const retriesDisplay = document.getElementById('rach-retries');
+      const detailBox = document.getElementById('rach-detail-box');
+
+      const colors = {
+        bg: '#252540',
+        accent: '#8b5cf6',
+        accentLight: '#a78bfa',
+        warm: '#f59e0b',
+        text: '#f1f5f9',
+        textSec: '#94a3b8',
+        muted: '#64748b',
+        success: '#22c55e',
+        danger: '#ef4444',
+        card: '#1a1a2e',
+        ue1: '#8b5cf6',
+        ue2: '#ef4444',
+        gnb: '#22c55e'
+      };
+
+      let state = {
+        step: 0,
+        preambleIdx: 0,
+        power: -100,
+        retries: 0,
+        collision: false,
+        cfra: false,
+        twoStep: false,
+        ue2PreambleIdx: 0,
+        tcRnti: 0,
+        ueIdentity: 0,
+        ue2Identity: 0,
+        winner: 1,
+        taValue: 0,
+        animProgress: 1,
+        animTarget: null,
+        messages: []
+      };
+
+      function initState() {
+        state.step = 0;
+        state.preambleIdx = Math.floor(Math.random() * 64);
+        state.power = -100;
+        state.retries = 0;
+        state.collision = collisionToggle.checked;
+        state.cfra = cfraToggle.checked;
+        state.twoStep = twoStepToggle.checked;
+        state.ue2PreambleIdx = state.preambleIdx;
+        state.tcRnti = 40000 + Math.floor(Math.random() * 10000);
+        state.ueIdentity = Math.floor(Math.random() * 0xFFFFFF);
+        state.ue2Identity = Math.floor(Math.random() * 0xFFFFFF);
+        state.winner = Math.random() > 0.5 ? 1 : 2;
+        state.taValue = Math.floor(Math.random() * 800) + 10;
+        state.animProgress = 1;
+        state.messages = [];
+        preambleDisplay.textContent = '—';
+        powerDisplay.textContent = '—';
+        retriesDisplay.textContent = '0';
+        if (state.twoStep) {
+          stepBtn.textContent = 'Send MsgA';
+        } else {
+          stepBtn.textContent = 'Send Preamble (Msg1)';
+        }
+        stepBtn.disabled = false;
+        detailBox.innerHTML = 'Click <strong>' + stepBtn.textContent + '</strong> to begin the random access procedure.';
+        draw();
+      }
+
+      function addMessage(from, to, label, color, detail, fromSide, yPos) {
+        state.messages.push({ from, to, label, color, detail, fromSide, yPos });
+      }
+
+      function getMaxSteps() {
+        if (state.cfra) return 2;
+        if (state.twoStep) return 2;
+        return 4;
+      }
+
+      function stepProcedure() {
+        state.step++;
+        const s = state.step;
+        state.collision = collisionToggle.checked;
+        state.cfra = cfraToggle.checked;
+        state.twoStep = twoStepToggle.checked;
+
+        if (state.cfra) {
+          if (s === 1) {
+            state.preambleIdx = 60 + Math.floor(Math.random() * 4);
+            preambleDisplay.textContent = state.preambleIdx + ' (dedicated)';
+            state.power = -100 + state.retries * 2;
+            powerDisplay.textContent = state.power + ' dBm';
+            addMessage('UE', 'gNB', 'Msg1: Preamble ' + state.preambleIdx, colors.ue1, '', 'left', 0);
+            detailBox.innerHTML = '<strong>Msg1 (CFRA):</strong> UE transmits dedicated preamble index ' + state.preambleIdx + ' assigned by the network. No other UE uses this preamble — collision impossible.';
+            stepBtn.textContent = 'Receive RAR (Msg2)';
+          } else if (s === 2) {
+            addMessage('gNB', 'UE', 'Msg2: RAR (TA=' + state.taValue + ')', colors.gnb, '', 'right', 1);
+            detailBox.innerHTML = '<strong>Msg2 (RAR):</strong> TA value = ' + state.taValue + '. No contention resolution needed — procedure complete! C-RNTI assigned directly.';
+            stepBtn.textContent = 'Procedure Complete ✓';
+            stepBtn.disabled = true;
+          }
+        } else if (state.twoStep) {
+          if (s === 1) {
+            state.preambleIdx = Math.floor(Math.random() * 64);
+            preambleDisplay.textContent = state.preambleIdx;
+            state.power = -100 + state.retries * 2;
+            powerDisplay.textContent = state.power + ' dBm';
+            addMessage('UE', 'gNB', 'MsgA: Preamble ' + state.preambleIdx + ' + PUSCH payload', colors.ue1, '', 'left', 0);
+            if (state.collision) {
+              addMessage('UE2', 'gNB', 'MsgA: Preamble ' + state.preambleIdx + ' + PUSCH payload', colors.ue2, '', 'left', 0.3);
+            }
+            detailBox.innerHTML = '<strong>MsgA:</strong> UE transmits preamble ' + state.preambleIdx + ' on PRACH + RRC Setup Request (ID: 0x' + state.ueIdentity.toString(16).toUpperCase() + ') on PUSCH — both in one shot.' + (state.collision ? ' <span style="color:' + colors.danger + '">⚠ UE2 sends the same preamble!</span>' : '');
+            stepBtn.textContent = 'Receive MsgB';
+          } else if (s === 2) {
+            if (state.collision) {
+              const winId = state.winner === 1 ? state.ueIdentity : state.ue2Identity;
+              addMessage('gNB', 'UE', 'MsgB: TA=' + state.taValue + ', ID=0x' + winId.toString(16).toUpperCase(), colors.gnb, '', 'right', 1);
+              if (state.winner === 1) {
+                detailBox.innerHTML = '<strong>MsgB:</strong> Contention resolution ID matches UE1 (0x' + state.ueIdentity.toString(16).toUpperCase() + '). <span style="color:' + colors.success + '">UE1 succeeds!</span> <span style="color:' + colors.danger + '">UE2 must restart.</span>';
+              } else {
+                detailBox.innerHTML = '<strong>MsgB:</strong> Contention resolution ID matches UE2 (0x' + state.ue2Identity.toString(16).toUpperCase() + '). <span style="color:' + colors.danger + '">UE1 loses contention — must restart with backoff.</span>';
+              }
+            } else {
+              addMessage('gNB', 'UE', 'MsgB: TA=' + state.taValue + ', C-RNTI, CR-ID ✓', colors.gnb, '', 'right', 1);
+              detailBox.innerHTML = '<strong>MsgB:</strong> TA value = ' + state.taValue + ', contention resolution identity matches. Procedure complete in 2 steps!';
+            }
+            stepBtn.textContent = 'Procedure Complete ✓';
+            stepBtn.disabled = true;
+          }
+        } else {
+          if (s === 1) {
+            state.preambleIdx = Math.floor(Math.random() * 64);
+            preambleDisplay.textContent = state.preambleIdx;
+            state.power = -100 + state.retries * 2;
+            powerDisplay.textContent = state.power + ' dBm';
+            addMessage('UE', 'gNB', 'Msg1: Preamble ' + state.preambleIdx, colors.ue1, '', 'left', 0);
+            if (state.collision) {
+              addMessage('UE2', 'gNB', 'Msg1: Preamble ' + state.preambleIdx, colors.ue2, '', 'left', 0.15);
+            }
+            detailBox.innerHTML = '<strong>Msg1:</strong> UE randomly selects preamble index ' + state.preambleIdx + ' and transmits Zadoff-Chu sequence at ' + state.power + ' dBm.' + (state.collision ? ' <span style="color:' + colors.danger + '">⚠ UE2 also selected preamble ' + state.preambleIdx + '!</span>' : '');
+            stepBtn.textContent = 'Receive RAR (Msg2)';
+          } else if (s === 2) {
+            addMessage('gNB', 'UE', 'Msg2: RAR (TA=' + state.taValue + ', TC-RNTI=' + state.tcRnti + ')', colors.gnb, '', 'right', 1);
+            detailBox.innerHTML = '<strong>Msg2 (RAR):</strong> gNB responds with TA value = ' + state.taValue + ', UL grant for Msg3, TC-RNTI = ' + state.tcRnti + '.' + (state.collision ? ' Both UEs receive the same RAR.' : '');
+            stepBtn.textContent = 'Send Msg3 (RRC Request)';
+          } else if (s === 3) {
+            addMessage('UE', 'gNB', 'Msg3: RRC Setup Req (ID: 0x' + state.ueIdentity.toString(16).toUpperCase() + ')', colors.ue1, '', 'left', 2);
+            if (state.collision) {
+              addMessage('UE2', 'gNB', 'Msg3: RRC Setup Req (ID: 0x' + state.ue2Identity.toString(16).toUpperCase() + ')', colors.ue2, '', 'left', 2.15);
+            }
+            detailBox.innerHTML = '<strong>Msg3:</strong> UE sends RRC Setup Request with contention resolution identity 0x' + state.ueIdentity.toString(16).toUpperCase() + ' using the TA-corrected timing.' + (state.collision ? ' Both UEs transmit on the same UL grant — <span style="color:' + colors.danger + '">collision on Msg3!</span> gNB decodes the stronger signal.' : '');
+            stepBtn.textContent = 'Receive Msg4 (Resolution)';
+          } else if (s === 4) {
+            if (state.collision) {
+              const winId = state.winner === 1 ? state.ueIdentity : state.ue2Identity;
+              addMessage('gNB', 'UE', 'Msg4: CR-ID = 0x' + winId.toString(16).toUpperCase(), colors.gnb, '', 'right', 3);
+              if (state.winner === 1) {
+                detailBox.innerHTML = '<strong>Msg4:</strong> gNB echoes identity 0x' + state.ueIdentity.toString(16).toUpperCase() + '. <span style="color:' + colors.success + '">✓ UE1 wins contention — TC-RNTI promoted to C-RNTI!</span> <span style="color:' + colors.danger + '">✗ UE2 sees wrong identity — must restart after backoff.</span>';
+              } else {
+                detailBox.innerHTML = '<strong>Msg4:</strong> gNB echoes identity 0x' + state.ue2Identity.toString(16).toUpperCase() + '. <span style="color:' + colors.danger + '">✗ UE1 sees wrong identity — contention lost! Must restart after random backoff.</span> <span style="color:' + colors.success + '">✓ UE2 wins.</span>';
+              }
+            } else {
+              addMessage('gNB', 'UE', 'Msg4: CR-ID = 0x' + state.ueIdentity.toString(16).toUpperCase() + ' ✓', colors.gnb, '', 'right', 3);
+              detailBox.innerHTML = '<strong>Msg4:</strong> gNB echoes identity 0x' + state.ueIdentity.toString(16).toUpperCase() + '. <span style="color:' + colors.success + '">Identity matches! Procedure complete — C-RNTI = ' + state.tcRnti + '</span>';
+            }
+            stepBtn.textContent = 'Procedure Complete ✓';
+            stepBtn.disabled = true;
+          }
+        }
+        draw();
+      }
+
+      function draw() {
+        const W = canvas.width;
+        const H = canvas.height;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        ctx.fillStyle = colors.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        const leftX = 100;
+        const rightX = W - 100;
+        const topY = 60;
+        const bottomY = H - 30;
+        const midX = W / 2;
+
+        // Draw entity labels
+        ctx.font = 'bold 14px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+
+        // UE box
+        ctx.fillStyle = colors.card;
+        ctx.strokeStyle = colors.ue1;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(leftX - 40, 10, 80, 35, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = colors.ue1;
+        ctx.fillText('UE', leftX, 34);
+
+        // UE2 if collision
+        if (state.collision && !state.cfra) {
+          ctx.fillStyle = colors.card;
+          ctx.strokeStyle = colors.ue2;
+          ctx.beginPath();
+          ctx.roundRect(leftX - 40 + 95, 10, 80, 35, 6);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = colors.ue2;
+          ctx.fillText('UE2', leftX + 95, 34);
+        }
+
+        // gNB box
+        ctx.fillStyle = colors.card;
+        ctx.strokeStyle = colors.gnb;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(rightX - 40, 10, 80, 35, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = colors.gnb;
+        ctx.fillText('gNB', rightX, 34);
+
+        // Timeline lines
+        ctx.strokeStyle = colors.muted;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(leftX, topY);
+        ctx.lineTo(leftX, bottomY);
+        ctx.stroke();
+        if (state.collision && !state.cfra) {
+          ctx.beginPath();
+          ctx.moveTo(leftX + 95, topY);
+          ctx.lineTo(leftX + 95, bottomY);
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.moveTo(rightX, topY);
+        ctx.lineTo(rightX, bottomY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Draw messages
+        const msgSpacing = (bottomY - topY) / 4.5;
+        state.messages.forEach(function(msg, i) {
+          const y = topY + 30 + msg.yPos * msgSpacing;
+          const fromX = msg.fromSide === 'left' ? (msg.from === 'UE2' ? leftX + 95 : leftX) : rightX;
+          const toX = msg.fromSide === 'left' ? rightX : leftX;
+
+          // Arrow
+          ctx.strokeStyle = msg.color;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(fromX, y);
+          ctx.lineTo(toX, y);
+          ctx.stroke();
+
+          // Arrowhead
+          const dir = toX > fromX ? 1 : -1;
+          ctx.fillStyle = msg.color;
+          ctx.beginPath();
+          ctx.moveTo(toX, y);
+          ctx.lineTo(toX - dir * 10, y - 5);
+          ctx.lineTo(toX - dir * 10, y + 5);
+          ctx.closePath();
+          ctx.fill();
+
+          // Label
+          ctx.font = '12px system-ui, sans-serif';
+          ctx.fillStyle = colors.text;
+          ctx.textAlign = 'center';
+          const labelY = msg.from === 'UE2' ? y + 15 : y - 8;
+          ctx.fillText(msg.label, midX, labelY);
+        });
+
+        // Draw ZC waveform inset if at step >= 1
+        if (state.step >= 1) {
+          const wxStart = 10;
+          const wyStart = bottomY - 90;
+          const ww = 130;
+          const wh = 70;
+
+          ctx.fillStyle = colors.card;
+          ctx.strokeStyle = colors.accent + '60';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(wxStart, wyStart, ww, wh, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.font = '10px system-ui, sans-serif';
+          ctx.fillStyle = colors.muted;
+          ctx.textAlign = 'left';
+          ctx.fillText('ZC Preamble ' + state.preambleIdx, wxStart + 5, wyStart + 13);
+
+          ctx.strokeStyle = colors.accent;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          for (let x = 0; x < ww - 10; x++) {
+            const t = x / (ww - 10) * Math.PI * 8;
+            const phase = state.preambleIdx * 0.3;
+            const val = Math.sin(t + phase) * Math.cos(t * 0.7 + phase * 2);
+            const py = wyStart + wh / 2 + 8 + val * 18;
+            if (x === 0) ctx.moveTo(wxStart + 5 + x, py);
+            else ctx.lineTo(wxStart + 5 + x, py);
+          }
+          ctx.stroke();
+        }
+
+        // Power ramping indicator
+        if (state.retries > 0) {
+          const px = W - 150;
+          const py = bottomY - 80;
+          ctx.fillStyle = colors.card;
+          ctx.strokeStyle = colors.warm + '60';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(px, py, 140, 60, 6);
+          ctx.fill();
+          ctx.stroke();
+          ctx.font = '10px system-ui, sans-serif';
+          ctx.fillStyle = colors.warm;
+          ctx.textAlign = 'left';
+          ctx.fillText('Power Ramping', px + 8, py + 15);
+          for (let r = 0; r <= state.retries; r++) {
+            const bh = 8 + r * 6;
+            const bx = px + 10 + r * 22;
+            const by = py + 48 - bh;
+            ctx.fillStyle = r === state.retries ? colors.warm : colors.muted;
+            ctx.fillRect(bx, by, 16, bh);
+          }
+        }
+
+        // Restore canvas size
+        canvas.width = W;
+        canvas.height = H;
+      }
+
+      // Fix roundRect polyfill
+      if (!CanvasRenderingContext2D.prototype.roundRect) {
+        CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+          if (typeof r === 'number') r = [r, r, r, r];
+          this.moveTo(x + r[0], y);
+          this.lineTo(x + w - r[1], y);
+          this.quadraticCurveTo(x + w, y, x + w, y + r[1]);
+          this.lineTo(x + w, y + h - r[2]);
+          this.quadraticCurveTo(x + w, y + h, x + w - r[2], y + h);
+          this.lineTo(x + r[3], y + h);
+          this.quadraticCurveTo(x, y + h, x, y + h - r[3]);
+          this.lineTo(x, y + r[0]);
+          this.quadraticCurveTo(x, y, x + r[0], y);
+          this.closePath();
+        };
+      }
+
+      stepBtn.addEventListener('click', stepProcedure);
+      resetBtn.addEventListener('click', initState);
+      collisionToggle.addEventListener('change', function() {
+        if (cfraToggle.checked) cfraToggle.checked = false;
+        initState();
+      });
+      cfraToggle.addEventListener('change', function() {
+        if (cfraToggle.checked) { collisionToggle.checked = false; twoStepToggle.checked = false; }
+        initState();
+      });
+      twoStepToggle.addEventListener('change', function() {
+        if (twoStepToggle.checked) cfraToggle.checked = false;
+        initState();
+      });
+
+      initState();
+    } catch(e) {
+      document.getElementById('rach-sim-widget').innerHTML = '<p style="color: var(--text-secondary); padding: 1rem;">Interactive RACH simulator could not load. The widget illustrates the 4-step and 2-step RACH procedures with contention resolution and CFRA modes.</p>';
+    }
+  })();
+  </script>
+
+  <script>
+  (function() {
+    try {
+      const canvas = document.getElementById('ta-canvas');
+      const ctx = canvas.getContext('2d');
+      const distSlider = document.getElementById('ta-dist-slider');
+      const distLabel = document.getElementById('ta-dist-label');
+      const formatSelect = document.getElementById('ta-format-select');
+      const rtdEl = document.getElementById('ta-rtd');
+      const ntaEl = document.getElementById('ta-nta');
+      const maxrEl = document.getElementById('ta-maxr');
+      const statusEl = document.getElementById('ta-status');
+
+      const C = 3e8;
+      const Tc = 1 / (480000 * 4096); // ~0.509 ns
+
+      const formats = {
+        '0': { name: 'Format 0', seqDur: 800, cpUs: 103.13, maxRadius: 15420, guardUs: 96.88, desc: 'L=839, SCS 1.25 kHz' },
+        '1': { name: 'Format 1', seqDur: 800, cpUs: 684.38, maxRadius: 102600, guardUs: 715.63, desc: 'L=839, SCS 1.25 kHz' },
+        '2': { name: 'Format 2', seqDur: 1600, cpUs: 203.13, maxRadius: 30450, guardUs: 196.88, desc: 'L=839, SCS 1.25 kHz' },
+        '3': { name: 'Format 3', seqDur: 1600, cpUs: 684.38, maxRadius: 102600, guardUs: 715.63, desc: 'L=839, SCS 1.25 kHz' }
+      };
+
+      const colors = {
+        bg: '#252540',
+        card: '#1a1a2e',
+        accent: '#8b5cf6',
+        accentLight: '#a78bfa',
+        warm: '#f59e0b',
+        text: '#f1f5f9',
+        textSec: '#94a3b8',
+        muted: '#64748b',
+        success: '#22c55e',
+        danger: '#ef4444'
+      };
+
+      if (!CanvasRenderingContext2D.prototype.roundRect) {
+        CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+          if (typeof r === 'number') r = [r, r, r, r];
+          this.moveTo(x + r[0], y);
+          this.lineTo(x + w - r[1], y);
+          this.quadraticCurveTo(x + w, y, x + w, y + r[1]);
+          this.lineTo(x + w, y + h - r[2]);
+          this.quadraticCurveTo(x + w, y + h, x + w - r[2], y + h);
+          this.lineTo(x + r[3], y + h);
+          this.quadraticCurveTo(x, y + h, x, y + h - r[3]);
+          this.lineTo(x, y + r[0]);
+          this.quadraticCurveTo(x, y, x + r[0], y);
+          this.closePath();
+        };
+      }
+
+      function update() {
+        const dist = parseInt(distSlider.value);
+        const fmt = formats[formatSelect.value];
+
+        const distKm = dist / 1000;
+        distLabel.textContent = distKm >= 1 ? distKm.toFixed(1) + ' km' : dist + ' m';
+
+        const rtd = (2 * dist) / C; // seconds
+        const rtdUs = rtd * 1e6;
+        rtdEl.textContent = rtdUs.toFixed(2) + ' μs';
+
+        const nta = Math.round(rtd / Tc);
+        ntaEl.textContent = nta.toLocaleString();
+
+        const maxR = fmt.maxRadius;
+        maxrEl.textContent = (maxR / 1000).toFixed(1) + ' km';
+
+        if (dist <= maxR) {
+          statusEl.textContent = '✓ In range';
+          statusEl.style.color = colors.success;
+        } else {
+          statusEl.textContent = '✗ Out of range';
+          statusEl.style.color = colors.danger;
+        }
+
+        drawCanvas(dist, rtdUs, fmt, maxR);
+      }
+
+      function drawCanvas(dist, rtdUs, fmt, maxR) {
+        const W = 760;
+        const H = 370;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        ctx.fillStyle = colors.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // --- Top section: Distance diagram ---
+        const topH = 140;
+        const gnbX = 60;
+        const ueX = W - 60;
+        const lineY = 55;
+
+        // gNB tower
+        ctx.fillStyle = colors.success;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('gNB', gnbX, 25);
+        ctx.fillStyle = colors.success;
+        ctx.fillRect(gnbX - 3, 30, 6, 35);
+        ctx.beginPath();
+        ctx.moveTo(gnbX - 12, 35);
+        ctx.lineTo(gnbX, 28);
+        ctx.lineTo(gnbX + 12, 35);
+        ctx.closePath();
+        ctx.fill();
+
+        // UE phone
+        ctx.fillStyle = colors.accent;
+        ctx.fillText('UE', ueX, 25);
+        ctx.fillStyle = colors.accent;
+        ctx.beginPath();
+        ctx.roundRect(ueX - 8, 30, 16, 28, 3);
+        ctx.fill();
+
+        // Distance line
+        ctx.strokeStyle = colors.muted;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(gnbX + 15, lineY);
+        ctx.lineTo(ueX - 15, lineY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Distance label
+        const distKm = dist / 1000;
+        ctx.fillStyle = colors.warm;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(distKm >= 1 ? distKm.toFixed(1) + ' km' : dist + ' m', W / 2, lineY - 8);
+
+        // Propagation wave animation
+        const waveY = lineY + 25;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.fillStyle = colors.textSec;
+        ctx.fillText('Preamble →', W / 2, waveY);
+        ctx.fillText('RTD: ' + rtdUs.toFixed(2) + ' μs', W / 2, waveY + 16);
+
+        // Range arc indicator
+        const rangeRatio = Math.min(dist / maxR, 1.5);
+        const barY = 105;
+        const barW = W - 140;
+        const barX = 70;
+        ctx.fillStyle = colors.card;
+        ctx.fillRect(barX, barY, barW, 14);
+
+        // Max range bar
+        ctx.fillStyle = dist <= maxR ? colors.success + '40' : colors.danger + '40';
+        ctx.fillRect(barX, barY, barW * Math.min(rangeRatio, 1), 14);
+
+        // UE position on bar
+        const ueBarX = barX + barW * Math.min(rangeRatio, 1);
+        ctx.fillStyle = dist <= maxR ? colors.success : colors.danger;
+        ctx.beginPath();
+        ctx.arc(ueBarX, barY + 7, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Max range marker
+        const maxMarkerX = barX + barW;
+        ctx.strokeStyle = colors.warm;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(maxMarkerX, barY - 3);
+        ctx.lineTo(maxMarkerX, barY + 17);
+        ctx.stroke();
+        ctx.font = '10px system-ui, sans-serif';
+        ctx.fillStyle = colors.warm;
+        ctx.textAlign = 'center';
+        ctx.fillText('Max: ' + (maxR / 1000).toFixed(1) + ' km', maxMarkerX, barY + 28);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = colors.muted;
+        ctx.fillText('0', barX, barY + 28);
+
+        // --- Bottom section: OFDM timeline ---
+        const timeY = 170;
+        ctx.fillStyle = colors.text;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('OFDM Symbol Timeline at gNB', 20, timeY);
+
+        const slotY1 = timeY + 25;
+        const slotY2 = timeY + 100;
+        const slotW = W - 80;
+        const slotX = 40;
+        const symbolW = slotW / 7;
+        const cpNorm = 4.7; // Normal CP in μs (15kHz)
+
+        // Without TA label
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.fillStyle = colors.danger;
+        ctx.fillText('Without TA correction:', slotX, slotY1 - 5);
+
+        // Draw expected slots
+        for (let i = 0; i < 5; i++) {
+          ctx.fillStyle = colors.card;
+          ctx.strokeStyle = colors.muted;
+          ctx.lineWidth = 1;
+          ctx.fillRect(slotX + i * symbolW, slotY1, symbolW - 2, 40);
+          ctx.strokeRect(slotX + i * symbolW, slotY1, symbolW - 2, 40);
+          ctx.fillStyle = colors.muted;
+          ctx.font = '9px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Sym ' + i, slotX + i * symbolW + symbolW / 2 - 1, slotY1 + 52);
+        }
+
+        // UE signal arriving late (without TA)
+        const delayFrac = Math.min(rtdUs / (66.67), 0.9); // fraction of symbol period (66.67μs for 15kHz)
+        const offsetPx = delayFrac * symbolW;
+
+        ctx.fillStyle = colors.danger + '50';
+        ctx.fillRect(slotX + offsetPx, slotY1 + 3, symbolW * 1.5, 34);
+        ctx.strokeStyle = colors.danger;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(slotX + offsetPx, slotY1 + 3, symbolW * 1.5, 34);
+
+        ctx.fillStyle = colors.danger;
+        ctx.font = '10px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('UE signal arrives ' + rtdUs.toFixed(1) + 'μs late', slotX + offsetPx + symbolW * 1.5 + 8, slotY1 + 20);
+        if (rtdUs > cpNorm) {
+          ctx.fillText('⚠ Exceeds CP (' + cpNorm + 'μs) — ISI!', slotX + offsetPx + symbolW * 1.5 + 8, slotY1 + 33);
+        }
+
+        // With TA label
+        ctx.fillStyle = colors.success;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('With TA correction (UE transmits ' + rtdUs.toFixed(1) + 'μs earlier):', slotX, slotY2 - 5);
+
+        for (let i = 0; i < 5; i++) {
+          ctx.fillStyle = colors.card;
+          ctx.strokeStyle = colors.muted;
+          ctx.lineWidth = 1;
+          ctx.fillRect(slotX + i * symbolW, slotY2, symbolW - 2, 40);
+          ctx.strokeRect(slotX + i * symbolW, slotY2, symbolW - 2, 40);
+          ctx.fillStyle = colors.muted;
+          ctx.font = '9px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Sym ' + i, slotX + i * symbolW + symbolW / 2 - 1, slotY2 + 52);
+        }
+
+        // Aligned signal
+        ctx.fillStyle = colors.success + '40';
+        ctx.fillRect(slotX + 2, slotY2 + 3, symbolW * 1.5 - 4, 34);
+        ctx.strokeStyle = colors.success;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(slotX + 2, slotY2 + 3, symbolW * 1.5 - 4, 34);
+
+        ctx.fillStyle = colors.success;
+        ctx.font = '10px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('✓ Perfectly aligned within CP window', slotX + symbolW * 1.5 + 8, slotY2 + 24);
+
+        // PRACH format info box
+        const fmtBoxX = 20;
+        const fmtBoxY = slotY2 + 65;
+        const fmtBoxW = W - 40;
+        const fmtBoxH = 55;
+
+        ctx.fillStyle = colors.card;
+        ctx.beginPath();
+        ctx.roundRect(fmtBoxX, fmtBoxY, fmtBoxW, fmtBoxH, 6);
+        ctx.fill();
+
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.fillStyle = colors.accentLight;
+        ctx.textAlign = 'left';
+        ctx.fillText(fmt.name + ' (' + fmt.desc + ')', fmtBoxX + 12, fmtBoxY + 18);
+
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.fillStyle = colors.textSec;
+        ctx.fillText('Seq duration: ' + fmt.seqDur + ' μs  |  CP: ' + fmt.cpUs.toFixed(1) + ' μs  |  Guard: ' + fmt.guardUs.toFixed(1) + ' μs  |  Max radius: ' + (fmt.maxRadius / 1000).toFixed(1) + ' km', fmtBoxX + 12, fmtBoxY + 36);
+
+        // Format comparison mini-bar
+        const allFormats = ['0', '1', '2', '3'];
+        const barStartX = fmtBoxX + 12;
+        const barStartY = fmtBoxY + 44;
+        ctx.font = '9px system-ui, sans-serif';
+        allFormats.forEach(function(fk, i) {
+          const f = formats[fk];
+          const bw = (f.maxRadius / 110000) * (fmtBoxW - 100);
+          ctx.fillStyle = fk === formatSelect.value ? colors.accent : colors.muted + '60';
+          ctx.fillRect(barStartX + i * 0 , barStartY, 0, 0); // placeholder
+        });
+
+        canvas.width = W;
+        canvas.height = H;
+      }
+
+      distSlider.addEventListener('input', update);
+      formatSelect.addEventListener('change', update);
+      update();
+    } catch(e) {
+      document.getElementById('ta-widget').innerHTML = '<p style="color: var(--text-secondary); padding: 1rem;">Interactive Timing Advance explorer could not load. The widget shows how propagation delay determines TA values and how PRACH formats support different cell radii.</p>';
+    }
+  })();
+  </script>
+</body>
+</html>

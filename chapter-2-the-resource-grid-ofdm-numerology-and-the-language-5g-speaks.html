@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Resource Grid — OFDM, Numerology, and the Language 5G Speaks</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=system-ui,+-apple-system,+sans-serif:wght@400;600;700&family='Georgia',+'Times+New+Roman',+serif:ital,wght@0,400;0,600;1,400&display=swap');
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --page-bg: #0f0f1a;
+    --card-bg: #1a1a2e;
+    --elevated: #252540;
+    --accent: #8b5cf6;
+    --accent-light: #a78bfa;
+    --warm: #f59e0b;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --success: #22c55e;
+    --heading-font: 'system-ui, -apple-system, sans-serif', Georgia, serif;
+    --body-font: ''Georgia', 'Times New Roman', serif', system-ui, sans-serif;
+  }
+
+  body {
+    background: var(--page-bg);
+    color: var(--text-primary);
+    font-family: var(--body-font);
+    line-height: 1.8;
+    font-size: 1.05rem;
+  }
+
+  #progress-bar {
+    position: fixed; top: 0; left: 0; height: 3px; z-index: 100;
+    background: linear-gradient(90deg, var(--accent), var(--accent-light));
+    width: 0%; transition: width 0.2s ease;
+  }
+
+  .container {
+    max-width: 800px; margin: 0 auto; padding: 3rem 1.5rem 4rem;
+  }
+
+  .chapter-header {
+    text-align: center; margin-bottom: 3rem; padding-bottom: 2rem;
+    border-bottom: 1px solid #8b5cf620;
+  }
+  .chapter-label {
+    display: inline-block; font-family: var(--heading-font);
+    font-size: 0.8rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 0.75rem;
+  }
+  .chapter-title {
+    font-family: var(--heading-font); font-size: 2.4rem; font-weight: 700;
+    color: var(--text-primary); line-height: 1.2; margin-bottom: 0.75rem;
+  }
+  .chapter-subtitle {
+    font-size: 1.05rem; color: var(--text-secondary); font-style: italic; max-width: 600px; margin: 0 auto;
+  }
+
+  .hook-box {
+    background: var(--card-bg); border-radius: 12px; padding: 1.75rem;
+    border-left: 3px solid var(--accent); margin-bottom: 2.5rem;
+    box-shadow: 0 4px 24px #8b5cf60d;
+  }
+
+  h2 {
+    font-family: var(--heading-font); font-size: 1.6rem; font-weight: 700;
+    color: var(--text-primary); margin: 2.5rem 0 1rem;
+    padding-bottom: 0.5rem; border-bottom: 2px solid #8b5cf630;
+  }
+  h3 {
+    font-family: var(--heading-font); font-size: 1.25rem; font-weight: 600;
+    color: var(--accent-light); margin: 2rem 0 0.75rem;
+  }
+
+  p { margin-bottom: 1.25rem; color: var(--text-primary); }
+
+  .key-term {
+    background: #f59e0b1a; padding: 2px 6px; border-radius: 4px;
+    color: var(--warm); font-weight: 600;
+  }
+
+  .callout {
+    background: var(--elevated); border-radius: 8px; padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0; border-left: 3px solid var(--accent);
+  }
+  .callout-label {
+    font-size: 0.8rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--accent); margin-bottom: 0.5rem;
+  }
+  .callout p { margin-bottom: 0; color: var(--text-secondary); }
+
+  blockquote {
+    border-left: 3px solid var(--accent); padding: 0.75rem 1.25rem;
+    margin: 1.5rem 0; background: var(--card-bg); border-radius: 0 8px 8px 0;
+  }
+  blockquote p { color: var(--text-secondary); margin-bottom: 0; }
+
+  ul, ol { padding-left: 1.5rem; margin-bottom: 1.25rem; }
+  li { margin-bottom: 0.5rem; color: var(--text-primary); }
+
+  .widget-container {
+    background: var(--card-bg); border: 1px solid #8b5cf620;
+    border-radius: 12px; padding: 1.5rem; margin: 2rem 0;
+    box-shadow: 0 4px 24px #8b5cf60d;
+  }
+
+  .widget-container input[type="range"] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+    border-radius: 3px; background: var(--elevated); outline: none; cursor: pointer;
+  }
+  .widget-container input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 18px; height: 18px;
+    border-radius: 50%; background: var(--accent); cursor: pointer;
+    border: 2px solid var(--accent-light); box-shadow: 0 2px 6px #8b5cf640;
+  }
+  .widget-container input[type="range"]::-moz-range-thumb {
+    width: 18px; height: 18px; border-radius: 50%; background: var(--accent);
+    cursor: pointer; border: 2px solid var(--accent-light); box-shadow: 0 2px 6px #8b5cf640;
+  }
+  .widget-container input[type="range"]::-moz-range-track {
+    height: 6px; border-radius: 3px; background: var(--elevated);
+  }
+  .widget-container button {
+    background: var(--accent); color: #fff; border: none; border-radius: 6px;
+    padding: 0.5rem 1rem; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    font-family: var(--body-font); transition: opacity 0.15s;
+  }
+  .widget-container button:hover { opacity: 0.85; }
+  .widget-container select,
+  .widget-container input[type="text"],
+  .widget-container input[type="number"] {
+    background: var(--elevated); color: var(--text-primary); border: 1px solid #8b5cf630;
+    border-radius: 6px; padding: 0.4rem 0.75rem; font-size: 0.9rem;
+    font-family: var(--body-font); outline: none;
+  }
+  .widget-container select:focus,
+  .widget-container input[type="text"]:focus,
+  .widget-container input[type="number"]:focus { border-color: var(--accent); }
+  .widget-container label {
+    color: var(--text-secondary); font-size: 0.9rem; display: block; margin-bottom: 0.35rem;
+  }
+
+  .widget-container ::-webkit-scrollbar { width: 8px; height: 8px; }
+  .widget-container ::-webkit-scrollbar-track { background: var(--elevated); border-radius: 4px; }
+  .widget-container ::-webkit-scrollbar-thumb { background: #8b5cf650; border-radius: 4px; }
+  .widget-container ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  .takeaways {
+    background: var(--card-bg); border-radius: 12px; padding: 1.75rem;
+    margin: 2.5rem 0; border: 1px solid #8b5cf630;
+    box-shadow: 0 4px 24px #8b5cf60d;
+  }
+  .takeaways h2 { border-bottom: none; margin-top: 0; padding-bottom: 0; }
+  .takeaways ul { list-style: none; padding-left: 0; }
+  .takeaways li { padding-left: 1.5rem; position: relative; margin-bottom: 0.75rem; }
+  .takeaways li::before {
+    content: '✓'; position: absolute; left: 0; color: var(--success); font-weight: 700;
+  }
+
+  .looking-ahead {
+    background: linear-gradient(135deg, #8b5cf610, #a78bfa10);
+    border-radius: 12px; padding: 1.5rem; margin: 2rem 0;
+    border: 1px solid #8b5cf620;
+  }
+
+  .references {
+    border-top: 2px solid #8b5cf630; margin-top: 3rem; padding-top: 1.5rem;
+  }
+  .references h2 { font-size: 1.2rem; margin-top: 0; border-bottom: none; }
+  .references p {
+    font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6;
+    padding-left: 2em; text-indent: -2em; margin-bottom: 0.5rem;
+  }
+  .references a { color: var(--accent-light); text-decoration: none; }
+  .references a:hover { text-decoration: underline; }
+
+  .section-divider {
+    height: 1px; border: none; margin: 2.5rem auto;
+    background: linear-gradient(90deg, transparent, #8b5cf640, transparent);
+  }
+
+  @media (max-width: 640px) {
+    .container { padding: 2rem 1rem; }
+    .chapter-title { font-size: 1.8rem; }
+    h2 { font-size: 1.35rem; }
+  }
+</style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <div class="container">
+    <header class="chapter-header">
+      <div class="chapter-label">Class 2</div>
+      <h1 class="chapter-title">The Resource Grid — OFDM, Numerology, and the Language 5G Speaks</h1>
+      <p class="chapter-subtitle">Understanding the two-dimensional time-frequency canvas on which every 5G NR signal is painted</p>
+    </header>
+
+    <div class="hook-box">
+      <p>Imagine you're standing in a downtown canyon of glass and steel, streaming a live concert on your phone. The signal from the base station doesn't arrive once — it arrives <em>dozens</em> of times, bouncing off buildings, cars, the pavement beneath your feet. Each copy is a slightly delayed ghost of the original. If the base station had transmitted one fast, wideband pulse, those ghosts would smear across time and obliterate the data. And yet your phone decodes the stream flawlessly at gigabit speeds. How?</p>
+      <p>The answer lies in a beautifully simple idea: instead of sending one fast signal, send thousands of slow ones simultaneously. This is <strong>Orthogonal Frequency Division Multiplexing</strong> — OFDM — and it is the foundational language of 5G NR. Before your phone can find a tower, decode a synchronization signal, or receive a single byte of user data, it must understand this language. This chapter teaches you to speak it fluently.</p>
+    </div>
+
+    <h2>The Multipath Problem: Why Fast Symbols Self-Destruct</h2>
+
+    <p>Every wireless signal travels from transmitter to receiver along multiple paths. The direct line-of-sight path arrives first; reflected, diffracted, and scattered copies arrive later. The time difference between the earliest and latest significant arrivals is called the <span class="key-term">delay spread</span> of the channel. In a typical urban macro cell, the delay spread can range from a few hundred nanoseconds to several microseconds (Dahlman et al., 2021).</p>
+
+    <p>Now consider a traditional single-carrier system transmitting symbols at a high rate — say, one symbol every 50 nanoseconds to achieve a data rate of 20 Msymbols/s. If the channel's delay spread is 1 microsecond, a single transmitted symbol's reflected copies will still be arriving at the receiver when the next 20 symbols have already begun. The energy from one symbol "bleeds" into its neighbors, a phenomenon called <span class="key-term">inter-symbol interference (ISI)</span>. At high data rates, ISI becomes catastrophic: the receiver cannot determine where one symbol ends and the next begins (Multiple authors, 2021).</p>
+
+    <p>One brute-force solution would be to slow down the symbol rate so that each symbol is much longer than the delay spread. A symbol lasting 66.7 microseconds, for instance, would be virtually unaffected by a 1-microsecond delay spread — the multipath echoes arrive within a tiny fraction of the symbol duration. But a single slow subcarrier at that rate would carry a pitifully low data rate. The genius of OFDM is realizing you don't have to choose between one fast stream and one slow stream — you can have <em>thousands</em> of slow streams, transmitted in parallel.</p>
+
+    <hr class="section-divider">
+
+    <h2>OFDM: Thousands of Slow Subcarriers, One Fast System</h2>
+
+    <p><span class="key-term">Orthogonal Frequency Division Multiplexing (OFDM)</span> divides the available channel bandwidth into a large number of narrow-band subcarriers. Each subcarrier carries its own low-rate data stream. Because each individual subcarrier is narrow, its symbol duration is long — long enough that the channel's delay spread becomes a negligible fraction of the symbol period. The multipath problem is solved not by fighting it, but by making each symbol so slow that the echoes don't matter.</p>
+
+    <p>The word "orthogonal" is critical. The subcarriers are spaced exactly 1/<em>T</em> Hz apart, where <em>T</em> is the useful symbol duration. At this precise spacing, the subcarriers can overlap in frequency without interfering with each other. When the receiver samples at the correct moment, each subcarrier's energy is perfectly isolated from its neighbors — a property of the Discrete Fourier Transform that Weinstein and Ebert (1971) first recognized could be exploited for practical communication. Their landmark paper showed that OFDM modulation and demodulation could be implemented entirely with the DFT (and its fast cousin, the FFT), replacing expensive banks of analog oscillators with elegant digital computation.</p>
+
+    <h3>From Math to Metal</h3>
+
+    <p>In a 5G NR transmitter, the process works like this: a block of complex data symbols — one per subcarrier — is fed into an Inverse FFT (IFFT). The IFFT produces a time-domain waveform that is the sum of all those subcarrier tones, each modulated with its own data. This composite signal is converted to analog, upconverted to the carrier frequency, and radiated from the antenna. At the receiver, the reverse happens: the signal is downconverted, digitized, and fed into a forward FFT, which neatly separates the subcarriers back into their individual data symbols.</p>
+
+    <p>The computational elegance is remarkable. A 100 MHz 5G carrier with 15 kHz subcarrier spacing uses a 4096-point FFT. In one operation, the receiver simultaneously demodulates over 3,000 parallel data streams. This is why OFDM has become the dominant waveform for broadband wireless: it converts a hard equalization problem (correcting for frequency-selective fading across a wide channel) into thousands of trivially easy equalization problems (correcting for a single complex coefficient per narrow subcarrier) (Dahlman et al., 2021).</p>
+
+    <div class="callout">
+      <div class="callout-label">Think About It</div>
+      <p>If each subcarrier is 15 kHz wide and the useful symbol duration is 1/15,000 Hz ≈ 66.7 μs, how much longer is this symbol than a typical urban delay spread of 1 μs? What does this ratio tell you about why OFDM is robust against multipath?</p>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>The Cyclic Prefix: A Guard Interval with a Trick</h2>
+
+    <p>Making each symbol long relative to the delay spread reduces ISI enormously, but doesn't eliminate it completely. The tail end of one symbol's multipath echoes can still overlap with the beginning of the next symbol. To handle this, OFDM systems insert a <span class="key-term">cyclic prefix (CP)</span> — a guard interval prepended to each symbol.</p>
+
+    <p>The CP is not silence or random padding. It is a copy of the <em>end</em> of the OFDM symbol, placed at the <em>beginning</em>. This circular extension has a magical property: it converts the linear convolution of the signal with the multipath channel into a <em>circular</em> convolution, which is exactly the operation that the FFT-based receiver is designed to invert. As long as the CP is longer than the channel's delay spread, all multipath echoes fall within the CP window, and the receiver's FFT extracts perfectly clean subcarrier symbols with zero ISI (Multiple authors, 2021).</p>
+
+    <p>Of course, the CP consumes time (and therefore capacity) without carrying new data. In 5G NR with the normal cyclic prefix, the CP is approximately 4.7 μs for the 15 kHz subcarrier spacing, resulting in an overhead of about 7%. This is a small price to pay for complete immunity to multipath interference within the CP's protection window. For deployment scenarios with exceptionally large delay spreats — very large cells, single-frequency broadcast networks — 5G NR also defines an <span class="key-term">extended CP</span> mode (available at 60 kHz SCS), which doubles the CP duration at the cost of reducing the number of symbols per slot from 14 to 12 (Dahlman et al., 2021).</p>
+
+    <div class="widget-container" id="widget-cp">
+      <h3 style="color: var(--text-primary); margin-top: 0;">Multipath and Cyclic Prefix Demonstrator</h3>
+      <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem;">Watch how multipath creates inter-symbol interference, and how the cyclic prefix absorbs it. Adjust the reflector distance and CP length to explore the tradeoff.</p>
+      <div id="cp-canvas-wrap" style="width:100%; overflow-x:auto;">
+        <canvas id="cp-canvas" width="750" height="340" style="display:block; max-width:100%;"></canvas>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem; align-items: end;">
+        <div style="flex:1; min-width: 180px;">
+          <label for="cp-reflector">Reflector Distance (delay spread)</label>
+          <input type="range" id="cp-reflector" min="1" max="60" value="20">
+          <span id="cp-delay-val" style="color: var(--text-secondary); font-size: 0.85rem;">2.0 μs</span>
+        </div>
+        <div style="flex:1; min-width: 180px;">
+          <label for="cp-length">Cyclic Prefix Length</label>
+          <input type="range" id="cp-length" min="0" max="70" value="47">
+          <span id="cp-len-val" style="color: var(--text-secondary); font-size: 0.85rem;">4.7 μs</span>
+        </div>
+        <div style="flex:1; min-width: 140px;">
+          <label for="cp-numerology">Numerology Mode</label>
+          <select id="cp-numerology">
+            <option value="15">μ=0 (15 kHz SCS)</option>
+            <option value="30">μ=1 (30 kHz SCS)</option>
+            <option value="60">μ=2 (60 kHz SCS)</option>
+            <option value="60ext">μ=2 Extended CP</option>
+          </select>
+        </div>
+      </div>
+      <div id="cp-stats" style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem;"></div>
+      <div id="cp-fallback" style="display:none; color: var(--text-secondary); padding: 1rem;">Widget could not load. The cyclic prefix is a copy of the end of an OFDM symbol prepended to it, absorbing multipath delay spread and preventing inter-symbol interference.</div>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>5G NR Numerology: One Waveform, Many Configurations</h2>
+
+    <p>4G LTE committed to a single subcarrier spacing: 15 kHz. This works well in bands below 3 GHz where delay spreads are moderate and Doppler shifts are manageable. But 5G NR must operate from 600 MHz rural bands all the way to 39 GHz millimeter-wave spectrum. A single numerology cannot serve this enormous range of propagation conditions, and attempting to force one would compromise performance at every extreme (Zaidi et al., 2016).</p>
+
+    <p>5G NR's solution is <span class="key-term">flexible numerology</span> — a set of subcarrier spacings that scale by powers of two from a 15 kHz baseline:</p>
+
+    <ul>
+      <li><strong>μ = 0:</strong> 15 kHz SCS — used for sub-1 GHz and low-band FDD deployments</li>
+      <li><strong>μ = 1:</strong> 30 kHz SCS — the workhorse for mid-band (3.5 GHz) TDD deployments</li>
+      <li><strong>μ = 2:</strong> 60 kHz SCS — bridges mid-band and mmWave; supports extended CP</li>
+      <li><strong>μ = 3:</strong> 120 kHz SCS — standard for mmWave (FR2) data channels</li>
+      <li><strong>μ = 4:</strong> 240 kHz SCS — used for synchronization signals in FR2</li>
+    </ul>
+
+    <p>The scaling relationship is beautifully simple. When you double the subcarrier spacing, the useful symbol duration halves (since <em>T</em> = 1/Δ<em>f</em>), and the CP duration halves proportionally. A slot always contains 14 OFDM symbols (with normal CP), so the slot duration also halves. At 15 kHz SCS, a slot is 1 ms; at 120 kHz SCS, a slot is just 0.125 ms — eight times shorter. This directly translates to lower latency, which is why mmWave deployments naturally achieve faster scheduling turnaround (Lin et al., 2019).</p>
+
+    <p>But there is a tradeoff. Shorter CP means less protection against multipath. At 120 kHz SCS, the CP is only about 0.59 μs — perfectly adequate for a small mmWave cell with limited delay spread, but hopelessly insufficient for a rural macro cell. Conversely, at 15 kHz SCS, the long symbol duration makes the system vulnerable to inter-carrier interference (ICI) from high Doppler shifts, which is why you wouldn't use 15 kHz at mmWave where devices may be moving through rapid beam changes. Flores de Valgas et al. (2021) demonstrated through simulation that the optimal numerology depends on a complex interaction between operating frequency, cell size, and UE speed — not simply on the band alone.</p>
+
+    <div class="callout">
+      <div class="callout-label">Think About It</div>
+      <p>A high-speed train travels at 350 km/h through a rural area served by a 700 MHz 5G macro cell with significant delay spread. Would you choose 15 kHz or 30 kHz SCS? What tensions exist between Doppler resilience and CP protection at each option?</p>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>The Resource Grid: A Two-Dimensional Canvas</h2>
+
+    <p>With OFDM and numerology established, we can now define the structure on which every 5G NR signal is organized: the <span class="key-term">resource grid</span>. Think of it as a two-dimensional matrix with frequency on the vertical axis and time on the horizontal axis. Every signal — every control message, every data packet, every reference symbol — occupies specific cells within this grid (Lin et al., 2019).</p>
+
+    <h3>Resource Elements and Resource Blocks</h3>
+
+    <p>The smallest addressable unit in the grid is a <span class="key-term">resource element (RE)</span>: one subcarrier in frequency, one OFDM symbol in time. A single RE carries one complex-valued modulation symbol (e.g., one QPSK, 16-QAM, or 256-QAM symbol).</p>
+
+    <p>Resource elements are grouped into <span class="key-term">resource blocks (RBs)</span>. One RB spans 12 consecutive subcarriers in frequency and one OFDM symbol in time — though in common usage, an RB often refers to the 12-subcarrier column across an entire slot (14 symbols). The RB is the basic unit of resource allocation: when the scheduler assigns spectrum to a UE, it allocates contiguous or non-contiguous resource blocks (Dahlman et al., 2021).</p>
+
+    <p>The RB's bandwidth depends on the numerology: at 15 kHz SCS, one RB is 12 × 15 kHz = 180 kHz wide; at 120 kHz SCS, one RB is 12 × 120 kHz = 1.44 MHz wide. A 5G NR carrier can have up to 275 RBs (3,300 subcarriers), which at 30 kHz SCS gives a maximum carrier bandwidth of 100 MHz, and at 120 kHz SCS gives 400 MHz (Lin et al., 2019).</p>
+
+    <h3>Slots, Subframes, and Frames</h3>
+
+    <p>Time is organized in a nested hierarchy:</p>
+
+    <ul>
+      <li>A <span class="key-term">slot</span> contains 14 OFDM symbols (normal CP) and is the fundamental scheduling interval.</li>
+      <li>A <span class="key-term">subframe</span> is always 1 ms, regardless of numerology. At μ=0, one subframe contains one slot. At μ=1, it contains two slots. At μ=3, it contains eight slots.</li>
+      <li>A <span class="key-term">frame</span> is always 10 ms (10 subframes), providing a universal timing reference across all numerologies.</li>
+    </ul>
+
+    <p>This nested structure ensures that different numerologies can coexist on the same carrier with aligned frame boundaries — a critical requirement for mixed-numerology scheduling and handovers between bandwidth parts.</p>
+
+    <div class="widget-container" id="widget-rg">
+      <h3 style="color: var(--text-primary); margin-top: 0;">Interactive Resource Grid Visualizer</h3>
+      <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem;">Select a numerology to see how the resource grid changes. Click any resource element to inspect its coordinates. Toggle BWP and overlay views.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; align-items: end;">
+        <div style="min-width: 160px;">
+          <label for="rg-scs">Subcarrier Spacing</label>
+          <select id="rg-scs">
+            <option value="15">μ=0 (15 kHz)</option>
+            <option value="30" selected>μ=1 (30 kHz)</option>
+            <option value="60">μ=2 (60 kHz)</option>
+            <option value="120">μ=3 (120 kHz)</option>
+          </select>
+        </div>
+        <div style="min-width: 100px;">
+          <label for="rg-bwp">BWP Highlight</label>
+          <button id="rg-bwp">BWP: Off</button>
+        </div>
+        <div style="min-width: 120px;">
+          <label for="rg-overlay">Signal Overlay</label>
+          <button id="rg-overlay">Overlay: Off</button>
+        </div>
+      </div>
+      <div id="rg-stats" style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;"></div>
+      <div id="rg-canvas-wrap" style="width:100%; overflow-x:auto;">
+        <canvas id="rg-canvas" width="750" height="400" style="display:block; max-width:100%; cursor: crosshair;"></canvas>
+      </div>
+      <div id="rg-info" style="margin-top: 0.75rem; font-size: 0.9rem; color: var(--text-secondary); min-height: 1.4em;">Click a resource element to inspect it.</div>
+      <div id="rg-fallback" style="display:none; color: var(--text-secondary); padding: 1rem;">Widget could not load. The resource grid is a 2D time-frequency matrix where each cell (resource element) spans one subcarrier × one OFDM symbol.</div>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>Bandwidth Parts: Operating on a Subset of the Carrier</h2>
+
+    <p>A 5G NR carrier can be up to 100 MHz wide in FR1 (sub-6 GHz) and 400 MHz in FR2 (mmWave). But not every UE needs — or is capable of — processing the entire carrier simultaneously. A low-cost IoT sensor might support only 20 MHz of bandwidth, while a flagship smartphone supports 100 MHz. Even capable devices benefit from monitoring a narrow portion of the carrier when idle, to save battery power.</p>
+
+    <p>This is the purpose of <span class="key-term">bandwidth parts (BWP)</span>. A BWP is a contiguous subset of the carrier bandwidth, defined by a starting resource block, a number of resource blocks, and a specific numerology. The network can configure up to four BWPs per UE (per serving cell, per direction), but only one BWP is active at any given time (Lin et al., 2020).</p>
+
+    <p>The power savings can be significant. Abinader et al. (2019) showed that under low-load, bursty traffic conditions, dynamic BWP switching enables substantial power savings by allowing the UE to operate on a narrow BWP with a smaller FFT size during idle periods, then switch to a wider BWP when high-throughput data transfer is needed. Their system-level evaluation found that the cost of switching is a brief latency spike (typically 1–2 ms for Type 1 BWP switching), which is negligible compared to the battery life extension.</p>
+
+    <h3>BWP as a Numerology Multiplexer</h3>
+
+    <p>Because each BWP carries its own numerology, the network can use BWPs to multiplex different subcarrier spacings on a single carrier. For example, a 100 MHz carrier at 3.5 GHz might define one BWP at 30 kHz SCS spanning 80 MHz for eMBB data, and another BWP at 15 kHz SCS spanning 20 MHz for a URLLC service that benefits from longer CP protection. The UE switches between them as the traffic demands (Lin et al., 2020).</p>
+
+    <p>Bandwidth parts will appear repeatedly in subsequent chapters. When we study the initial access procedure in Chapter 3, you'll learn that the UE's initial BWP is defined by the system information carried in the SSB and SIB1. When we examine PDCCH monitoring in Chapter 5, you'll see that the CORESET (control resource set) is defined <em>within</em> the active BWP. Understanding BWP now will make those mechanisms feel like natural extensions of resource grid geometry rather than arbitrary protocol rules.</p>
+
+    <div class="callout">
+      <div class="callout-label">Think About It</div>
+      <p>A UE is configured with a narrow 10 MHz BWP for low-power monitoring and a wide 80 MHz BWP for data bursts. The network signals a BWP switch. What must the UE physically change in its receiver chain to comply? Think about FFT size, center frequency, and sampling rate.</p>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>Putting It All Together: From Physics to Protocol</h2>
+
+    <p>Let's retrace the logical chain. Multipath propagation creates ISI that destroys wideband single-carrier signals. OFDM solves this by dividing the channel into thousands of narrow, slow, orthogonal subcarriers — each immune to multipath within their symbol duration. The cyclic prefix provides a guard interval that absorbs residual delay spread, converting the channel into a mathematically clean circular convolution. Flexible numerology extends this framework to operate across a vast range of frequencies and deployment scenarios, trading CP duration against slot length. The resource grid organizes all of this into a structured two-dimensional canvas of resource elements and resource blocks. And bandwidth parts allow each device to operate on a tailored slice of that canvas, matching its capabilities and traffic needs.</p>
+
+    <p>Every concept we study from this point forward — synchronization signal blocks, CORESET and PDCCH, PDSCH resource allocation, HARQ timing, beam management — is a specific pattern painted onto this canvas. The SSB occupies 240 subcarriers × 4 OFDM symbols at prescribed positions in the grid. A CORESET is a rectangular region of resource blocks and symbols where the UE searches for control information. HARQ feedback timing is measured in slots, whose duration is set by the numerology. When you understand the resource grid, the entire NR air interface becomes a coherent, geometric design rather than a collection of arbitrary numbers.</p>
+
+    <blockquote>
+      <p>"The resource grid is to 5G NR what the coordinate plane is to geometry — not itself a shape, but the space in which every shape is defined." — adapted from Dahlman et al. (2021)</p>
+    </blockquote>
+
+    <div class="takeaways">
+      <h2>Key Takeaways</h2>
+      <ul>
+        <li>OFDM divides a wideband channel into thousands of narrow orthogonal subcarriers, making each symbol long enough to be immune to multipath-induced ISI.</li>
+        <li>The cyclic prefix — a copy of the symbol's tail prepended to its start — acts as a guard interval that absorbs delay spread, with approximately 7% overhead in normal CP mode.</li>
+        <li>5G NR defines five numerologies (μ = 0 through 4) with subcarrier spacings from 15 to 240 kHz. Doubling the SCS halves the slot duration, reducing latency but also halving the CP protection against delay spread.</li>
+        <li>The resource grid is a 2D time-frequency matrix. The resource element (1 subcarrier × 1 symbol) is the smallest unit; the resource block (12 subcarriers) is the basic allocation unit. Slots of 14 symbols nest into 1 ms subframes and 10 ms frames.</li>
+        <li>Bandwidth parts (BWP) let a UE operate on a contiguous subset of the carrier with a specific numerology, enabling power savings, capability adaptation, and numerology multiplexing on a single carrier.</li>
+        <li>Every subsequent NR mechanism — SSB, CORESET, PDSCH, HARQ, beam management — is a pattern defined on the resource grid. Mastering the grid makes the entire protocol stack geometrically intuitive.</li>
+      </ul>
+    </div>
+
+    <div class="looking-ahead">
+      <h3>Looking Ahead</h3>
+      <p>Now that you understand the canvas, the next chapter paints the first marks on it. In <strong>Class 3: Synchronization and System Information — How a Phone Finds the Network</strong>, you'll discover exactly where in the resource grid the Synchronization Signal Block (SSB) is placed, how its 240-subcarrier × 4-symbol footprint encodes the cell's identity and timing, and why the SSB's position within a half-frame depends on the numerology and frequency band. The resource grid you've internalized today will make the SSB's structure immediately legible.</p>
+    </div>
+
+    <div class="references">
+      <h2>References</h2>
+      <p>Abinader, F., Marcano, N., et al. (2019). Impact of bandwidth part (BWP) switching on 5G NR system performance. <em>2019 IEEE 5G World Forum (5GWF)</em>. <a href="https://ieeexplore.ieee.org/document/8911626/">https://doi.org/10.1109/5GWF.2019.8911626</a></p>
+      <p>Dahlman, E., Parkvall, S., & Sköld, J. (2021). <em>5G NR: The next generation wireless access technology</em> (2nd ed.). Elsevier. <a href="https://www.elsevier.com/books/5g-nr-the-next-generation-wireless-access-technology/dahlman/978-0-12-822320-8">https://www.elsevier.com/books/5g-nr-the-next-generation-wireless-access-technology/dahlman/978-0-12-822320-8</a></p>
+      <p>Flores de Valgas, J., Monserrat, J. F., & Arslan, H. (2021). Flexible numerology in 5G NR: Interference quantification and proper selection depending on the scenario. <em>Mobile Information Systems, 2021</em>, 6651326. <a href="https://doi.org/10.1155/2021/6651326">https://doi.org/10.1155/2021/6651326</a></p>
+      <p>Lin, X., Li, J., Baldemair, R., Cheng, T., Parkvall, S., Larsson, D., Koorapaty, H., Frenne, M., Falahati, S., Grövlen, A., & Werner, K. (2019). 5G New Radio: Unveiling the essentials of the next generation wireless access technology. <em>IEEE Communications Standards Magazine, 3</em>(3), 30–37. <a href="https://arxiv.org/abs/1806.06898">https://arxiv.org/abs/1806.06898</a></p>
+      <p>Lin, X., Yu, D., Wiemann, H., et al. (2020). A primer on bandwidth parts in 5G New Radio. In <em>5G and beyond</em> (pp. 261–283). Springer. <a href="https://doi.org/10.1007/978-3-030-58197-8_12">https://doi.org/10.1007/978-3-030-58197-8_12</a></p>
+      <p>Multiple authors. (2021). Intersymbol and intercarrier interference in OFDM systems: Unified formulation and analysis. <em>arXiv preprint</em>. <a href="https://arxiv.org/abs/2012.04527">https://arxiv.org/abs/2012.04527</a></p>
+      <p>Weinstein, S. B., & Ebert, P. M. (1971). Data transmission by frequency-division multiplexing using the discrete Fourier transform. <em>IEEE Transactions on Communication Technology, 19</em>(5), 628–634. <a href="https://doi.org/10.1109/TCOM.1971.1090705">https://doi.org/10.1109/TCOM.1971.1090705</a></p>
+      <p>Zaidi, A. A., Baldemair, R., Tullberg, H., Bjorkegren, H., Sundstrom, L., Medbo, J., Kilinc, C., & Da Silva, I. (2016). Waveform and numerology to support 5G services and requirements. <em>IEEE Communications Magazine, 54</em>(11), 90–98. <a href="https://doi.org/10.1109/MCOM.2016.1600336CM">https://doi.org/10.1109/MCOM.2016.1600336CM</a></p>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById('progress-bar').style.width = pct + '%';
+    });
+  </script>
+
+  <!-- Widget 1: Interactive Resource Grid Visualizer -->
+  <script>
+  (function() {
+    try {
+      var root = document.getElementById('widget-rg');
+      var canvas = document.getElementById('rg-canvas');
+      var ctx = canvas.getContext('2d');
+      var scsSelect = document.getElementById('rg-scs');
+      var bwpBtn = document.getElementById('rg-bwp');
+      var overlayBtn = document.getElementById('rg-overlay');
+      var statsDiv = document.getElementById('rg-stats');
+      var infoDiv = document.getElementById('rg-info');
+
+      var showBWP = false;
+      var showOverlay = false;
+
+      var numCfg = {
+        '15':  { mu: 0, scs: 15,  slotDur: 1,      slotsPerSub: 1,  sym: 14, cpUs: 4.69, rbBw: 0.18 },
+        '30':  { mu: 1, scs: 30,  slotDur: 0.5,    slotsPerSub: 2,  sym: 14, cpUs: 2.34, rbBw: 0.36 },
+        '60':  { mu: 2, scs: 60,  slotDur: 0.25,   slotsPerSub: 4,  sym: 14, cpUs: 1.17, rbBw: 0.72 },
+        '120': { mu: 3, scs: 120, slotDur: 0.125,  slotsPerSub: 8,  sym: 14, cpUs: 0.59, rbBw: 1.44 }
+      };
+
+      var gridRBs = 24;
+      var gridSymbols = 14;
+      var marginL = 70, marginT = 36, marginR = 10, marginB = 50;
+      var cellW, cellH;
+      var hovered = null;
+
+      function getColors() {
+        return {
+          bg: '#1a1a2e', elevated: '#252540', accent: '#8b5cf6', accentLight: '#a78bfa',
+          warm: '#f59e0b', text: '#f1f5f9', textSec: '#94a3b8', success: '#22c55e',
+          ssb: '#3b82f6', coreset: '#ef4444', dmrs: '#14b8a6', bwp: '#8b5cf630'
+        };
+      }
+
+      function draw() {
+        var c = getColors();
+        var scs = scsSelect.value;
+        var cfg = numCfg[scs];
+        var W = canvas.width, H = canvas.height;
+        cellW = (W - marginL - marginR) / gridSymbols;
+        cellH = (H - marginT - marginB) / gridRBs;
+
+        ctx.fillStyle = c.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        var bwpStart = 4, bwpEnd = 16;
+
+        for (var rb = 0; rb < gridRBs; rb++) {
+          for (var sym = 0; sym < gridSymbols; sym++) {
+            var x = marginL + sym * cellW;
+            var y = marginT + rb * cellH;
+            var inBWP = rb >= bwpStart && rb < bwpEnd;
+
+            ctx.fillStyle = c.elevated;
+            if (showBWP && inBWP) ctx.fillStyle = '#8b5cf618';
+            ctx.fillRect(x + 0.5, y + 0.5, cellW - 1, cellH - 1);
+
+            if (showOverlay) {
+              // SSB: subcarriers 0-19 (RBs 0-1 approx), symbols 2-5
+              if (rb < 4 && sym >= 2 && sym <= 5) {
+                ctx.fillStyle = c.ssb + '55';
+                ctx.fillRect(x + 0.5, y + 0.5, cellW - 1, cellH - 1);
+              }
+              // CORESET: RBs 4-9, symbols 0-1
+              if (rb >= 4 && rb < 10 && sym < 2) {
+                ctx.fillStyle = c.coreset + '44';
+                ctx.fillRect(x + 0.5, y + 0.5, cellW - 1, cellH - 1);
+              }
+              // DMRS: symbol 2 across all RBs (outside SSB)
+              if (sym === 2 && rb >= 4) {
+                ctx.fillStyle = c.dmrs + '55';
+                ctx.fillRect(x + 0.5, y + 0.5, cellW - 1, cellH - 1);
+              }
+            }
+
+            if (showBWP && (rb === bwpStart || rb === bwpEnd - 1)) {
+              ctx.strokeStyle = c.accent;
+              ctx.lineWidth = 2;
+              if (rb === bwpStart) {
+                ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + cellW, y); ctx.stroke();
+              }
+              if (rb === bwpEnd - 1) {
+                ctx.beginPath(); ctx.moveTo(x, y + cellH); ctx.lineTo(x + cellW, y + cellH); ctx.stroke();
+              }
+            }
+
+            if (hovered && hovered.rb === rb && hovered.sym === sym) {
+              ctx.strokeStyle = c.warm;
+              ctx.lineWidth = 2;
+              ctx.strokeRect(x + 1, y + 1, cellW - 2, cellH - 2);
+            }
+          }
+        }
+
+        // RB groups (every 12 subcarriers = 1 RB label)
+        ctx.fillStyle = c.textSec;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        for (var rb = 0; rb < gridRBs; rb++) {
+          if (rb % 2 === 0) {
+            var y = marginT + rb * cellH + cellH / 2 + 4;
+            ctx.fillText('RB ' + rb, marginL - 6, y);
+          }
+        }
+
+        // Symbol labels
+        ctx.textAlign = 'center';
+        for (var sym = 0; sym < gridSymbols; sym++) {
+          var x = marginL + sym * cellW + cellW / 2;
+          ctx.fillText('Sym ' + sym, x, H - marginB + 16);
+        }
+
+        // Axis titles
+        ctx.save();
+        ctx.fillStyle = c.text;
+        ctx.font = '12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Time (1 slot = ' + cfg.slotDur + ' ms)', W / 2, H - 6);
+        ctx.translate(14, H / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText('Frequency (' + gridRBs + ' RBs × ' + cfg.scs + ' kHz SCS)', 0, 0);
+        ctx.restore();
+
+        // Legend for overlay
+        if (showOverlay) {
+          var lx = marginL + 2, ly = marginT - 22;
+          var items = [['SSB', c.ssb], ['CORESET', c.coreset], ['DMRS', c.dmrs]];
+          ctx.font = '10px system-ui, sans-serif';
+          items.forEach(function(item, i) {
+            var ox = lx + i * 80;
+            ctx.fillStyle = item[1];
+            ctx.fillRect(ox, ly, 10, 10);
+            ctx.fillStyle = c.textSec;
+            ctx.textAlign = 'left';
+            ctx.fillText(item[0], ox + 14, ly + 9);
+          });
+        }
+
+        // Stats
+        var bwpRBs = bwpEnd - bwpStart;
+        statsDiv.innerHTML = [
+          statBox('Slot Duration', cfg.slotDur + ' ms'),
+          statBox('Symbols/Slot', cfg.sym),
+          statBox('SCS', cfg.scs + ' kHz'),
+          statBox('Slots/Subframe', cfg.slotsPerSub),
+          statBox('CP Duration', cfg.cpUs + ' μs'),
+          statBox('BWP RBs', showBWP ? bwpRBs + ' (' + (bwpRBs * cfg.rbBw).toFixed(1) + ' MHz)' : '—')
+        ].join('');
+      }
+
+      function statBox(label, value) {
+        return '<div style="background:var(--elevated);border-radius:6px;padding:0.4rem 0.7rem;font-size:0.82rem;">' +
+          '<div style="color:var(--text-muted);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.05em;">' + label + '</div>' +
+          '<div style="color:var(--accent-light);font-weight:600;">' + value + '</div></div>';
+      }
+
+      function getCell(e) {
+        var rect = canvas.getBoundingClientRect();
+        var scaleX = canvas.width / rect.width;
+        var mx = (e.clientX - rect.left) * scaleX;
+        var my = (e.clientY - rect.top) * scaleX;
+        var sym = Math.floor((mx - marginL) / cellW);
+        var rb = Math.floor((my - marginT) / cellH);
+        if (sym >= 0 && sym < gridSymbols && rb >= 0 && rb < gridRBs) return { sym: sym, rb: rb };
+        return null;
+      }
+
+      canvas.addEventListener('mousemove', function(e) {
+        hovered = getCell(e);
+        draw();
+        if (hovered) {
+          canvas.style.cursor = 'pointer';
+        } else {
+          canvas.style.cursor = 'crosshair';
+        }
+      });
+
+      canvas.addEventListener('click', function(e) {
+        var cell = getCell(e);
+        if (cell) {
+          var cfg = numCfg[scsSelect.value];
+          var scIdx = cell.rb * 12;
+          var desc = 'RE selected: Subcarrier ' + scIdx + '–' + (scIdx + 11) + ' (RB ' + cell.rb + '), Symbol ' + cell.sym + ', Slot 0';
+          var overlay = '';
+          if (showOverlay) {
+            if (cell.rb < 4 && cell.sym >= 2 && cell.sym <= 5) overlay = ' — SSB region';
+            else if (cell.rb >= 4 && cell.rb < 10 && cell.sym < 2) overlay = ' — CORESET region';
+            else if (cell.sym === 2 && cell.rb >= 4) overlay = ' — DMRS position';
+          }
+          infoDiv.textContent = desc + overlay;
+        }
+      });
+
+      canvas.addEventListener('mouseleave', function() {
+        hovered = null;
+        draw();
+      });
+
+      scsSelect.addEventListener('change', draw);
+      bwpBtn.addEventListener('click', function() {
+        showBWP = !showBWP;
+        bwpBtn.textContent = 'BWP: ' + (showBWP ? 'On' : 'Off');
+        draw();
+      });
+      overlayBtn.addEventListener('click', function() {
+        showOverlay = !showOverlay;
+        overlayBtn.textContent = 'Overlay: ' + (showOverlay ? 'On' : 'Off');
+        draw();
+      });
+
+      draw();
+    } catch (err) {
+      var fb = document.getElementById('rg-fallback');
+      if (fb) fb.style.display = 'block';
+    }
+  })();
+  </script>
+
+  <!-- Widget 2: Multipath and Cyclic Prefix Demonstrator -->
+  <script>
+  (function() {
+    try {
+      var canvas = document.getElementById('cp-canvas');
+      var ctx = canvas.getContext('2d');
+      var reflectorSlider = document.getElementById('cp-reflector');
+      var cpSlider = document.getElementById('cp-length');
+      var numSelect = document.getElementById('cp-numerology');
+      var delayVal = document.getElementById('cp-delay-val');
+      var cpLenVal = document.getElementById('cp-len-val');
+      var statsDiv = document.getElementById('cp-stats');
+
+      var animT = 0;
+      var animId = null;
+
+      var numParams = {
+        '15':    { symUs: 66.67, cpUs: 4.69, name: 'μ=0 Normal CP', symsSlot: 14 },
+        '30':    { symUs: 33.33, cpUs: 2.34, name: 'μ=1 Normal CP', symsSlot: 14 },
+        '60':    { symUs: 16.67, cpUs: 1.17, name: 'μ=2 Normal CP', symsSlot: 14 },
+        '60ext': { symUs: 16.67, cpUs: 4.17, name: 'μ=2 Extended CP', symsSlot: 12 }
+      };
+
+      function statBox(label, value, color) {
+        var c = color || 'var(--accent-light)';
+        return '<div style="background:var(--elevated);border-radius:6px;padding:0.4rem 0.7rem;font-size:0.82rem;">' +
+          '<div style="color:var(--text-muted);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.05em;">' + label + '</div>' +
+          '<div style="color:' + c + ';font-weight:600;">' + value + '</div></div>';
+      }
+
+      function draw() {
+        var W = canvas.width, H = canvas.height;
+        var delaySpread = parseFloat(reflectorSlider.value) / 10;
+        var cpLen = parseFloat(cpSlider.value) / 10;
+        var num = numSelect.value;
+        var params = numParams[num];
+
+        delayVal.textContent = delaySpread.toFixed(1) + ' μs';
+        cpLenVal.textContent = cpLen.toFixed(1) + ' μs';
+
+        var totalSymUs = params.symUs + cpLen;
+        var overhead = (cpLen / totalSymUs * 100).toFixed(1);
+        var isi = delaySpread > cpLen;
+
+        ctx.fillStyle = '#1a1a2e';
+        ctx.fillRect(0, 0, W, H);
+
+        // Layout
+        var txX = 60, rxX = W - 60;
+        var baseY = 80;
+        var pathYs = [baseY, baseY + 50, baseY + 100];
+        var pathColors = ['#22c55e', '#f59e0b', '#ef4444'];
+        var pathLabels = ['Direct (0 μs)', '1-bounce (' + (delaySpread * 0.6).toFixed(1) + ' μs)', '2-bounce (' + delaySpread.toFixed(1) + ' μs)'];
+        var pathDelays = [0, delaySpread * 0.6, delaySpread];
+
+        // Draw TX and RX
+        ctx.fillStyle = '#8b5cf6';
+        ctx.beginPath(); ctx.arc(txX, baseY + 50, 14, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f1f5f9';
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('TX', txX, baseY + 54);
+
+        ctx.fillStyle = '#a78bfa';
+        ctx.beginPath(); ctx.arc(rxX, baseY + 50, 14, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fillText('RX', rxX, baseY + 54);
+
+        // Reflectors
+        var ref1X = txX + (rxX - txX) * 0.45, ref1Y = baseY - 20;
+        var ref2X = txX + (rxX - txX) * 0.35, ref2Y = baseY + 130;
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(ref1X - 15, ref1Y - 4, 30, 8);
+        ctx.fillRect(ref2X - 15, ref2Y - 4, 30, 8);
+        ctx.font = '9px system-ui, sans-serif';
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText('Reflector', ref1X, ref1Y - 10);
+        ctx.fillText('Reflector', ref2X, ref2Y + 16);
+
+        // Draw signal paths with animation
+        var progress = (animT % 120) / 120;
+        for (var i = 0; i < 3; i++) {
+          ctx.strokeStyle = pathColors[i] + '60';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          if (i === 0) {
+            ctx.moveTo(txX + 14, baseY + 50);
+            ctx.lineTo(rxX - 14, baseY + 50);
+          } else if (i === 1) {
+            ctx.moveTo(txX + 14, baseY + 50);
+            ctx.lineTo(ref1X, ref1Y);
+            ctx.lineTo(rxX - 14, baseY + 50);
+          } else {
+            ctx.moveTo(txX + 14, baseY + 50);
+            ctx.lineTo(ref2X, ref2Y);
+            ctx.lineTo(rxX - 14, baseY + 50);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Moving dot
+          var dotProgress = (progress - i * 0.08);
+          if (dotProgress < 0) dotProgress += 1;
+          if (dotProgress > 0 && dotProgress < 1) {
+            var dx, dy;
+            if (i === 0) {
+              dx = txX + 14 + (rxX - 14 - txX - 14) * dotProgress;
+              dy = baseY + 50;
+            } else if (i === 1) {
+              if (dotProgress < 0.5) {
+                dx = txX + 14 + (ref1X - txX - 14) * (dotProgress * 2);
+                dy = baseY + 50 + (ref1Y - baseY - 50) * (dotProgress * 2);
+              } else {
+                dx = ref1X + (rxX - 14 - ref1X) * ((dotProgress - 0.5) * 2);
+                dy = ref1Y + (baseY + 50 - ref1Y) * ((dotProgress - 0.5) * 2);
+              }
+            } else {
+              if (dotProgress < 0.5) {
+                dx = txX + 14 + (ref2X - txX - 14) * (dotProgress * 2);
+                dy = baseY + 50 + (ref2Y - baseY - 50) * (dotProgress * 2);
+              } else {
+                dx = ref2X + (rxX - 14 - ref2X) * ((dotProgress - 0.5) * 2);
+                dy = ref2Y + (baseY + 50 - ref2Y) * ((dotProgress - 0.5) * 2);
+              }
+            }
+            ctx.fillStyle = pathColors[i];
+            ctx.beginPath(); ctx.arc(dx, dy, 4, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+
+        // Path labels
+        ctx.font = '10px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        for (var i = 0; i < 3; i++) {
+          ctx.fillStyle = pathColors[i];
+          ctx.fillText(pathLabels[i], txX + 90, baseY + 10 + i * 14);
+        }
+
+        // Timeline section
+        var tlY = 210;
+        var tlX = 50;
+        var tlW = W - 100;
+        var symW = tlW * 0.35;
+        var cpW = symW * (cpLen / params.symUs);
+
+        ctx.fillStyle = '#f1f5f9';
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('Received signals at RX:', tlX, tlY - 8);
+
+        for (var i = 0; i < 3; i++) {
+          var rowY = tlY + 10 + i * 36;
+          var delayOffset = (pathDelays[i] / params.symUs) * symW;
+
+          // Two symbols
+          for (var s = 0; s < 2; s++) {
+            var sx = tlX + delayOffset + s * (symW + cpW);
+
+            // CP
+            if (cpLen > 0) {
+              ctx.fillStyle = pathColors[i] + '40';
+              ctx.fillRect(sx, rowY, cpW, 24);
+              if (s === 0 && cpW > 15) {
+                ctx.fillStyle = pathColors[i];
+                ctx.font = '8px system-ui, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('CP', sx + cpW / 2, rowY + 15);
+              }
+            }
+
+            // Useful symbol
+            ctx.fillStyle = pathColors[i] + '80';
+            ctx.fillRect(sx + cpW, rowY, symW, 24);
+            if (symW > 20) {
+              ctx.fillStyle = '#f1f5f9';
+              ctx.font = '9px system-ui, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText('Symbol ' + s, sx + cpW + symW / 2, rowY + 15);
+            }
+          }
+        }
+
+        // FFT window
+        var fftX = tlX + cpW;
+        var fftW = symW;
+        ctx.strokeStyle = '#22c55e80';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 3]);
+        ctx.strokeRect(fftX, tlY + 6, fftW, 36 * 3 + 4);
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#22c55e';
+        ctx.font = '10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('FFT Window', fftX + fftW / 2, tlY + 6 + 36 * 3 + 16);
+
+        // ISI indicator
+        var maxDelay = delaySpread;
+        if (maxDelay > cpLen) {
+          // Show ISI region
+          var isiStart = tlX + cpW + symW;
+          var isiEnd = tlX + (maxDelay / params.symUs) * symW + cpW + symW;
+          var isiW = Math.min(isiEnd - isiStart, symW * 0.3);
+          if (isiW > 2) {
+            ctx.fillStyle = '#ef444440';
+            ctx.fillRect(isiStart, tlY + 6, isiW, 36 * 3 + 4);
+            ctx.fillStyle = '#ef4444';
+            ctx.font = 'bold 10px system-ui, sans-serif';
+            ctx.fillText('⚠ ISI', isiStart + isiW / 2, tlY + 2);
+          }
+        }
+
+        // Status bar
+        var statusY = H - 30;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        if (isi) {
+          ctx.fillStyle = '#ef4444';
+          ctx.fillText('✗ ISI DETECTED — Delay spread (' + delaySpread.toFixed(1) + ' μs) exceeds CP (' + cpLen.toFixed(1) + ' μs)', W / 2, statusY);
+        } else if (cpLen < 0.1) {
+          ctx.fillStyle = '#f59e0b';
+          ctx.fillText('⚠ No cyclic prefix — symbol is unprotected against any multipath', W / 2, statusY);
+        } else {
+          ctx.fillStyle = '#22c55e';
+          ctx.fillText('✓ No ISI — CP (' + cpLen.toFixed(1) + ' μs) absorbs delay spread (' + delaySpread.toFixed(1) + ' μs) with ' + (cpLen - delaySpread).toFixed(1) + ' μs margin', W / 2, statusY);
+        }
+
+        // Stats
+        statsDiv.innerHTML = [
+          statBox('Symbol Duration', params.symUs.toFixed(1) + ' μs'),
+          statBox('CP Duration', cpLen.toFixed(1) + ' μs'),
+          statBox('CP Overhead', overhead + '%', parseFloat(overhead) > 15 ? '#ef4444' : 'var(--accent-light)'),
+          statBox('Delay Spread', delaySpread.toFixed(1) + ' μs'),
+          statBox('Status', isi ? 'ISI!' : 'Clean', isi ? '#ef4444' : '#22c55e'),
+          statBox('Numerology', params.name)
+        ].join('');
+      }
+
+      function animate() {
+        animT++;
+        draw();
+        animId = requestAnimationFrame(animate);
+      }
+
+      reflectorSlider.addEventListener('input', function() { });
+      cpSlider.addEventListener('input', function() { });
+      numSelect.addEventListener('change', function() {
+        var p = numParams[numSelect.value];
+        cpSlider.value = Math.round(p.cpUs * 10);
+      });
+
+      animate();
+
+    } catch (err) {
+      var fb = document.getElementById('cp-fallback');
+      if (fb) fb.style.display = 'block';
+    }
+  })();
+  </script>
+</body>
+</html>

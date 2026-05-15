@@ -1,0 +1,434 @@
+{
+  "metadata": {
+    "chapterTitle": "A Needle in the Spectrum — Cell Search, SSB, and the Art of Synchronization",
+    "weekNumber": 4,
+    "estimatedMinutes": 12
+  },
+  "questions": [
+    {
+      "type": "mcq",
+      "tier": "warmup",
+      "stem": "Which of the following is NOT a component contained within the Synchronization Signal Block (SSB)?",
+      "options": [
+        "PDCCH",
+        "Primary Synchronization Signal (PSS)",
+        "Secondary Synchronization Signal (SSS)",
+        "Physical Broadcast Channel (PBCH)"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "The SSB contains exactly four elements: PSS, SSS, PBCH, and PBCH DMRS. The PDCCH is a separate physical channel used for downlink control information and is not part of the SSB. The SSB is designed to be a self-contained packet that enables initial cell search without any other channel.",
+        "incorrect": "Remember that the SSB is a self-contained synchronization packet. It includes the PSS (for initial timing and NID2), the SSS (for NID1), and the PBCH with its DMRS (for MIB and SSB index). Control channels like the PDCCH are separate and come later in the connection process."
+      },
+      "difficulty": 1,
+      "variants": [
+        {
+          "stem": "Which of the following components IS contained within the Synchronization Signal Block (SSB)?",
+          "options": [
+            "PBCH DMRS",
+            "PDSCH",
+            "CSI-RS",
+            "PUCCH"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "The PBCH DMRS is indeed part of the SSB, providing the UE with the SSB index and half-frame timing information. The SSB contains four components: PSS, SSS, PBCH, and PBCH DMRS. PDSCH, CSI-RS, and PUCCH are separate channels/signals not included in the SSB.",
+            "incorrect": "The SSB is a compact, self-contained structure with only four components: PSS, SSS, PBCH, and PBCH DMRS. Channels like PDSCH (data), CSI-RS (channel measurement), and PUCCH (uplink control) serve different purposes and are not embedded in the SSB."
+          }
+        }
+      ]
+    },
+    {
+      "type": "mcq",
+      "tier": "warmup",
+      "stem": "What does the Primary Synchronization Signal (PSS) provide to a UE during cell search?",
+      "options": [
+        "Symbol-level timing synchronization and one of three possible NID2 values",
+        "The complete 1008-value Physical Cell ID",
+        "The system frame number and bandwidth configuration",
+        "The cell's beam direction and SSB periodicity"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "The PSS serves a dual purpose: it allows the UE to achieve OFDM symbol timing synchronization with the cell, and it carries one of three possible sequences that indicate the NID2 component (0, 1, or 2) of the Physical Cell ID. This narrows the PCI to one of three groups, with the SSS completing the identification.",
+        "incorrect": "The PSS is the first signal the UE detects, so it handles initial timing synchronization. It uses one of only three possible sequences, each corresponding to an NID2 value (0, 1, or 2). To get the full PCI, the UE still needs the SSS to determine NID1. System information like frame number comes later from the PBCH/MIB."
+      },
+      "difficulty": 1,
+      "variants": [
+        {
+          "stem": "After successfully detecting the PSS, what must the UE decode next to determine the full Physical Cell ID?",
+          "options": [
+            "The Secondary Synchronization Signal (SSS) to obtain the NID1 value",
+            "The PBCH to read the Master Information Block",
+            "The PDCCH to receive scheduling information",
+            "Another PSS on a different beam to confirm the NID2 value"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "After the PSS provides NID2 (one of 3 values), the UE must decode the SSS to obtain NID1 (one of 336 values). Together, these yield the full Physical Cell ID using the formula PCI = 3 × NID1 + NID2, giving 1008 unique cell identities. The SSS is located in the SSB right alongside the PSS.",
+            "incorrect": "The cell search follows a specific sequence: PSS first (provides timing + NID2), then SSS (provides NID1). Only after both are decoded can the UE compute the full PCI. The PBCH is decoded after synchronization signals, and PDCCH comes even later in the connection process."
+          }
+        }
+      ]
+    },
+    {
+      "type": "two-stage",
+      "tier": "core",
+      "stem": "A UE detects NID2 = 2 from the PSS and NID1 = 55 from the SSS. What is the Physical Cell ID (PCI) of this cell?",
+      "options": [
+        "167",
+        "57",
+        "166",
+        "171"
+      ],
+      "correctIndex": 0,
+      "justifications": [
+        "PCI is calculated as 3 × NID1 + NID2, so PCI = 3 × 55 + 2 = 167. The formula uses multiplication by 3 because there are exactly 3 PSS sequences (NID2 values).",
+        "PCI is calculated as NID1 + NID2, since the two identity components are simply summed together to produce the final cell identity.",
+        "PCI is calculated as NID1 × NID2, since the two identity components are multiplied to expand the identity space.",
+        "PCI is calculated as 3 × (NID1 + NID2), since both components are combined first and then scaled by the number of PSS sequences."
+      ],
+      "correctJustificationIndex": 0,
+      "feedback": {
+        "correct": "The PCI formula is PCI = 3 × NID1 + NID2. With NID1 = 55 and NID2 = 2: PCI = 165 + 2 = 167. The factor of 3 comes from the three PSS sequences, and this formula ensures each (NID1, NID2) pair maps to a unique PCI, giving 336 × 3 = 1008 total possibilities.",
+        "incorrect": "The Physical Cell ID is NOT a simple sum or product of the two components. The formula PCI = 3 × NID1 + NID2 is specifically designed so that each combination of NID1 (0–335) and NID2 (0–2) maps to a unique PCI. Check your arithmetic: 3 × 55 + 2 = 167.",
+        "wrongReason": "Students sometimes arrive at the correct PCI value of 167 through memorization or guess, but then select an incorrect formula as the justification. The key is understanding that the multiplier 3 corresponds to the three PSS sequences (NID2 values), and this structure creates 1008 unique IDs."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "During cell search, a UE determines NID2 = 1 from the PSS and NID1 = 200 from the SSS. What is the Physical Cell ID?",
+          "options": [
+            "601",
+            "201",
+            "603",
+            "600"
+          ],
+          "correctIndex": 0,
+          "justifications": [
+            "PCI = 3 × NID1 + NID2 = 3 × 200 + 1 = 601. The formula multiplies NID1 by 3 because there are three possible PSS sequences, ensuring unique mapping across all 1008 PCIs.",
+            "PCI = NID1 + NID2 = 201, since the identity components are directly combined through addition.",
+            "PCI = 3 × (NID1 + NID2) = 603, since both identifiers are summed before scaling by the number of PSS groups.",
+            "PCI = 3 × NID1 = 600, since NID2 simply identifies the PSS group and is not part of the PCI number itself."
+          ],
+          "correctJustificationIndex": 0,
+          "feedback": {
+            "correct": "PCI = 3 × 200 + 1 = 601. Each NID1 value creates a group of 3 consecutive PCIs (one per NID2 value), and NID2 selects within that group. This produces 336 × 3 = 1008 unique cell identities across the system.",
+            "incorrect": "Be careful with the PCI formula: PCI = 3 × NID1 + NID2. It is not a simple sum, not a product, and NID2 is not ignored. With NID1 = 200 and NID2 = 1, the correct answer is 3 × 200 + 1 = 601.",
+            "wrongReason": "Getting 601 is straightforward arithmetic, but the justification matters: the multiplier 3 exists specifically because there are three PSS sequences. Formulas like 3 × (NID1 + NID2) or NID1 + NID2 would collapse distinct cell identities into duplicates."
+          }
+        }
+      ]
+    },
+    {
+      "type": "assertion-reason",
+      "tier": "core",
+      "stem": "Evaluate the relationship between these two statements:",
+      "assertion": "In FR2 (mmWave), an SS burst set can contain up to 64 SSBs, whereas in FR1 below 3 GHz it can contain at most 4.",
+      "reason": "Higher frequencies require narrower beams to overcome greater path loss, so more beam directions must be swept to provide coverage across the entire cell area.",
+      "correctRelationship": "both-true-reason-explains",
+      "feedback": {
+        "correct": "Both statements are true, and the reason correctly explains the assertion. At mmWave frequencies, propagation losses are much higher, requiring the use of highly directional (narrow) beams to concentrate energy. Since each narrow beam covers a smaller angular range, the cell must sweep through many more beam directions (up to 64) to serve its entire area. At lower frequencies, wider beams are effective, so fewer SSBs (up to 4) suffice.",
+        "incorrect": "Consider why different frequency ranges would need different numbers of SSBs. The physics of radio propagation at mmWave frequencies demands narrow, high-gain beams to overcome path loss. Each narrow beam covers a small area, requiring many beam directions to cover the cell — hence 64 SSBs. This is a direct causal relationship between the physical constraint and the standard's design choice."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "assertion": "Increasing the SSB periodicity from 20 ms to 160 ms improves spectral efficiency for user data transmission.",
+          "reason": "Longer SSB periodicity means SSBs are transmitted less frequently, so more time-frequency resources are available for data channels like PDSCH.",
+          "correctRelationship": "both-true-reason-explains",
+          "feedback": {
+            "correct": "Both statements are true and causally linked. SSB transmissions consume time-frequency resources that could otherwise carry user data. By transmitting SSBs less often (e.g., every 160 ms instead of 20 ms), the network frees up resources for PDSCH, improving spectral efficiency. However, this comes at the cost of slower cell search for UEs, illustrating the fundamental tradeoff between overhead and search speed.",
+            "incorrect": "Think about what SSB transmissions 'cost' the network. Each SSB occupies 4 OFDM symbols × 20 RBs of resources. Transmitting this less often (longer periodicity) naturally frees those resources for other purposes. The tradeoff is that UEs take longer to find the cell during initial search."
+          }
+        }
+      ]
+    },
+    {
+      "type": "confidence-weighted",
+      "tier": "core",
+      "stem": "Why does 5G NR define a Global Synchronization Channel Number (GSCN) raster rather than requiring the UE to search every possible carrier frequency for SSBs?",
+      "options": [
+        "To dramatically reduce cell search time by restricting SSB placement to a sparse set of known candidate frequencies",
+        "To ensure that neighboring cells always transmit SSBs on different frequencies to avoid interference",
+        "To guarantee that the SSB always falls at the exact center frequency of the cell's operating bandwidth",
+        "To enable the UE to decode the MIB before locating the SSB"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "The GSCN raster transforms cell search from an exhaustive frequency scan into a methodical check of a sparse, predefined set of candidate frequencies. Without GSCN, the UE would need to search across an enormous frequency space at fine granularity — a prohibitively slow process. The GSCN tells the UE exactly where SSBs might be, making initial access practical even across wide spectrum ranges.",
+        "incorrect": "The GSCN's primary purpose is efficiency during cell search. It defines a coarse frequency grid of candidate SSB positions so the UE doesn't need to scan every possible frequency. It does NOT prevent inter-cell interference (cells may share GSCN positions), does NOT require SSBs at band center, and the MIB is inside the SSB — not decoded before finding it."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "A UE has just been powered on and has no knowledge of the local network. What role does the synchronization raster (GSCN) play in the initial cell search procedure?",
+          "options": [
+            "It provides a predefined set of frequency positions where the UE should attempt to detect SSBs, avoiding an exhaustive frequency search",
+            "It tells the UE which Physical Cell IDs are assigned in the current region",
+            "It synchronizes the UE's internal clock to GPS time before searching for cells",
+            "It provides the UE with a list of neighboring cell frequencies obtained from the SIM card"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "The GSCN raster gives the UE a manageable list of candidate frequencies to check for SSBs. Rather than scanning every possible frequency at fine resolution across potentially gigahertz of spectrum, the UE hops through GSCN entries and attempts PSS correlation at each. This is what transforms cell search from a 'needle in a haystack' problem into a systematic, feasible procedure.",
+            "incorrect": "The GSCN is purely about frequency-domain guidance — it tells the UE WHERE in frequency to look for SSBs. It does not contain cell ID information (that comes from PSS/SSS), does not involve GPS, and is not read from the SIM card. It is defined by the 3GPP standard and known to all UEs."
+          }
+        }
+      ]
+    },
+    {
+      "type": "confidence-weighted",
+      "tier": "core",
+      "stem": "In 5G NR, what is the primary function of the control plane?",
+      "options": [
+        "Managing signaling procedures for connection setup, mobility, and session management",
+        "Carrying user application data such as video streaming and web browsing traffic",
+        "Performing baseband signal processing including modulation and OFDM generation",
+        "Allocating physical resource blocks to individual subcarriers"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "The control plane handles all signaling and management functions: setting up and tearing down connections, managing handovers between cells, authentication, and session establishment. It is distinct from the user plane, which carries the actual application data. This separation allows independent optimization of signaling and data transport.",
+        "incorrect": "The control plane and user plane serve fundamentally different roles. The control plane is the 'management layer' — it handles signaling, connection setup, mobility, and security. The user plane carries actual application data. Physical layer processing (modulation, OFDM) sits below both planes in the protocol stack."
+      },
+      "difficulty": 2,
+      "isSpacedReview": true,
+      "sourceChapter": 1,
+      "variants": [
+        {
+          "stem": "Which protocol layer sits at the top of the 5G NR control plane stack, handling procedures like registration, authentication, and session management?",
+          "options": [
+            "Non-Access Stratum (NAS)",
+            "Radio Resource Control (RRC)",
+            "Medium Access Control (MAC)",
+            "Physical Layer (PHY)"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "The NAS layer sits at the very top of the control plane protocol stack, handling the highest-level procedures between the UE and the core network — including registration, authentication, security, and PDU session management. RRC is the highest radio-interface layer but sits below NAS. MAC and PHY are lower-layer protocols.",
+            "incorrect": "The protocol stack has a clear hierarchy. The NAS (Non-Access Stratum) is the topmost control plane layer, communicating end-to-end between UE and core network. Below it, RRC manages radio-specific control. MAC handles scheduling and multiplexing, and PHY handles the physical transmission. Don't confuse the radio-level top (RRC) with the overall top (NAS)."
+          }
+        }
+      ]
+    },
+    {
+      "type": "assertion-reason",
+      "tier": "core",
+      "stem": "Evaluate the relationship between these two statements:",
+      "assertion": "Doubling the subcarrier spacing from 15 kHz to 30 kHz halves the duration of a slot.",
+      "reason": "Each slot always contains 14 OFDM symbols regardless of numerology, and each OFDM symbol's duration is inversely proportional to the subcarrier spacing.",
+      "correctRelationship": "both-true-reason-explains",
+      "feedback": {
+        "correct": "Both statements are true and the reason explains the assertion. In 5G NR, a slot is always 14 OFDM symbols. Since OFDM symbol duration is 1/Δf (inversely proportional to subcarrier spacing), doubling the SCS halves each symbol duration. With the same number of symbols per slot, the total slot duration also halves — from 1 ms at 15 kHz to 0.5 ms at 30 kHz. This is a fundamental property of 5G NR numerology.",
+        "incorrect": "Consider two key facts from 5G NR numerology: (1) every slot contains exactly 14 OFDM symbols, regardless of the SCS used, and (2) OFDM symbol duration scales as 1/Δf. If both are true, then doubling SCS halves each symbol, and since the slot has the same number of symbols, it halves the slot duration too. Check whether each statement is actually true before evaluating the relationship."
+      },
+      "difficulty": 2,
+      "isSpacedReview": true,
+      "sourceChapter": 2,
+      "variants": [
+        {
+          "assertion": "A 5G NR radio frame is always exactly 10 ms, regardless of the numerology used.",
+          "reason": "The frame serves as a fixed time reference, while the number of slots that fit within it increases with larger subcarrier spacing.",
+          "correctRelationship": "both-true-reason-explains",
+          "feedback": {
+            "correct": "Both are true and causally linked. The 10 ms frame is a fixed anchor in the NR time structure. As SCS increases, slots become shorter, so more of them fit into the same 10 ms window. For example, at 15 kHz SCS there are 10 slots per frame, while at 30 kHz SCS there are 20. The fixed frame duration provides a common timing reference across different numerologies.",
+            "incorrect": "The frame duration is indeed always 10 ms — this is a fixed constant in NR, not dependent on numerology. What changes is how many slots fit inside that frame: higher SCS means shorter slots means more slots per frame. Both statements are factually correct, and the reason explains why the frame can remain fixed while slot structure varies."
+          }
+        }
+      ]
+    },
+    {
+      "type": "agreement-matrix",
+      "tier": "challenge",
+      "stem": "Classify each statement about the SSB and cell search procedure as 'Always true', 'Sometimes true', or 'Never true':",
+      "statements": [
+        {
+          "text": "An SSB occupies exactly 20 Resource Blocks (240 subcarriers) in the frequency domain.",
+          "correct": "always"
+        },
+        {
+          "text": "The PSS alone is sufficient to determine the cell's full Physical Cell ID.",
+          "correct": "never"
+        },
+        {
+          "text": "The SSB periodicity is set to 20 ms.",
+          "correct": "sometimes"
+        },
+        {
+          "text": "An SS burst set contains exactly 8 SSBs.",
+          "correct": "sometimes"
+        },
+        {
+          "text": "The UE must receive configuration from the network before it can begin the cell search procedure.",
+          "correct": "never"
+        },
+        {
+          "text": "The PBCH within the SSB carries the Master Information Block (MIB).",
+          "correct": "always"
+        }
+      ],
+      "feedback": {
+        "correct": "The key distinctions here involve fixed vs. configurable aspects of the SSB design. The SSB's frequency-domain size (20 RBs) and internal structure (PBCH carries MIB) are fixed by the standard — they are always true. SSB periodicity is configurable (5–160 ms, with 20 ms as default), and the number of SSBs per burst set depends on frequency range (4, 8, or 64), making both 'sometimes.' The PSS only provides NID2 (one of 3 values), never the full PCI. And crucially, the UE needs no prior network configuration to begin cell search — the GSCN raster and PSS/SSS sequences are defined by the standard.",
+        "incorrect": "Pay attention to which SSB properties are fixed by the 3GPP standard versus which are configurable or dependent on deployment. The SSB's size (20 RBs) and internal structure are standardized constants. But periodicity has a configurable range (5–160 ms), and the burst set size varies by frequency range. Remember that the PSS only narrows the PCI to one of three groups — it takes PSS + SSS together to determine the full PCI."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "Classify each statement about SSB detection and measurement as 'Always true', 'Sometimes true', or 'Never true':",
+          "statements": [
+            {
+              "text": "The SSS determines the NID1 component of the Physical Cell ID.",
+              "correct": "always"
+            },
+            {
+              "text": "The PBCH DMRS provides the SSB index within the burst set.",
+              "correct": "always"
+            },
+            {
+              "text": "An SS burst set contains 64 SSBs.",
+              "correct": "sometimes"
+            },
+            {
+              "text": "The UE decodes the SSS before detecting the PSS during cell search.",
+              "correct": "never"
+            },
+            {
+              "text": "A cell transmits SSBs on every beam direction simultaneously.",
+              "correct": "never"
+            },
+            {
+              "text": "SSB-RSRP measurements are used to rank candidate cells.",
+              "correct": "always"
+            }
+          ],
+          "feedback": {
+            "correct": "The SSS always determines NID1 and the PBCH DMRS always carries SSB index — these are fixed parts of the standard. However, 64 SSBs per burst set applies only to FR2 (mmWave); FR1 uses 4 or 8 depending on frequency. The PSS must always be detected first (it provides initial timing), so SSS-before-PSS is never true. Beam sweeping is sequential by design (each SSB occupies a different beam in time), and SSB-RSRP is the standard measurement for cell ranking.",
+            "incorrect": "Consider the sequential nature of cell search: PSS always comes first because it provides the timing reference needed to decode everything else. Beam sweeping is a time-domain process — beams are transmitted one at a time across different SSBs, not simultaneously. And the number of SSBs per burst set is 4, 8, or 64 depending on frequency range."
+          }
+        }
+      ]
+    },
+    {
+      "type": "slider-estimation",
+      "tier": "challenge",
+      "stem": "How many unique Physical Cell IDs (PCIs) are defined in 5G NR?",
+      "unit": "PCIs",
+      "correctValue": 1008,
+      "acceptableRange": [
+        900,
+        1100
+      ],
+      "sliderMin": 0,
+      "sliderMax": 2000,
+      "feedback": {
+        "correct": "5G NR defines exactly 1008 unique PCIs. This comes from the formula PCI = 3 × NID1 + NID2, where NID1 ranges from 0 to 335 (336 values from SSS) and NID2 ranges from 0 to 2 (3 values from PSS). Thus 336 × 3 = 1008. This is very close to LTE's 504 PCIs but doubled to support denser deployments.",
+        "incorrect": "The total number of PCIs is determined by the combination space of PSS and SSS: 3 PSS sequences (NID2) × 336 SSS sequences (NID1) = 1008. Common errors include confusing this with LTE's 504 PCIs, or miscalculating by using incorrect ranges for NID1 or NID2."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "How many distinct NID1 values can the Secondary Synchronization Signal (SSS) encode in 5G NR?",
+          "unit": "values",
+          "correctValue": 336,
+          "acceptableRange": [
+            300,
+            370
+          ],
+          "sliderMin": 0,
+          "sliderMax": 1000,
+          "feedback": {
+            "correct": "The SSS can encode 336 distinct NID1 values (0 through 335). Combined with 3 NID2 values from the PSS, this yields 336 × 3 = 1008 unique Physical Cell IDs. The number 336 was chosen to provide sufficient cell identity space while keeping the SSS correlation complexity manageable.",
+            "incorrect": "NID1 is the larger of the two PCI components, ranging from 0 to 335 for a total of 336 values. Don't confuse this with the total PCI count (1008) or the number of PSS sequences (3). The formula PCI = 3 × NID1 + NID2 shows how these components combine."
+          }
+        }
+      ]
+    },
+    {
+      "type": "slider-estimation",
+      "tier": "challenge",
+      "stem": "In 5G NR with a subcarrier spacing of 30 kHz (numerology μ = 1), how many slots fit into a single 10 ms radio frame?",
+      "unit": "slots",
+      "correctValue": 20,
+      "acceptableRange": [
+        18,
+        22
+      ],
+      "sliderMin": 0,
+      "sliderMax": 80,
+      "feedback": {
+        "correct": "At 30 kHz SCS (μ = 1), there are 2^1 = 2 slots per subframe. With 10 subframes per frame, that gives 2 × 10 = 20 slots per 10 ms frame. Each slot contains 14 OFDM symbols and lasts 0.5 ms. This is double the 10 slots you get at 15 kHz SCS.",
+        "incorrect": "The number of slots per frame scales with numerology: at SCS = 15 kHz (μ = 0) there are 10 slots per frame, and each doubling of SCS doubles the number of slots. At 30 kHz (μ = 1): 10 × 2^1 = 20 slots. Common errors include forgetting to scale by the numerology index or confusing slots with subframes."
+      },
+      "difficulty": 3,
+      "isSpacedReview": true,
+      "sourceChapter": 2,
+      "variants": [
+        {
+          "stem": "In 5G NR with a subcarrier spacing of 60 kHz (numerology μ = 2), how many slots fit into a single 10 ms radio frame?",
+          "unit": "slots",
+          "correctValue": 40,
+          "acceptableRange": [
+            35,
+            45
+          ],
+          "sliderMin": 0,
+          "sliderMax": 80,
+          "feedback": {
+            "correct": "At 60 kHz SCS (μ = 2), there are 2^2 = 4 slots per subframe. With 10 subframes per frame: 4 × 10 = 40 slots in one 10 ms frame. Each slot lasts just 0.25 ms and contains 14 OFDM symbols. This is 4× more slots than at the baseline 15 kHz SCS.",
+            "incorrect": "Slots per frame follow the formula 10 × 2^μ. At μ = 2 (60 kHz SCS): 10 × 4 = 40 slots per frame. Each slot is shorter (0.25 ms) because the OFDM symbols are shorter at higher SCS, but the slot still contains 14 symbols. Don't confuse this with subframes (always 10 per frame)."
+          }
+        }
+      ]
+    },
+    {
+      "type": "boss",
+      "tier": "boss",
+      "stem": "A UE has just been powered on in an unfamiliar city. It scans the GSCN raster and detects an SSB. From the PSS, it determines NID2 = 2. From the SSS, it determines NID1 = 55. The PBCH DMRS reveals this was SSB index 3. The cell operates at 28 GHz in the FR2 band. Based on this information, which of the following conclusions is correct?",
+      "options": [
+        "The cell's PCI is 167, and the UE received the 4th beam direction in the cell's beam sweep",
+        "The cell's PCI is 57, and the UE received the 3rd beam direction in the beam sweep",
+        "The cell's PCI is 167, and the burst set must contain exactly 4 SSBs since index 3 is the maximum",
+        "The cell's PCI is 171, and the UE received the 4th beam direction in the beam sweep"
+      ],
+      "correctIndex": 0,
+      "justifications": [
+        "PCI = 3 × NID1 + NID2 = 3 × 55 + 2 = 167. SSB index is zero-based, so index 3 corresponds to the 4th beam direction. In FR2, up to 64 SSBs are possible per burst set, so index 3 does not indicate the total number of SSBs in the set.",
+        "PCI = NID1 + NID2 = 57. The components are simply added. SSB index 3 means 3rd beam since indexing starts at 1 in the standard.",
+        "PCI = 3 × 55 + 2 = 167 is correct. Since the highest SSB index received was 3, there must be exactly 4 SSBs in the burst set, especially since 4 SSBs is one of the defined burst set sizes.",
+        "PCI = 3 × (NID1 + NID2) = 3 × 57 = 171. Both identity components are combined before multiplication by the number of PSS sequences."
+      ],
+      "correctJustificationIndex": 0,
+      "feedback": {
+        "correct": "This question integrates multiple concepts: (1) PCI calculation using PCI = 3 × NID1 + NID2 = 167; (2) SSB indexing is zero-based, so index 3 is the 4th beam direction; (3) FR2 supports up to 64 SSBs per burst set, so receiving index 3 tells you the cell uses at least 4 SSBs but could use many more. The GSCN raster enabled the UE to find the SSB without prior network knowledge — this is exactly how a phone finds a cell in a new city.",
+        "incorrect": "This question requires combining three concepts. First, the PCI formula: PCI = 3 × NID1 + NID2 = 3 × 55 + 2 = 167 (not 57, not 171). Second, SSB indexing: indices start at 0, so index 3 means the 4th beam. Third, FR2 context: up to 64 SSBs are possible per burst set, so you cannot conclude the total from a single observed index. Each concept must be applied correctly.",
+        "wrongReason": "A common trap is getting PCI = 167 correctly but then assuming that SSB index 3 implies exactly 4 SSBs in the burst set. While 4 is a valid burst set size (for FR1 below 3 GHz), this cell is at 28 GHz (FR2) where up to 64 SSBs are possible. SSB index 3 only tells you this was the 4th beam — the cell may be sweeping through dozens more beam directions in the same burst set."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "A newly activated UE uses the GSCN raster to locate an SSB at 3.5 GHz. The PSS detection yields NID2 = 1, the SSS yields NID1 = 100, and the PBCH DMRS indicates SSB index 5. Which of the following conclusions is correct?",
+          "options": [
+            "The cell's PCI is 301, and this SSB was transmitted on the 6th beam direction in the sweep",
+            "The cell's PCI is 101, and this SSB was transmitted on the 5th beam direction",
+            "The cell's PCI is 301, and the cell must be using exactly 6 SSBs per burst set",
+            "The cell's PCI is 303, and this SSB was transmitted on the 6th beam direction"
+          ],
+          "correctIndex": 0,
+          "justifications": [
+            "PCI = 3 × NID1 + NID2 = 3 × 100 + 1 = 301. SSB index 5 is zero-based, making it the 6th beam direction. At 3.5 GHz (FR1, 3–6 GHz range), up to 8 SSBs are supported, so the cell uses at least 6 but possibly up to 8.",
+            "PCI = NID1 + NID2 = 101. The two components are summed. SSB index 5 means the 5th beam since the first beam is numbered 1.",
+            "PCI = 3 × 100 + 1 = 301 is correct. Since SSB index 5 is the 6th index (0–5), the burst set must contain exactly 6 SSBs.",
+            "PCI = 3 × (NID1 + NID2) = 303. Both components are summed first, then multiplied by 3 to expand the identity space."
+          ],
+          "correctJustificationIndex": 0,
+          "feedback": {
+            "correct": "PCI = 3 × 100 + 1 = 301. SSB index 5 (zero-based) means the 6th beam direction. At 3.5 GHz, the cell is in FR1 (3–6 GHz) supporting up to 8 SSBs per burst set. Seeing index 5 means at least 6 SSBs are configured, but the cell could use up to 8. The GSCN raster allowed the UE to find this SSB without any prior configuration.",
+            "incorrect": "Apply the PCI formula carefully: PCI = 3 × NID1 + NID2 = 301 (not 101 or 303). SSB index 5 is the 6th beam (zero-based counting). At 3.5 GHz (FR1), up to 8 SSBs are possible — receiving index 5 tells you at least 6 are in use, but not the exact total.",
+            "wrongReason": "Students may correctly calculate PCI = 301 and identify the 6th beam, but incorrectly conclude the burst set has exactly 6 SSBs. SSB index 5 only establishes a lower bound (at least 6 SSBs). The cell at 3.5 GHz could configure up to 8 SSBs, and indices 6 and 7 may exist on beams the UE hasn't observed yet."
+          }
+        }
+      ]
+    }
+  ]
+}

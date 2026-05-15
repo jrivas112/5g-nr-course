@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Conductor's Baton — Scheduling, PDCCH, DCI, and Every Millisecond Decision</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=system-ui,+-apple-system,+sans-serif:wght@400;600;700&family='Georgia',+'Times+New+Roman',+serif:ital,wght@0,400;0,600;1,400&display=swap');
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --page-bg: #0f0f1a;
+    --card-bg: #1a1a2e;
+    --elevated: #252540;
+    --accent: #8b5cf6;
+    --accent-light: #a78bfa;
+    --warm: #f59e0b;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --success: #22c55e;
+    --heading-font: 'system-ui, -apple-system, sans-serif', Georgia, serif;
+    --body-font: ''Georgia', 'Times New Roman', serif', system-ui, sans-serif;
+  }
+
+  body {
+    background: var(--page-bg);
+    color: var(--text-primary);
+    font-family: var(--body-font);
+    line-height: 1.8;
+    font-size: 1.05rem;
+  }
+
+  #progress-bar {
+    position: fixed; top: 0; left: 0; height: 3px; z-index: 100;
+    background: linear-gradient(90deg, var(--accent), var(--accent-light));
+    width: 0%; transition: width 0.2s ease;
+  }
+
+  .container {
+    max-width: 800px; margin: 0 auto; padding: 3rem 1.5rem 4rem;
+  }
+
+  .chapter-header {
+    text-align: center; margin-bottom: 3rem; padding-bottom: 2rem;
+    border-bottom: 1px solid #8b5cf620;
+  }
+  .chapter-label {
+    display: inline-block; font-family: var(--heading-font);
+    font-size: 0.8rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 0.75rem;
+  }
+  .chapter-title {
+    font-family: var(--heading-font); font-size: 2.4rem; font-weight: 700;
+    color: var(--text-primary); line-height: 1.2; margin-bottom: 0.75rem;
+  }
+  .chapter-subtitle {
+    font-size: 1.05rem; color: var(--text-secondary); font-style: italic; max-width: 600px; margin: 0 auto;
+  }
+
+  .hook-box {
+    background: var(--card-bg); border-radius: 12px; padding: 1.75rem;
+    border-left: 3px solid var(--accent); margin-bottom: 2.5rem;
+    box-shadow: 0 4px 24px #8b5cf60d;
+  }
+
+  h2 {
+    font-family: var(--heading-font); font-size: 1.6rem; font-weight: 700;
+    color: var(--text-primary); margin: 2.5rem 0 1rem;
+    padding-bottom: 0.5rem; border-bottom: 2px solid #8b5cf630;
+  }
+  h3 {
+    font-family: var(--heading-font); font-size: 1.25rem; font-weight: 600;
+    color: var(--accent-light); margin: 2rem 0 0.75rem;
+  }
+
+  p { margin-bottom: 1.25rem; color: var(--text-primary); }
+
+  .key-term {
+    background: #f59e0b1a; padding: 2px 6px; border-radius: 4px;
+    color: var(--warm); font-weight: 600;
+  }
+
+  .callout {
+    background: var(--elevated); border-radius: 8px; padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0; border-left: 3px solid var(--accent);
+  }
+  .callout-label {
+    font-size: 0.8rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--accent); margin-bottom: 0.5rem;
+  }
+  .callout p { margin-bottom: 0; color: var(--text-secondary); }
+
+  blockquote {
+    border-left: 3px solid var(--accent); padding: 0.75rem 1.25rem;
+    margin: 1.5rem 0; background: var(--card-bg); border-radius: 0 8px 8px 0;
+  }
+  blockquote p { color: var(--text-secondary); margin-bottom: 0; }
+
+  ul, ol { padding-left: 1.5rem; margin-bottom: 1.25rem; }
+  li { margin-bottom: 0.5rem; color: var(--text-primary); }
+
+  .widget-container {
+    background: var(--card-bg); border: 1px solid #8b5cf620;
+    border-radius: 12px; padding: 1.5rem; margin: 2rem 0;
+    box-shadow: 0 4px 24px #8b5cf60d;
+  }
+
+  .widget-container input[type="range"] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+    border-radius: 3px; background: var(--elevated); outline: none; cursor: pointer;
+  }
+  .widget-container input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 18px; height: 18px;
+    border-radius: 50%; background: var(--accent); cursor: pointer;
+    border: 2px solid var(--accent-light); box-shadow: 0 2px 6px #8b5cf640;
+  }
+  .widget-container input[type="range"]::-moz-range-thumb {
+    width: 18px; height: 18px; border-radius: 50%; background: var(--accent);
+    cursor: pointer; border: 2px solid var(--accent-light); box-shadow: 0 2px 6px #8b5cf640;
+  }
+  .widget-container input[type="range"]::-moz-range-track {
+    height: 6px; border-radius: 3px; background: var(--elevated);
+  }
+  .widget-container button {
+    background: var(--accent); color: #fff; border: none; border-radius: 6px;
+    padding: 0.5rem 1rem; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    font-family: var(--body-font); transition: opacity 0.15s;
+  }
+  .widget-container button:hover { opacity: 0.85; }
+  .widget-container select,
+  .widget-container input[type="text"],
+  .widget-container input[type="number"] {
+    background: var(--elevated); color: var(--text-primary); border: 1px solid #8b5cf630;
+    border-radius: 6px; padding: 0.4rem 0.75rem; font-size: 0.9rem;
+    font-family: var(--body-font); outline: none;
+  }
+  .widget-container select:focus,
+  .widget-container input[type="text"]:focus,
+  .widget-container input[type="number"]:focus { border-color: var(--accent); }
+  .widget-container label {
+    color: var(--text-secondary); font-size: 0.9rem; display: block; margin-bottom: 0.35rem;
+  }
+
+  .widget-container ::-webkit-scrollbar { width: 8px; height: 8px; }
+  .widget-container ::-webkit-scrollbar-track { background: var(--elevated); border-radius: 4px; }
+  .widget-container ::-webkit-scrollbar-thumb { background: #8b5cf650; border-radius: 4px; }
+  .widget-container ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  .takeaways {
+    background: var(--card-bg); border-radius: 12px; padding: 1.75rem;
+    margin: 2.5rem 0; border: 1px solid #8b5cf630;
+    box-shadow: 0 4px 24px #8b5cf60d;
+  }
+  .takeaways h2 { border-bottom: none; margin-top: 0; padding-bottom: 0; }
+  .takeaways ul { list-style: none; padding-left: 0; }
+  .takeaways li { padding-left: 1.5rem; position: relative; margin-bottom: 0.75rem; }
+  .takeaways li::before {
+    content: '✓'; position: absolute; left: 0; color: var(--success); font-weight: 700;
+  }
+
+  .looking-ahead {
+    background: linear-gradient(135deg, #8b5cf610, #a78bfa10);
+    border-radius: 12px; padding: 1.5rem; margin: 2rem 0;
+    border: 1px solid #8b5cf620;
+  }
+
+  .references {
+    border-top: 2px solid #8b5cf630; margin-top: 3rem; padding-top: 1.5rem;
+  }
+  .references h2 { font-size: 1.2rem; margin-top: 0; border-bottom: none; }
+  .references p {
+    font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6;
+    padding-left: 2em; text-indent: -2em; margin-bottom: 0.5rem;
+  }
+  .references a { color: var(--accent-light); text-decoration: none; }
+  .references a:hover { text-decoration: underline; }
+
+  .section-divider {
+    height: 1px; border: none; margin: 2.5rem auto;
+    background: linear-gradient(90deg, transparent, #8b5cf640, transparent);
+  }
+
+  @media (max-width: 640px) {
+    .container { padding: 2rem 1rem; }
+    .chapter-title { font-size: 1.8rem; }
+    h2 { font-size: 1.35rem; }
+  }
+</style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <div class="container">
+    <header class="chapter-header">
+      <div class="chapter-label">Class 9</div>
+      <h1 class="chapter-title">The Conductor's Baton — Scheduling, PDCCH, DCI, and Every Millisecond Decision</h1>
+      <p class="chapter-subtitle">Inside the gNB scheduler's brain: how thousands of per-millisecond decisions become physical-layer instructions that orchestrate every UE in the cell</p>
+    </header>
+
+    <div class="hook-box">
+      <p>Imagine a symphony orchestra with 200 musicians, but no printed score. Instead, a conductor must whisper a unique instruction to every player before every single bar — telling each one exactly which notes to play, at which volume, on which beat, and with which technique. Now imagine the conductor must do this a thousand times per second, and that new musicians join and leave the stage unpredictably. This is the reality of the <strong>gNB scheduler</strong> in a 5G NR cell.</p>
+      <p>Every millisecond — every <em>slot</em> — the scheduler examines buffer states, channel conditions, QoS requirements, and fairness constraints for potentially hundreds of connected UEs, then issues precise instructions: transmit <em>these</em> resource blocks, with <em>this</em> modulation, on <em>this</em> beam, for <em>this</em> HARQ process. Those instructions travel on a channel so critical that its failure would silence the entire orchestra. That channel is the <span class="key-term">PDCCH</span>, and this chapter takes you inside its architecture, message formats, and the engineering decisions that make it the most performance-critical component of the 5G air interface.</p>
+    </div>
+
+    <h2>The Scheduler: Heart of the gNB</h2>
+
+    <p>5G NR is fundamentally a <em>scheduled</em> system. Unlike Wi-Fi, where stations contend for access opportunistically, every NR uplink and downlink data transmission is explicitly authorized by the gNB (Dahlman et al., 2021). This design philosophy gives the network absolute control over resource usage, enabling precise QoS management, interference coordination, and efficient spectrum utilization — but it places an enormous burden on the scheduler to make optimal decisions at extreme speed.</p>
+
+    <p>The scheduler must balance competing objectives every slot. A UE streaming video needs sustained throughput. A factory robot demands sub-millisecond latency. A sensor transmitting once per hour needs minimal power consumption. The scheduler weighs all of these against a finite pool of time-frequency resources, producing allocations that are, at best, Pareto-optimal compromises. Research has formalized this as a multi-objective optimization problem with provably hard computational complexity (de Veciana et al., 2018), yet practical schedulers must solve it in microseconds.</p>
+
+    <p>But having the best scheduling algorithm in the world is useless if you cannot communicate the decision to the UE. This is where the <span class="key-term">Physical Downlink Control Channel (PDCCH)</span> enters the story — the channel that carries the scheduler's instructions from the gNB to every UE in the cell.</p>
+
+    <hr class="section-divider">
+
+    <h2>PDCCH Architecture: CORESETs and Search Spaces</h2>
+
+    <p>In Chapter 5, we first encountered <span class="key-term">CORESET#0</span> — the Control Resource Set that allowed a UE, freshly synchronized and having decoded the MIB, to find and decode SIB1. That was our first brush with a concept that now becomes central: the CORESET is the <em>region of the resource grid</em> where PDCCH lives. Think of it as reserved real estate in time and frequency where the gNB places its control messages (Takeda et al., 2020).</p>
+
+    <h3>CORESET Configuration</h3>
+
+    <p>A CORESET is defined by three parameters: a set of frequency-domain resource blocks (specified as a bitmap of RB groups), a time-domain duration of 1, 2, or 3 OFDM symbols, and a CCE-to-REG mapping that determines how the control channel elements are distributed within those resources. The smallest unit of a CORESET is a <span class="key-term">Resource Element Group (REG)</span> — one OFDM symbol by one resource block (12 subcarriers). Six REGs form a <span class="key-term">Control Channel Element (CCE)</span>, and one DCI message occupies 1, 2, 4, 8, or 16 CCEs depending on its <span class="key-term">aggregation level (AL)</span>.</p>
+
+    <p>Why variable aggregation levels? Because channel conditions vary. A UE near the cell center with strong signal may reliably decode a DCI carried on just 1 CCE (aggregation level 1), while a UE at the cell edge needs the same information repeated across 16 CCEs for sufficient coding gain. The scheduler dynamically selects the aggregation level per UE based on its measured channel quality — a decision that directly trades CORESET capacity against reliability (Hamidi-Sepehr et al., 2021).</p>
+
+    <h3>Search Spaces: Where the UE Looks</h3>
+
+    <p>A UE in RRC_CONNECTED state does not blindly scan the entire CORESET for its DCI. Instead, it monitors specific <span class="key-term">search spaces</span> — sets of PDCCH candidate locations at defined aggregation levels. NR defines two categories:</p>
+
+    <ul>
+      <li><strong>Common Search Space (CSS):</strong> Monitored by multiple UEs. Used for system information (connecting back to Chapter 5's SIB broadcasts), paging messages (Chapter 6), Random Access responses (Chapter 7's Msg2/Msg4), and other cell-wide signaling. All UEs sharing a CSS check the same candidate locations.</li>
+      <li><strong>UE-Specific Search Space (USS):</strong> Configured per-UE via RRC signaling, typically used for dedicated data scheduling. The candidate locations are derived from the UE's C-RNTI, making each UE's search space unique and reducing collisions.</li>
+    </ul>
+
+    <p>The gNB configures each search space with a periodicity and offset (how often and when the UE monitors it), a CORESET association, and a set of aggregation levels with corresponding numbers of candidates. For example, a search space might specify: "Monitor CORESET 1, every slot, with 6 candidates at AL 1, 6 at AL 2, 2 at AL 4, 2 at AL 8." The UE then performs <span class="key-term">blind decoding</span> — attempting to decode a DCI at each candidate location, checking whether the CRC passes (Takeda et al., 2020).</p>
+
+    <div class="callout">
+      <div class="callout-label">Think About It</div>
+      <p>If a UE monitors two search spaces — one with 6 candidates at each of ALs 1, 2, 4, 8 (total: 24 candidates) — how many blind decode attempts must it perform per slot? Now imagine it also monitors two DCI formats at each location. The number doubles. The 3GPP specification limits a UE to 44 blind decodes per slot at 15 kHz SCS. Why is this limit necessary, and what happens if too many UEs are scheduled simultaneously?</p>
+    </div>
+
+    <p>This blind decode budget is a hard physical constraint. Hamidi-Sepehr et al. (2021) showed analytically that CORESET dimensioning, aggregation level distribution, and the number of simultaneously scheduled UEs interact to produce a <span class="key-term">PDCCH blocking probability</span> — the chance that the scheduler cannot fit all needed DCI messages into the CORESET. Too small a CORESET, too many UEs, or too many high-aggregation-level allocations, and scheduling capacity collapses.</p>
+
+    <hr class="section-divider">
+
+    <h2>RNTI Scrambling: Addressing at the Physical Layer</h2>
+
+    <p>Here is a beautiful design detail: how does a UE know that a particular DCI is meant for <em>it</em>? NR does not include an explicit UE identifier field in the DCI payload. Instead, the DCI's CRC (16 bits) is <span class="key-term">XOR-scrambled</span> with the intended UE's <span class="key-term">Radio Network Temporary Identifier (RNTI)</span>. When the UE attempts to decode a DCI candidate, it computes the CRC over the decoded payload and XORs it with its own RNTI. If the result is zero — CRC pass — the DCI was intended for this UE. If not — CRC fail — it was someone else's message, or there was no DCI there at all (Takeda et al., 2020).</p>
+
+    <p>Different RNTI values correspond to different purposes:</p>
+
+    <ul>
+      <li><span class="key-term">C-RNTI</span> (Cell RNTI): Assigned during RRC connection setup (Chapter 8). Used for all dedicated UL/DL scheduling. This is the UE's "name" for scheduling purposes.</li>
+      <li><span class="key-term">SI-RNTI</span>: Fixed value (0xFFFF). Used for scheduling SIB transmissions on PDSCH. All UEs can decode these.</li>
+      <li><span class="key-term">RA-RNTI</span>: Derived from the PRACH occasion (Chapter 7). Used for the Random Access Response (Msg2).</li>
+      <li><span class="key-term">P-RNTI</span>: Fixed value (0xFFFE). Used for paging messages.</li>
+      <li><span class="key-term">TC-RNTI</span>: Temporary C-RNTI assigned during contention-based random access, replaced by C-RNTI upon contention resolution.</li>
+    </ul>
+
+    <p>This RNTI-based addressing is both elegant and efficient: it adds zero overhead to the DCI payload, uses bits that are already present for error detection, and provides implicit authentication — only the UE with the matching RNTI will accept the message.</p>
+
+    <hr class="section-divider">
+
+    <h2>DCI Formats: The Scheduler's Vocabulary</h2>
+
+    <p>The <span class="key-term">Downlink Control Information (DCI)</span> is the actual message carried on PDCCH. NR defines multiple DCI formats, each serving a different scheduling purpose. The two most important pairs are:</p>
+
+    <h3>Downlink Scheduling: DCI Formats 1_0 and 1_1</h3>
+
+    <p><span class="key-term">DCI Format 1_0</span> is the "fallback" downlink assignment, with a compact and fixed-size payload. It schedules PDSCH transmission using Type 1 resource allocation (contiguous RBs only) and carries essential fields: frequency-domain resource assignment, time-domain resource assignment index (pointing into a TDRA table), modulation and coding scheme (MCS, 5 bits selecting from a table of 32 entries), HARQ process number, new data indicator (NDI), redundancy version, and PUCCH resource indicator for HARQ-ACK feedback.</p>
+
+    <p><span class="key-term">DCI Format 1_1</span> is the "full-featured" downlink assignment, supporting both Type 0 and Type 1 resource allocation, carrier indicator (for carrier aggregation), BWP indicator (for bandwidth part switching), antenna port and layer indicators (for MIMO), and additional fields for advanced features. It is larger and more flexible, configured via RRC signaling (Dahlman et al., 2021).</p>
+
+    <h3>Uplink Scheduling: DCI Formats 0_0 and 0_1</h3>
+
+    <p><span class="key-term">DCI Format 0_0</span> is the fallback uplink grant — compact, Type 1 allocation only, scheduling a PUSCH transmission. <span class="key-term">DCI Format 0_1</span> is the full-featured uplink grant with codebook-based or non-codebook-based MIMO, BWP switching, and both allocation types.</p>
+
+    <p>A critical design constraint: DCI Formats 0_0 and 1_0 are defined to always have the <em>same payload size</em>. This means the UE can attempt a single blind decode at each candidate location and determine from a 1-bit format identifier field whether the decoded message is an uplink grant or a downlink assignment — halving the blind decode budget compared to requiring separate decodes (Takeda et al., 2020).</p>
+
+    <div class="callout">
+      <div class="callout-label">Think About It</div>
+      <p>Why would the 3GPP standards designers require DCI Formats 0_0 and 1_0 to have identical payload sizes? Consider the blind decoding budget: if a UE had to try decoding both formats separately at each candidate location, what would happen to the number of blind decode attempts?</p>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>Resource Allocation: Painting the Grid</h2>
+
+    <h3>Frequency Domain: Type 0 vs. Type 1</h3>
+
+    <p>In <span class="key-term">Type 0 resource allocation</span>, the DCI carries a bitmap where each bit corresponds to a Resource Block Group (RBG) — a group of consecutive RBs. The bitmap allows non-contiguous allocation: the scheduler can cherry-pick the best RBGs across the bandwidth, exploiting frequency-selective fading. However, the bitmap grows with bandwidth, consuming DCI payload bits.</p>
+
+    <p>In <span class="key-term">Type 1 resource allocation</span>, the DCI specifies a starting RB position and a length, encoded as a single <span class="key-term">Resource Indication Value (RIV)</span>. This is compact but restricts the allocation to contiguous RBs. The RIV cleverly encodes both start and length into a single integer using a combinatorial formula, minimizing bit usage (Dahlman et al., 2021).</p>
+
+    <h3>Time Domain: TDRA Tables</h3>
+
+    <p>The time-domain resource assignment is specified indirectly: the DCI carries a small index (typically 4 bits) that points into a <span class="key-term">Time Domain Resource Allocation (TDRA) table</span>. Each entry in this table specifies a slot offset (K0 for downlink, K2 for uplink), the starting OFDM symbol within the slot, and the number of symbols allocated. The default tables are defined in the 3GPP specifications and referenced from SIB1; the gNB can override them with RRC-configured tables for finer control.</p>
+
+    <hr class="section-divider">
+
+    <h2>Bandwidth Parts: The Scheduling Zoom Lens</h2>
+
+    <p>Recall from Chapter 2 that NR channel bandwidths can reach 100 MHz (sub-6 GHz) or 400 MHz (mmWave). Requiring every UE to process the full bandwidth continuously would be a power consumption disaster for battery-limited devices. This is where <span class="key-term">Bandwidth Parts (BWPs)</span> become a scheduling tool (Lin et al., 2021).</p>
+
+    <p>The gNB can configure up to four BWPs per UE per carrier, but only one is <em>active</em> at any time. A typical configuration might include:</p>
+
+    <ul>
+      <li>A <strong>narrow BWP</strong> (e.g., 20 MHz) used as the default for monitoring PDCCH during light traffic — the UE's RF front-end operates at reduced bandwidth, saving power.</li>
+      <li>A <strong>wide BWP</strong> (e.g., 100 MHz) activated when throughput demands increase — the UE switches to full processing bandwidth for maximum data rate.</li>
+    </ul>
+
+    <p>BWP switching is triggered by several mechanisms. The scheduler can command an immediate switch via the BWP indicator field in DCI Formats 0_1 or 1_1. Alternatively, a <span class="key-term">BWP inactivity timer</span> can automatically revert the UE from the wide BWP to the narrow default BWP after a period of inactivity — a mechanism Abinader and Marcano (2019) showed provides significant power savings under bursty traffic, at the cost of a small switching delay (typically 1–2 slots) when data resumes.</p>
+
+    <p>The scheduler thus has a zoom lens: it can widen a UE's view when data demands it, and narrow it when silence settles. This dynamic adaptation is invisible to the application layer but profoundly affects both UE battery life and system throughput (Lin et al., 2021).</p>
+
+    <hr class="section-divider">
+
+    <h2>Slot-Based and Mini-Slot Scheduling: Time Granularity</h2>
+
+    <p>Standard NR scheduling operates at the <span class="key-term">slot</span> level — 14 OFDM symbols at the configured subcarrier spacing (1 ms at 15 kHz SCS, 0.5 ms at 30 kHz). For enhanced Mobile Broadband (eMBB) traffic, slot-based scheduling provides a good balance between overhead and flexibility. But for <span class="key-term">Ultra-Reliable Low-Latency Communication (URLLC)</span>, waiting for the next slot boundary is too slow.</p>
+
+    <p>NR introduces <span class="key-term">mini-slot scheduling</span>, where transmissions can start at any OFDM symbol and span as few as 2 symbols (for PDSCH) or 1 symbol (for PUSCH). This slashes the alignment latency — a URLLC packet arriving mid-slot can be scheduled immediately on the next available mini-slot, rather than waiting for the next slot boundary (Haque et al., 2022).</p>
+
+    <h3>The Preemption Problem</h3>
+
+    <p>But here is the tension: if a slot is already allocated to an eMBB UE, and an urgent URLLC packet arrives mid-slot, what happens? NR's solution is <span class="key-term">preemption</span>. The gNB can puncture a portion of the ongoing eMBB transmission — simply overwriting some of its resource elements with the URLLC mini-slot transmission. The eMBB UE is not told in advance; it discovers the punctured resources through a <span class="key-term">DCI Format 2_1</span> preemption indication sent in a subsequent slot, allowing it to adjust its HARQ decoding and avoid corrupted soft bits (Yang et al., 2020).</p>
+
+    <p>De Veciana et al. (2018) provided foundational theoretical analysis of this approach, proving that under certain conditions, optimal URLLC placement can be made independent of eMBB channel states, which simplifies the scheduler's real-time computation. Their work provided queueing-theoretic justification for the puncturing approach adopted in 3GPP Release 15.</p>
+
+    <div class="callout">
+      <div class="callout-label">Think About It</div>
+      <p>Preemption improves URLLC latency, but the eMBB UE whose resources were punctured may experience a failed HARQ decode and need a retransmission. How might the scheduler compensate the eMBB UE? Consider the role of HARQ feedback and the scheduler's memory of past allocations.</p>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>The Complete Scheduling Chain</h2>
+
+    <p>Let us now trace the entire downlink scheduling chain, end to end, to solidify every concept:</p>
+
+    <ol>
+      <li><strong>Decision:</strong> The gNB scheduler examines UE buffer status reports, channel quality indicators (CQI), QoS flow requirements, and fairness metrics. It decides to schedule UE #42 for downlink data on specific time-frequency resources with a specific MCS.</li>
+      <li><strong>DCI Construction:</strong> The scheduler constructs a DCI Format 1_1 (or 1_0) containing the resource allocation (Type 0 bitmap or Type 1 RIV), TDRA index, MCS index, HARQ process number, NDI bit, redundancy version, and other fields.</li>
+      <li><strong>CRC and RNTI Scrambling:</strong> A 16-bit CRC is appended to the DCI payload, then XOR-scrambled with UE #42's C-RNTI.</li>
+      <li><strong>PDCCH Encoding:</strong> The scrambled DCI is channel-coded (polar code), rate-matched to the appropriate aggregation level, and mapped onto CCEs within the CORESET configured for this UE's search space.</li>
+      <li><strong>UE Monitoring:</strong> UE #42, monitoring its configured search space, performs blind decoding at each candidate location and aggregation level. At the correct location, the CRC check passes — the DCI is accepted.</li>
+      <li><strong>PDSCH Reception:</strong> UE #42 reads the DCI fields, tunes to the indicated resource blocks and symbols, applies the indicated MCS for demodulation, and decodes the PDSCH data.</li>
+      <li><strong>HARQ Feedback:</strong> UE #42 sends ACK/NACK on PUCCH at the resource indicated in the DCI, closing the loop.</li>
+    </ol>
+
+    <p>For uplink scheduling, the chain is analogous: DCI Format 0_0/0_1 carries an uplink grant, the UE transmits PUSCH at the indicated resources, and the gNB decodes and (if needed) requests retransmission.</p>
+
+    <p>This entire cycle — decision, encoding, blind decode, data transfer, feedback — happens thousands of times per second across all active UEs. It is the heartbeat of the 5G air interface.</p>
+
+    <hr class="section-divider">
+
+    <h2>Interactive: Live Scheduling Grid Simulator</h2>
+
+    <div class="widget-container" id="widget-scheduler">
+      <div style="margin-bottom: 1rem;">
+        <label style="display:inline-block;margin-right:1rem;">Algorithm:
+          <select id="sched-algo">
+            <option value="rr">Round Robin</option>
+            <option value="pf">Proportional Fair</option>
+            <option value="mt">Max Throughput</option>
+          </select>
+        </label>
+        <label style="display:inline-block;margin-right:1rem;">Alloc Type:
+          <select id="sched-alloc-type">
+            <option value="type1">Type 1 (Contiguous)</option>
+            <option value="type0">Type 0 (Bitmap)</option>
+          </select>
+        </label>
+        <button id="sched-run">▶ Run Slot</button>
+        <button id="sched-auto" style="margin-left:0.3rem;">⏩ Auto</button>
+        <button id="sched-reset" style="margin-left:0.3rem;">↺ Reset</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.75rem;">
+        <div style="flex:1;min-width:150px;" id="sched-ue-controls"></div>
+      </div>
+      <canvas id="sched-canvas" style="width:100%;border-radius:8px;background:var(--elevated);cursor:pointer;"></canvas>
+      <div id="sched-dci-info" style="margin-top:0.75rem;font-size:0.85rem;color:var(--text-secondary);min-height:2em;"></div>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>Interactive: PDCCH Blind Decode Challenge</h2>
+
+    <div class="widget-container" id="widget-blind-decode">
+      <p style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:1rem;">A DCI message is hidden somewhere in the CORESET below, scrambled with one UE's RNTI. Select an aggregation level, then click candidate locations to attempt blind decoding. Can you find the DCI with the fewest attempts?</p>
+      <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;margin-bottom:1rem;">
+        <label>Aggregation Level:
+          <select id="bd-al">
+            <option value="1">AL 1 (1 CCE)</option>
+            <option value="2">AL 2 (2 CCEs)</option>
+            <option value="4">AL 4 (4 CCEs)</option>
+            <option value="8">AL 8 (8 CCEs)</option>
+          </select>
+        </label>
+        <label>RNTI Type:
+          <select id="bd-rnti-type">
+            <option value="c-rnti">C-RNTI (0x003F)</option>
+            <option value="si-rnti">SI-RNTI (0xFFFF)</option>
+            <option value="ra-rnti">RA-RNTI (0x0011)</option>
+          </select>
+        </label>
+        <button id="bd-new-game">New Challenge</button>
+      </div>
+      <div id="bd-grid" style="display:grid;gap:3px;margin-bottom:1rem;"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:1.5rem;font-size:0.88rem;">
+        <div>Attempts: <strong id="bd-attempts">0</strong> / <span id="bd-max-attempts">44</span></div>
+        <div>Status: <strong id="bd-status" style="color:var(--text-secondary);">Searching…</strong></div>
+      </div>
+      <div id="bd-rnti-panel" style="margin-top:1rem;padding:0.75rem;background:var(--elevated);border-radius:6px;font-size:0.85rem;color:var(--text-secondary);display:none;"></div>
+    </div>
+
+    <hr class="section-divider">
+
+    <div class="takeaways">
+      <h2>Key Takeaways</h2>
+      <ul>
+        <li>The gNB scheduler is the most performance-critical component in NR, making per-slot decisions that determine every UE's resource allocation, modulation, and beam direction.</li>
+        <li>PDCCH carries DCI messages within CORESETs — regions of the resource grid configured for control signaling. UEs monitor specific search spaces (Common or UE-Specific) and perform blind decoding to find their DCI.</li>
+        <li>RNTI-based CRC scrambling enables implicit addressing: only the intended UE's CRC check passes, with zero overhead added to the DCI payload.</li>
+        <li>DCI formats form a taxonomy: 0_0/0_1 for uplink grants (PUSCH), 1_0/1_1 for downlink assignments (PDSCH), with fallback formats (0_0/1_0) sharing identical payload sizes to halve blind decode attempts.</li>
+        <li>Frequency-domain resource allocation uses Type 0 (RBG bitmap, non-contiguous) or Type 1 (RIV, contiguous), while time-domain allocation references TDRA tables.</li>
+        <li>Bandwidth part switching dynamically adapts the UE's active bandwidth — narrow for power saving, wide for throughput — triggered by DCI, RRC, or inactivity timers.</li>
+        <li>Mini-slot scheduling enables sub-slot latency for URLLC traffic, with preemption (puncturing) allowing URLLC to override ongoing eMBB transmissions, managed through DCI Format 2_1 preemption indications.</li>
+      </ul>
+    </div>
+
+    <div class="looking-ahead">
+      <h3>Looking Ahead</h3>
+      <p>The scheduler has spoken and the UE has decoded its instructions — but how does the UE report back? In Chapter 10, we examine the uplink feedback mechanisms that close the scheduling loop: HARQ ACK/NACK on PUCCH, Channel State Information (CSI) reporting, buffer status reports, and power headroom reports. These uplink signals are the scheduler's sensory inputs — without them, it would be conducting an orchestra while wearing a blindfold.</p>
+    </div>
+
+    <div class="references">
+      <h2>References</h2>
+      <p>Abinader, F. M., & Marcano, N. H. S. (2019). Impact of bandwidth part (BWP) switching on 5G NR system performance. <em>2019 IEEE 90th Vehicular Technology Conference (VTC2019-Fall)</em>, 1–5. <a href="https://doi.org/10.1109/VTCFall.2019.8891222">https://doi.org/10.1109/VTCFall.2019.8891222</a></p>
+      <p>Dahlman, E., Parkvall, S., & Sköld, J. (2021). <em>5G NR: The next generation wireless access technology</em> (2nd ed.). Academic Press. <a href="https://www.elsevier.com/books/5g-nr-the-next-generation-wireless-access-technology/dahlman/978-0-12-822320-8">https://www.elsevier.com/books/5g-nr-the-next-generation-wireless-access-technology/dahlman/978-0-12-822320-8</a></p>
+      <p>de Veciana, G., Anand, A., & Shakkottai, S. (2018). Joint scheduling of URLLC and eMBB traffic in 5G wireless networks. <em>IEEE INFOCOM 2018 – IEEE Conference on Computer Communications</em>, 1970–1978. <a href="https://doi.org/10.1109/INFOCOM.2018.8486270">https://doi.org/10.1109/INFOCOM.2018.8486270</a></p>
+      <p>Hamidi-Sepehr, F., Xiao, Y., Banihashem, A., Yilmaz, O., Roh, J., & Cheng, J.-F. (2021). Blocking probability analysis for 5G New Radio (NR) physical downlink control channel. <a href="https://arxiv.org/abs/2010.08829">https://arxiv.org/abs/2010.08829</a></p>
+      <p>Haque, M. E., Butt, M. M., Ahmad, A., Imran, A., & Imran, M. A. (2022). A survey of scheduling in 5G URLLC and outlook for emerging 6G systems. <em>IEEE Access</em>. <a href="https://eprints.gla.ac.uk/296781/1/296781.pdf">https://eprints.gla.ac.uk/296781/1/296781.pdf</a></p>
+      <p>Lin, X., Yu, D., & Wiemann, H. (2021). A primer on bandwidth parts in 5G New Radio. In <em>5G and beyond</em> (pp. 265–282). Springer. <a href="https://doi.org/10.1007/978-3-030-58197-8_12">https://doi.org/10.1007/978-3-030-58197-8_12</a></p>
+      <p>Takeda, K., Xu, H., Kim, T., Schober, K., & Lin, X. (2020). Understanding the heart of the 5G air interface: An overview of physical downlink control channel for 5G New Radio. <em>IEEE Communications Standards Magazine</em>, <em>4</em>(3), 22–29. <a href="https://doi.org/10.1109/MCOMSTD.001.1900048">https://doi.org/10.1109/MCOMSTD.001.1900048</a></p>
+      <p>Yang, W., Li, C.-P., Fakoorian, A., Hosseini, K., & Chen, W. (2020). Dynamic URLLC and eMBB multiplexing design in 5G New Radio. <em>2020 IEEE 17th Annual Consumer Communications & Networking Conference (CCNC)</em>, 1–6. <a href="https://doi.org/10.1109/CCNC46108.2020.9045687">https://doi.org/10.1109/CCNC46108.2020.9045687</a></p>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById('progress-bar').style.width = pct + '%';
+    });
+  </script>
+
+  <!-- Widget 1: Live Scheduling Grid Simulator -->
+  <script>
+  (function() {
+    try {
+      var root = document.getElementById('widget-scheduler');
+      var canvas = document.getElementById('sched-canvas');
+      var ctx = canvas.getContext('2d');
+      var dciInfo = document.getElementById('sched-dci-info');
+      var algoSel = document.getElementById('sched-algo');
+      var allocSel = document.getElementById('sched-alloc-type');
+      var runBtn = document.getElementById('sched-run');
+      var autoBtn = document.getElementById('sched-auto');
+      var resetBtn = document.getElementById('sched-reset');
+      var ueCtrl = document.getElementById('sched-ue-controls');
+
+      var SLOTS = 10;
+      var RBS = 12;
+      var CORESET_ROWS = 2;
+      var ueColors = ['#8b5cf6','#22c55e','#f59e0b','#ef4444'];
+      var ueNames = ['UE A','UE B','UE C','UE D'];
+      var ues = [];
+      var grid = []; // [slot][rb] = ueIndex or -1
+      var dciGrid = []; // [slot][coresetRow] = {ueIdx, ...} or null
+      var currentSlot = 0;
+      var autoInterval = null;
+      var throughputs = [0,0,0,0];
+
+      function initUEs() {
+        ueCtrl.innerHTML = '';
+        ues = [];
+        for (var i = 0; i < 4; i++) {
+          var d = document.createElement('div');
+          d.style.cssText = 'display:inline-flex;align-items:center;gap:0.3rem;margin-right:1rem;margin-bottom:0.5rem;';
+          var cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = i < 3;
+          cb.dataset.idx = i;
+          cb.style.accentColor = ueColors[i];
+          var lbl = document.createElement('span');
+          lbl.textContent = ueNames[i];
+          lbl.style.cssText = 'color:' + ueColors[i] + ';font-weight:600;font-size:0.85rem;';
+          var sl = document.createElement('input');
+          sl.type = 'range'; sl.min = '1'; sl.max = '10'; sl.value = '' + (10 - i * 2);
+          sl.style.width = '70px';
+          sl.dataset.idx = i;
+          sl.title = 'CQI';
+          var cqlbl = document.createElement('span');
+          cqlbl.style.cssText = 'font-size:0.75rem;color:var(--text-muted);min-width:38px;';
+          cqlbl.textContent = 'CQI:' + sl.value;
+          sl.addEventListener('input', (function(cq, idx) { return function() { cq.textContent = 'CQI:' + this.value; ues[idx].cqi = parseInt(this.value); }; })(cqlbl, i));
+          d.appendChild(cb);
+          d.appendChild(lbl);
+          d.appendChild(sl);
+          d.appendChild(cqlbl);
+          ueCtrl.appendChild(d);
+          ues.push({ active: cb.checked, cqi: parseInt(sl.value), cb: cb });
+          cb.addEventListener('change', (function(idx) { return function() { ues[idx].active = this.checked; }; })(i));
+        }
+      }
+
+      function resetGrid() {
+        grid = [];
+        dciGrid = [];
+        for (var s = 0; s < SLOTS; s++) {
+          grid[s] = [];
+          dciGrid[s] = [];
+          for (var r = 0; r < RBS; r++) grid[s][r] = -1;
+          for (var c = 0; c < CORESET_ROWS; c++) dciGrid[s][c] = null;
+        }
+        currentSlot = 0;
+        throughputs = [0,0,0,0];
+        dciInfo.textContent = 'Click ▶ Run Slot or ⏩ Auto to begin scheduling. Click any colored block to see DCI details.';
+        draw();
+      }
+
+      function getActiveUEs() {
+        var a = [];
+        for (var i = 0; i < 4; i++) if (ues[i].active) a.push(i);
+        return a;
+      }
+
+      function scheduleSlot() {
+        if (currentSlot >= SLOTS) { currentSlot = 0; resetGrid(); }
+        var s = currentSlot;
+        var active = getActiveUEs();
+        if (active.length === 0) { currentSlot++; draw(); return; }
+
+        var algo = algoSel.value;
+        var allocType = allocSel.value;
+        var dataRBs = RBS - CORESET_ROWS;
+        var allocs = [];
+
+        if (algo === 'rr') {
+          var perUE = Math.floor(dataRBs / active.length);
+          var rem = dataRBs - perUE * active.length;
+          var startRB = CORESET_ROWS;
+          for (var i = 0; i < active.length; i++) {
+            var n = perUE + (i < rem ? 1 : 0);
+            allocs.push({ ue: active[i], start: startRB, count: n });
+            startRB += n;
+          }
+        } else if (algo === 'mt') {
+          var best = active[0];
+          for (var i = 1; i < active.length; i++) {
+            if (ues[active[i]].cqi > ues[best].cqi) best = active[i];
+          }
+          allocs.push({ ue: best, start: CORESET_ROWS, count: dataRBs });
+        } else {
+          // Proportional fair
+          var scores = active.map(function(idx) {
+            var avg = throughputs[idx] / Math.max(1, currentSlot) + 0.1;
+            return { idx: idx, score: ues[idx].cqi / avg };
+          });
+          scores.sort(function(a, b) { return b.score - a.score; });
+          var total = scores.reduce(function(s, x) { return s + x.score; }, 0);
+          var startRB = CORESET_ROWS;
+          for (var i = 0; i < scores.length; i++) {
+            var frac = scores[i].score / total;
+            var n = Math.max(1, Math.round(frac * dataRBs));
+            if (startRB + n > RBS) n = RBS - startRB;
+            if (n <= 0) continue;
+            allocs.push({ ue: scores[i].idx, start: startRB, count: n });
+            startRB += n;
+          }
+        }
+
+        // Apply allocations
+        for (var a = 0; a < allocs.length; a++) {
+          var al = allocs[a];
+          for (var r = al.start; r < al.start + al.count && r < RBS; r++) {
+            grid[s][r] = al.ue;
+          }
+          throughputs[al.ue] += al.count * ues[al.ue].cqi;
+          // Place DCI in CORESET
+          var cRow = a % CORESET_ROWS;
+          var mcsTable = [0,2,4,6,9,11,14,17,20,23,27];
+          dciGrid[s][cRow] = {
+            ueIdx: al.ue,
+            format: '1_1',
+            mcs: mcsTable[Math.min(ues[al.ue].cqi, mcsTable.length - 1)],
+            harq: s % 8,
+            ndi: 1,
+            startRB: al.start - CORESET_ROWS,
+            numRBs: al.count,
+            allocType: allocType
+          };
+        }
+
+        currentSlot++;
+        draw();
+      }
+
+      function resize() {
+        var w = canvas.parentElement.clientWidth - 0;
+        var ratio = window.devicePixelRatio || 1;
+        canvas.width = w * ratio;
+        canvas.height = (w * 0.55) * ratio;
+        canvas.style.height = (w * 0.55) + 'px';
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      }
+
+      function draw() {
+        resize();
+        var w = canvas.width / (window.devicePixelRatio || 1);
+        var h = canvas.height / (window.devicePixelRatio || 1);
+        ctx.clearRect(0, 0, w, h);
+
+        var margin = { l: 55, r: 10, t: 25, b: 30 };
+        var gw = w - margin.l - margin.r;
+        var gh = h - margin.t - margin.b;
+        var cellW = gw / SLOTS;
+        var cellH = gh / RBS;
+
+        // Axis labels
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '11px sans-serif';
+        ctx.textAlign = 'center';
+        for (var s = 0; s < SLOTS; s++) {
+          ctx.fillText('Slot ' + s, margin.l + s * cellW + cellW / 2, h - 8);
+        }
+        ctx.textAlign = 'right';
+        for (var r = 0; r < RBS; r++) {
+          var label = r < CORESET_ROWS ? 'CORESET' : 'RB ' + (r - CORESET_ROWS);
+          ctx.fillStyle = r < CORESET_ROWS ? '#a78bfa' : '#94a3b8';
+          ctx.fillText(label, margin.l - 5, margin.t + r * cellH + cellH / 2 + 4);
+        }
+        ctx.fillStyle = '#94a3b8';
+        ctx.textAlign = 'center';
+        ctx.fillText('Frequency ↑', 22, margin.t + gh / 2);
+        ctx.fillText('Time →', margin.l + gw / 2, h - 0);
+
+        // Draw cells
+        for (var s = 0; s < SLOTS; s++) {
+          for (var r = 0; r < RBS; r++) {
+            var x = margin.l + s * cellW;
+            var y = margin.t + r * cellH;
+            if (r < CORESET_ROWS) {
+              var dci = dciGrid[s] && dciGrid[s][r];
+              if (dci) {
+                ctx.fillStyle = ueColors[dci.ueIdx] + '99';
+                ctx.fillRect(x + 1, y + 1, cellW - 2, cellH - 2);
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 9px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('DCI', x + cellW / 2, y + cellH / 2 + 3);
+              } else {
+                ctx.fillStyle = '#a78bfa15';
+                ctx.fillRect(x + 1, y + 1, cellW - 2, cellH - 2);
+              }
+            } else {
+              var ueIdx = grid[s][r];
+              if (ueIdx >= 0) {
+                ctx.fillStyle = ueColors[ueIdx] + 'cc';
+                ctx.fillRect(x + 1, y + 1, cellW - 2, cellH - 2);
+              } else {
+                ctx.fillStyle = '#252540';
+                ctx.fillRect(x + 1, y + 1, cellW - 2, cellH - 2);
+              }
+            }
+            // Grid lines
+            ctx.strokeStyle = '#8b5cf615';
+            ctx.strokeRect(x + 1, y + 1, cellW - 2, cellH - 2);
+          }
+          // Current slot indicator
+          if (s === currentSlot && currentSlot < SLOTS) {
+            ctx.strokeStyle = '#f59e0b88';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(margin.l + s * cellW, margin.t, cellW, gh);
+            ctx.lineWidth = 1;
+          }
+        }
+
+        // CORESET separator
+        ctx.strokeStyle = '#a78bfa55';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        var sepY = margin.t + CORESET_ROWS * cellH;
+        ctx.beginPath();
+        ctx.moveTo(margin.l, sepY);
+        ctx.lineTo(margin.l + gw, sepY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.lineWidth = 1;
+      }
+
+      canvas.addEventListener('click', function(e) {
+        var rect = canvas.getBoundingClientRect();
+        var ratio = window.devicePixelRatio || 1;
+        var w = canvas.width / ratio;
+        var h = canvas.height / ratio;
+        var mx = e.clientX - rect.left;
+        var my = e.clientY - rect.top;
+
+        var margin = { l: 55, r: 10, t: 25, b: 30 };
+        var gw = w - margin.l - margin.r;
+        var gh = h - margin.t - margin.b;
+        var cellW = gw / SLOTS;
+        var cellH = gh / RBS;
+
+        var s = Math.floor((mx - margin.l) / cellW);
+        var r = Math.floor((my - margin.t) / cellH);
+
+        if (s < 0 || s >= SLOTS || r < 0 || r >= RBS) return;
+
+        if (r < CORESET_ROWS && dciGrid[s] && dciGrid[s][r]) {
+          var d = dciGrid[s][r];
+          var allocStr = d.allocType === 'type0'
+            ? 'Type 0 Bitmap: ' + Array.from({length:10}, function(_,i) { return i >= d.startRB && i < d.startRB + d.numRBs ? '1' : '0'; }).join('')
+            : 'Type 1 Contiguous: RIV=' + ((d.numRBs < 6 ? (10 * (d.numRBs - 1) + d.startRB) : (10 * (10 - d.numRBs + 1) + (10 - 1 - d.startRB))));
+          dciInfo.innerHTML = '<span style="color:' + ueColors[d.ueIdx] + ';font-weight:700;">● ' + ueNames[d.ueIdx] + '</span> — ' +
+            'DCI Format ' + d.format + ' | ' + allocStr +
+            ' | MCS Index: ' + d.mcs +
+            ' | HARQ Process: ' + d.harq +
+            ' | NDI: ' + d.ndi +
+            ' | RBs: ' + d.startRB + '–' + (d.startRB + d.numRBs - 1);
+        } else if (r >= CORESET_ROWS && grid[s][r] >= 0) {
+          var u = grid[s][r];
+          dciInfo.innerHTML = '<span style="color:' + ueColors[u] + ';font-weight:700;">● ' + ueNames[u] + '</span> — PDSCH data at Slot ' + s + ', RB ' + (r - CORESET_ROWS) + ' | CQI: ' + ues[u].cqi;
+        } else {
+          dciInfo.textContent = 'Empty resource element at Slot ' + s + ', RB ' + (r < CORESET_ROWS ? 'CORESET row ' + r : (r - CORESET_ROWS));
+        }
+      });
+
+      runBtn.addEventListener('click', function() { scheduleSlot(); });
+      autoBtn.addEventListener('click', function() {
+        if (autoInterval) { clearInterval(autoInterval); autoInterval = null; autoBtn.textContent = '⏩ Auto'; return; }
+        autoBtn.textContent = '⏸ Pause';
+        autoInterval = setInterval(function() {
+          scheduleSlot();
+          if (currentSlot >= SLOTS) { clearInterval(autoInterval); autoInterval = null; autoBtn.textContent = '⏩ Auto'; }
+        }, 600);
+      });
+      resetBtn.addEventListener('click', function() {
+        if (autoInterval) { clearInterval(autoInterval); autoInterval = null; autoBtn.textContent = '⏩ Auto'; }
+        resetGrid();
+      });
+
+      initUEs();
+      resetGrid();
+      window.addEventListener('resize', draw);
+    } catch(e) {
+      document.getElementById('widget-scheduler').innerHTML = '<p style="color:var(--text-secondary);">Interactive scheduler widget could not load. Error: ' + e.message + '</p>';
+    }
+  })();
+  </script>
+
+  <!-- Widget 2: PDCCH Blind Decode Challenge -->
+  <script>
+  (function() {
+    try {
+      var root = document.getElementById('widget-blind-decode');
+      var gridEl = document.getElementById('bd-grid');
+      var alSel = document.getElementById('bd-al');
+      var rntiSel = document.getElementById('bd-rnti-type');
+      var newBtn = document.getElementById('bd-new-game');
+      var attemptsEl = document.getElementById('bd-attempts');
+      var maxAttemptsEl = document.getElementById('bd-max-attempts');
+      var statusEl = document.getElementById('bd-status');
+      var rntiPanel = document.getElementById('bd-rnti-panel');
+
+      var TOTAL_CCES = 16;
+      var attempts = 0;
+      var found = false;
+      var dciAL = 2;
+      var dciStart = 0;
+      var dciRNTI = '';
+      var triedLocations = {}; // key: "al-start"
+
+      var rntiValues = {
+        'c-rnti': { val: '0x003F', desc: 'C-RNTI: Dedicated scheduling for this UE (assigned during RRC setup)' },
+        'si-rnti': { val: '0xFFFF', desc: 'SI-RNTI: System information — all UEs decode this' },
+        'ra-rnti': { val: '0x0011', desc: 'RA-RNTI: Random Access Response (derived from PRACH occasion)' }
+      };
+
+      function initGame() {
+        attempts = 0;
+        found = false;
+        triedLocations = {};
+        attemptsEl.textContent = '0';
+        statusEl.textContent = 'Searching…';
+        statusEl.style.color = 'var(--text-secondary)';
+        rntiPanel.style.display = 'none';
+
+        // Random DCI placement
+        var alOptions = [1, 2, 4, 8];
+        dciAL = alOptions[Math.floor(Math.random() * alOptions.length)];
+        var maxStart = TOTAL_CCES - dciAL;
+        dciStart = Math.floor(Math.random() * (maxStart / dciAL + 1)) * dciAL;
+        if (dciStart > maxStart) dciStart = maxStart;
+
+        var rntiKeys = Object.keys(rntiValues);
+        dciRNTI = rntiKeys[Math.floor(Math.random() * rntiKeys.length)];
+
+        renderGrid();
+      }
+
+      function getCandidates(al) {
+        var candidates = [];
+        for (var s = 0; s <= TOTAL_CCES - al; s += al) {
+          candidates.push(s);
+        }
+        return candidates;
+      }
+
+      function renderGrid() {
+        var currentAL = parseInt(alSel.value);
+        var candidates = getCandidates(currentAL);
+        gridEl.style.gridTemplateColumns = 'repeat(' + TOTAL_CCES + ', 1fr)';
+        gridEl.innerHTML = '';
+
+        // Header
+        for (var i = 0; i < TOTAL_CCES; i++) {
+          var hdr = document.createElement('div');
+          hdr.style.cssText = 'text-align:center;font-size:0.65rem;color:var(--text-muted);padding:2px;';
+          hdr.textContent = 'CCE' + i;
+          gridEl.appendChild(hdr);
+        }
+
+        // CCE cells - one row per candidate
+        candidates.forEach(function(start) {
+          for (var c = 0; c < TOTAL_CCES; c++) {
+            var cell = document.createElement('div');
+            var inCandidate = c >= start && c < start + currentAL;
+            var key = currentAL + '-' + start;
+            var tried = triedLocations[key];
+
+            cell.style.cssText = 'height:36px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:600;transition:all 0.15s;';
+
+            if (inCandidate) {
+              if (tried === 'pass') {
+                cell.style.background = '#22c55e44';
+                cell.style.border = '2px solid #22c55e';
+                cell.style.color = '#22c55e';
+                cell.textContent = '✓';
+              } else if (tried === 'fail') {
+                cell.style.background = '#ef444433';
+                cell.style.border = '2px solid #ef444488';
+                cell.style.color = '#ef4444';
+                cell.textContent = '✗';
+              } else {
+                cell.style.background = 'var(--accent)22';
+                cell.style.border = '2px solid var(--accent)';
+                cell.style.cursor = 'pointer';
+                cell.style.color = 'var(--accent-light)';
+                cell.textContent = '?';
+                cell.dataset.start = start;
+                cell.dataset.al = currentAL;
+                cell.addEventListener('click', function() {
+                  if (found) return;
+                  var s = parseInt(this.dataset.start);
+                  var a = parseInt(this.dataset.al);
+                  attemptDecode(a, s);
+                });
+              }
+            } else {
+              cell.style.background = 'var(--elevated)';
+              cell.style.border = '1px solid #8b5cf610';
+            }
+            gridEl.appendChild(cell);
+          }
+        });
+      }
+
+      function attemptDecode(al, start) {
+        var key = al + '-' + start;
+        if (triedLocations[key]) return;
+
+        attempts++;
+        attemptsEl.textContent = attempts;
+
+        // Check if this matches the hidden DCI
+        var match = (al === dciAL && start === dciStart);
+
+        if (match) {
+          // Also check RNTI
+          var selectedRNTI = rntiSel.value;
+          if (selectedRNTI === dciRNTI) {
+            triedLocations[key] = 'pass';
+            found = true;
+            statusEl.textContent = 'DCI Found! CRC pass with ' + rntiValues[dciRNTI].val;
+            statusEl.style.color = '#22c55e';
+            rntiPanel.style.display = 'block';
+            rntiPanel.innerHTML = '<strong style="color:var(--success);">✓ CRC Pass — RNTI Match!</strong><br>' +
+              'Hidden DCI: AL ' + dciAL + ', CCEs ' + dciStart + '–' + (dciStart + dciAL - 1) + '<br>' +
+              'RNTI: ' + rntiValues[dciRNTI].val + ' — ' + rntiValues[dciRNTI].desc + '<br><br>' +
+              '<span style="color:var(--text-muted);">The CRC of the decoded DCI was XOR-scrambled with ' + rntiValues[dciRNTI].val + '. ' +
+              'Your UE computed CRC ⊕ RNTI = 0x0000 → match! Only the UE with this RNTI gets a zero result; ' +
+              'all other UEs see a non-zero value and discard the message.</span><br>' +
+              'Blind decode attempts used: <strong>' + attempts + '</strong> (budget: 44 per slot at 15 kHz SCS)';
+          } else {
+            triedLocations[key] = 'fail';
+            statusEl.textContent = 'CRC fail — DCI found but RNTI mismatch! Try a different RNTI type.';
+            statusEl.style.color = '#f59e0b';
+            rntiPanel.style.display = 'block';
+            rntiPanel.innerHTML = '<strong style="color:var(--warm);">⚠ CRC Fail — RNTI Mismatch</strong><br>' +
+              'A DCI was detected at AL ' + al + ', CCE ' + start + ', but your RNTI (' + rntiValues[selectedRNTI].val + ') ' +
+              'did not unmask the CRC correctly. The hidden DCI uses a different RNTI type.<br>' +
+              '<span style="color:var(--text-muted);">CRC ⊕ ' + rntiValues[selectedRNTI].val + ' ≠ 0 → not for this UE identity. Try selecting a different RNTI type and clicking the same location again.</span>';
+            // Allow retry with different RNTI
+            delete triedLocations[key];
+            attempts--;
+            attemptsEl.textContent = attempts;
+          }
+        } else {
+          triedLocations[key] = 'fail';
+          statusEl.textContent = 'CRC fail at AL ' + al + ', CCE ' + start + '. Keep searching…';
+          statusEl.style.color = '#ef4444';
+        }
+
+        if (attempts >= 44 && !found) {
+          statusEl.textContent = 'Budget exhausted! 44 blind decode attempts used. The DCI was at AL ' + dciAL + ', CCE ' + dciStart + ' (' + rntiValues[dciRNTI].val + ')';
+          statusEl.style.color = '#ef4444';
+          found = true;
+          rntiPanel.style.display = 'block';
+          rntiPanel.innerHTML = '<strong style="color:#ef4444;">✗ Blind Decode Budget Exhausted</strong><br>' +
+            'The hidden DCI was at AL ' + dciAL + ', CCEs ' + dciStart + '–' + (dciStart + dciAL - 1) + ' with ' + rntiValues[dciRNTI].val + '.<br>' +
+            '<span style="color:var(--text-muted);">In a real UE, exceeding the blind decode budget means missed scheduling — the UE would not receive its data this slot. This is why CORESET sizing and search space configuration are critical design parameters.</span>';
+        }
+
+        renderGrid();
+      }
+
+      alSel.addEventListener('change', renderGrid);
+      newBtn.addEventListener('click', initGame);
+
+      initGame();
+    } catch(e) {
+      document.getElementById('widget-blind-decode').innerHTML = '<p style="color:var(--text-secondary);">Interactive blind decode widget could not load. Error: ' + e.message + '</p>';
+    }
+  })();
+  </script>
+</body>
+</html>

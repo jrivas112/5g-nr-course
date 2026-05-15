@@ -1,0 +1,412 @@
+{
+  "metadata": {
+    "chapterTitle": "The Invisible Handshake — Why Connecting to a Cell Tower Is Astonishingly Complex",
+    "weekNumber": 1,
+    "estimatedMinutes": 12
+  },
+  "questions": [
+    {
+      "type": "mcq",
+      "tier": "warmup",
+      "stem": "Which plane in the 5G NR architecture is responsible for signaling tasks such as connection setup, authentication, and mobility management — rather than carrying actual user data like video or web traffic?",
+      "options": [
+        "Control plane",
+        "User plane",
+        "Data plane",
+        "Management plane"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "The control plane handles all signaling and coordination: connection setup, security procedures, mobility (handovers), and session management. It is the 'brain' of the connection, making decisions so the user plane can carry the actual payload efficiently.",
+        "incorrect": "A common confusion is mixing up control plane and user plane. The user plane (sometimes called the data plane) carries your actual data — video frames, web pages, app traffic. The control plane is the signaling overlay that sets up, manages, and tears down those data-carrying connections."
+      },
+      "difficulty": 1,
+      "variants": [
+        {
+          "stem": "When your phone performs cryptographic identity verification and negotiates radio resources with the network before you can browse the web, which architectural plane handles these signaling procedures?",
+          "options": [
+            "Control plane",
+            "User plane",
+            "Transport plane",
+            "Application plane"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "Cryptographic identity verification and resource negotiation are classic control plane functions. The control plane orchestrates everything that must happen before (and during) a data session — authentication, security setup, bearer establishment, and mobility management.",
+            "incorrect": "These signaling tasks — authentication, resource negotiation, security setup — are control plane responsibilities. The user plane only comes into play once these procedures have completed and actual application data (like your web request) is ready to flow."
+          }
+        }
+      ]
+    },
+    {
+      "type": "mcq",
+      "tier": "warmup",
+      "stem": "In the 5G NR protocol stack, which layer sits at the very bottom and is directly responsible for transmitting radio signals over the air interface?",
+      "options": [
+        "PHY (Physical layer)",
+        "MAC (Medium Access Control)",
+        "RLC (Radio Link Control)",
+        "NAS (Non-Access Stratum)"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "The PHY layer is the foundation of the protocol stack. It handles modulation, coding, OFDM waveform generation, beam management, and the actual transmission and reception of radio waves. Every other layer depends on PHY to move bits across the air interface.",
+        "incorrect": "The protocol stack is ordered from bottom to top: PHY → MAC → RLC → PDCP → RRC → NAS. PHY is the lowest layer, directly responsible for converting data into radio signals. NAS, at the top, handles signaling between the UE and the core network and never touches the air interface directly."
+      },
+      "difficulty": 1,
+      "variants": [
+        {
+          "stem": "Which layer of the 5G NR protocol stack operates at the highest level, handling signaling between the UE and core network elements like the AMF — without being directly concerned with radio-level transmission details?",
+          "options": [
+            "NAS (Non-Access Stratum)",
+            "PHY (Physical layer)",
+            "MAC (Medium Access Control)",
+            "PDCP (Packet Data Convergence Protocol)"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "NAS sits at the top of the protocol stack and manages signaling between the UE and core network functions (particularly the AMF). It handles registration, authentication, and session management — all without concerning itself with radio-layer specifics like modulation or scheduling.",
+            "incorrect": "The NAS layer is the topmost layer in the protocol stack (PHY → MAC → RLC → PDCP → RRC → NAS). PHY is the bottom layer dealing with raw radio signals. NAS is 'non-access stratum' precisely because it abstracts away from radio access details and communicates logically with core network elements."
+          }
+        }
+      ]
+    },
+    {
+      "type": "two-stage",
+      "tier": "core",
+      "stem": "A mobile operator is deploying 5G NR coverage in a dense urban downtown area and needs to provide extremely high data rates to users in specific hotspots such as stadiums and transit hubs. Which frequency range should the operator primarily deploy for these hotspots?",
+      "options": [
+        "FR2 (mmWave, 24.25–52.6 GHz)",
+        "FR1 (sub-6 GHz, 410 MHz–7.125 GHz)",
+        "Both FR1 and FR2 offer identical performance for this use case",
+        "Neither FR1 nor FR2; this requires satellite backhaul"
+      ],
+      "correctIndex": 0,
+      "justifications": [
+        "FR2 provides much larger channel bandwidths (up to 400 MHz), enabling extremely high data rates, but its limited propagation range makes it ideal for targeted hotspot deployments rather than wide-area coverage",
+        "FR2 is preferred because millimeter waves penetrate buildings more effectively than sub-6 GHz signals, ensuring indoor coverage",
+        "FR2 is chosen because it requires fewer base stations than FR1 to cover the same area, reducing deployment cost",
+        "FR2 is better because its longer wavelength produces more stable beams that resist multipath fading in urban canyons"
+      ],
+      "correctJustificationIndex": 0,
+      "feedback": {
+        "correct": "FR2 (mmWave) offers enormous bandwidths — up to 400 MHz per carrier — enabling multi-gigabit data rates. However, mmWave signals suffer severe path loss and poor penetration through obstacles, so they are best suited for dense, targeted hotspot deployments where base stations can be placed close to users.",
+        "incorrect": "FR1 (sub-6 GHz) provides better coverage and penetration but cannot match the raw throughput of FR2 due to its narrower channel bandwidths. For extreme data rate demands in localized hotspots, FR2 is the right tool despite its propagation challenges.",
+        "wrongReason": "Students often correctly identify FR2 for high data rates but misunderstand the physics. mmWave signals have worse penetration (not better), shorter range (requiring more base stations, not fewer), and shorter wavelengths (not longer). The actual advantage is the massive available bandwidth at those frequencies."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "A rural telecom provider needs to deploy 5G NR service across a wide agricultural region where base station sites are spaced 5–10 km apart. Which frequency range is most appropriate for this wide-area coverage deployment?",
+          "options": [
+            "FR1 (sub-6 GHz, 410 MHz–7.125 GHz)",
+            "FR2 (mmWave, 24.25–52.6 GHz)",
+            "Both FR1 and FR2 perform equally well at these distances",
+            "Neither; 5G NR cannot operate at these inter-site distances"
+          ],
+          "correctIndex": 0,
+          "justifications": [
+            "FR1 frequencies propagate much farther than mmWave due to lower path loss, making them suitable for wide-area coverage where base stations are kilometers apart, even though peak data rates are lower than FR2",
+            "FR1 is chosen because sub-6 GHz signals carry more data per hertz than mmWave, making them inherently faster",
+            "FR1 is preferred because it does not require any beam management, simplifying rural deployment",
+            "FR1 works better because its higher frequency means it can diffract around hills and terrain more effectively"
+          ],
+          "correctJustificationIndex": 0,
+          "feedback": {
+            "correct": "FR1 (sub-6 GHz) experiences significantly lower free-space path loss than FR2, enabling signals to propagate over several kilometers. This makes it the natural choice for wide-area rural coverage, though peak throughput will be lower than mmWave due to narrower channel bandwidths.",
+            "incorrect": "FR2 mmWave signals attenuate rapidly over distance and are blocked by foliage and terrain — they simply cannot span the 5–10 km distances required in rural deployments. FR1's superior propagation characteristics make it the only practical choice here.",
+            "wrongReason": "Students sometimes correctly choose FR1 for rural coverage but give wrong reasons. FR1 does not carry more data per hertz — spectral efficiency is comparable. FR1 still uses beam management (though less aggressively than FR2). And FR1 is actually the lower-frequency range, not higher. The real reason is lower path loss at sub-6 GHz frequencies."
+          }
+        }
+      ]
+    },
+    {
+      "type": "assertion-reason",
+      "tier": "core",
+      "stem": "Evaluate the relationship between these two statements:",
+      "assertion": "The UE connection lifecycle requires a cell search and synchronization stage before authentication can begin.",
+      "reason": "The UE must first detect and time-align with a cell's downlink signals so that it can communicate with the network on the correct frequency and timing to exchange authentication messages.",
+      "correctRelationship": "both-true-reason-explains",
+      "feedback": {
+        "correct": "Both statements are true, and the reason correctly explains the assertion. Cell search and synchronization must come first because without detecting the cell's synchronization signals (PSS/SSS) and aligning to its timing and frequency, the UE literally has no way to send or receive any messages — including those needed for authentication. The physical link must exist before any higher-layer signaling can occur.",
+        "incorrect": "Think about what a phone needs before it can 'talk' to the network at all. Authentication requires exchanging messages, but exchanging messages requires knowing when and where (in frequency) to transmit. Cell search and synchronization provide exactly this foundation — they are a prerequisite, not just a coincidence of ordering."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "Evaluate the relationship between these two statements:",
+          "assertion": "The control plane must complete its signaling procedures before user plane data can flow through the network.",
+          "reason": "User plane data requires IP addresses assigned by the SMF, bearers established through the gNB, and a security context negotiated via NAS signaling — all of which are control plane functions.",
+          "correctRelationship": "both-true-reason-explains",
+          "feedback": {
+            "correct": "Both statements are true and the reason correctly explains the assertion. Before any user data can flow, the control plane must authenticate the UE, establish a security context, assign IP addresses (via SMF), and configure data bearers through the gNB. Without these steps, the network has no security context, no routing path, and no allocated resources for the user's data.",
+            "incorrect": "Consider what would happen if a phone tried to send data without first completing control plane signaling: it would have no IP address, no established security context, and no allocated radio resources. The control plane procedures create the infrastructure through which user plane data flows — they are genuine prerequisites, not independent processes."
+          }
+        }
+      ]
+    },
+    {
+      "type": "confidence-weighted",
+      "tier": "core",
+      "stem": "In the 5G core network, which network function is responsible for managing user plane packet routing and forwarding — acting as the anchor point where user data enters and exits the core network toward the internet?",
+      "options": [
+        "UPF (User Plane Function)",
+        "AMF (Access and Mobility Management Function)",
+        "SMF (Session Management Function)",
+        "gNB (Next Generation Node B)"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "The UPF is the user plane anchor in the 5G core. It handles packet routing, forwarding, and inspection — it is where user data traffic enters and leaves the core network. The AMF handles mobility and access control (control plane), the SMF manages sessions and IP allocation (control plane), and the gNB is the radio base station (access network), not a core function.",
+        "incorrect": "The AMF and SMF are both control plane core network functions — they manage signaling, not data forwarding. The gNB is the base station in the radio access network, not the core. The UPF is specifically designed to handle user data packet processing: routing traffic between the gNB and external data networks like the internet."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "When a UE first registers with the 5G network, which core network function handles the UE's registration, authentication coordination, and mobility management on the control plane?",
+          "options": [
+            "AMF (Access and Mobility Management Function)",
+            "UPF (User Plane Function)",
+            "SMF (Session Management Function)",
+            "gNB (Next Generation Node B)"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "The AMF is the primary control plane entry point in the 5G core for the UE. It manages registration, coordinates authentication, handles connection and mobility management, and routes NAS signaling. The SMF handles session management (PDU sessions, IP allocation), the UPF handles user data, and the gNB is the radio access network element.",
+            "incorrect": "Registration and authentication coordination are control plane tasks — they involve signaling, not data forwarding. The UPF handles user data (user plane), and the gNB is the base station. The AMF specifically manages access and mobility — the 'AM' in AMF — making it the correct answer for these registration-related control plane tasks."
+          }
+        }
+      ]
+    },
+    {
+      "type": "confidence-weighted",
+      "tier": "core",
+      "stem": "The 5G NR protocol stack includes six key layers. Which of the following correctly lists them in order from the lowest (closest to the air interface) to the highest?",
+      "options": [
+        "PHY → MAC → RLC → PDCP → RRC → NAS",
+        "NAS → RRC → PDCP → RLC → MAC → PHY",
+        "PHY → RLC → MAC → PDCP → NAS → RRC",
+        "MAC → PHY → RLC → RRC → PDCP → NAS"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "The correct bottom-to-top order is PHY → MAC → RLC → PDCP → RRC → NAS. PHY handles raw radio transmission, MAC handles scheduling and multiplexing, RLC manages segmentation and retransmission, PDCP handles header compression and ciphering, RRC manages radio resource control signaling, and NAS handles core network signaling above the radio access layer.",
+        "incorrect": "A helpful mnemonic: think of the stack as building from the physical radio waves upward toward abstract network signaling. PHY is the foundation (radio signals), MAC sits on top (scheduling), then RLC (reliable delivery), PDCP (compression/security), RRC (radio connection management), and finally NAS (core network signaling). Each layer adds a higher level of abstraction."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "A data packet from a web server arrives at the gNB destined for a UE. As it travels down through the protocol stack before being transmitted over the air, which is the correct order of layers it passes through from top to bottom?",
+          "options": [
+            "PDCP → RLC → MAC → PHY",
+            "PHY → MAC → RLC → PDCP",
+            "RLC → PDCP → PHY → MAC",
+            "MAC → RLC → PDCP → PHY"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "At the gNB, incoming data from the core first passes through PDCP (header compression, ciphering), then RLC (segmentation), then MAC (scheduling, multiplexing), and finally PHY (modulation, transmission over the air). NAS and RRC are control plane layers not traversed by user data at the gNB in this manner.",
+            "incorrect": "Remember that data flows downward through the stack before transmission: from higher abstraction to lower. PDCP processes the packet first (compression, encryption), RLC segments it, MAC schedules it into time-frequency resources, and PHY modulates and transmits the radio signal. The reverse order (PHY first) applies on the receiving side."
+          }
+        }
+      ]
+    },
+    {
+      "type": "agreement-matrix",
+      "tier": "challenge",
+      "stem": "Classify each statement about 5G NR frequency ranges, protocol layers, and network architecture:",
+      "statements": [
+        {
+          "text": "FR2 (mmWave) deployments require active beam management to maintain a viable link between the UE and gNB.",
+          "correct": "always"
+        },
+        {
+          "text": "The NAS layer terminates at the gNB.",
+          "correct": "never"
+        },
+        {
+          "text": "A UE operating in FR1 can achieve multi-gigabit peak data rates.",
+          "correct": "sometimes"
+        },
+        {
+          "text": "The RRC layer is involved in transitioning a UE between IDLE and CONNECTED states.",
+          "correct": "always"
+        },
+        {
+          "text": "User plane traffic passes through the AMF on its way to the internet.",
+          "correct": "never"
+        },
+        {
+          "text": "FR2 signals can penetrate building walls and foliage without significant attenuation.",
+          "correct": "never"
+        },
+        {
+          "text": "The PDCP layer handles ciphering (encryption) of data.",
+          "correct": "always"
+        }
+      ],
+      "feedback": {
+        "correct": "Key distinctions: FR2 always needs beam management due to its narrow beams and high path loss. NAS terminates at the UE and core (AMF), never at the gNB — the gNB transparently passes NAS messages. FR1 can sometimes reach multi-gigabit rates with carrier aggregation and wide channels, but not always. RRC always manages state transitions. The AMF is a control plane function and never handles user data — that's the UPF's role. mmWave is always severely attenuated by obstacles. PDCP always handles ciphering.",
+        "incorrect": "The trickiest items: FR1 can sometimes achieve very high rates (with wide bandwidth allocations and favorable conditions), so it's 'sometimes' rather than 'never.' NAS is 'non-access stratum' — it passes through the gNB transparently but terminates at the AMF in the core, not at the gNB. The AMF never touches user plane data; it is purely a control plane function."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "statements": [
+            {
+              "text": "The control plane must complete procedures before user plane data can flow for a newly registering UE.",
+              "correct": "always"
+            },
+            {
+              "text": "FR1 deployments require beam management procedures.",
+              "correct": "sometimes"
+            },
+            {
+              "text": "The UPF handles NAS signaling between the UE and the AMF.",
+              "correct": "never"
+            },
+            {
+              "text": "The PHY layer is responsible for IP address allocation.",
+              "correct": "never"
+            },
+            {
+              "text": "A gNB can serve UEs on both FR1 and FR2 frequencies simultaneously.",
+              "correct": "sometimes"
+            },
+            {
+              "text": "The MAC layer handles scheduling of radio resources.",
+              "correct": "always"
+            },
+            {
+              "text": "Cell search and synchronization is the first stage of the UE connection lifecycle.",
+              "correct": "always"
+            }
+          ],
+          "feedback": {
+            "correct": "Key distinctions: Control plane always precedes user plane for new registrations — there is no shortcut. FR1 sometimes uses beam management (at higher FR1 frequencies or with massive MIMO), but not always as aggressively as FR2. UPF is a user plane function and never handles NAS signaling. PHY transmits radio signals — IP allocation is handled by SMF via control plane signaling. A gNB can sometimes serve both FR1 and FR2 if equipped with appropriate hardware. MAC always handles scheduling. Cell search is always the first step — you cannot communicate with a cell you haven't found.",
+            "incorrect": "FR1 beam management is the trickiest item — while FR2 always requires it, FR1 sometimes uses beamforming too (especially with massive MIMO at frequencies closer to 7 GHz), making it 'sometimes' rather than 'never.' Also remember that UPF and AMF have strictly separated roles: UPF is user plane only, AMF is control plane only."
+          }
+        }
+      ]
+    },
+    {
+      "type": "slider-estimation",
+      "tier": "challenge",
+      "stem": "From the moment you pull your phone from your pocket and open a webpage, approximately how many milliseconds does the 'invisible handshake' at the radio level take before data begins to flow?",
+      "unit": "ms",
+      "correctValue": 200,
+      "acceptableRange": [
+        150,
+        250
+      ],
+      "sliderMin": 0,
+      "sliderMax": 2000,
+      "feedback": {
+        "correct": "The chapter describes this choreography as taking roughly 200 milliseconds — well below the threshold of human perception. In that brief window, the UE synchronizes with the cell, performs random access, authenticates, negotiates security, and establishes data bearers. It is a breathtaking amount of coordination compressed into a fraction of a second.",
+        "incorrect": "Students commonly overestimate this time, thinking seconds rather than milliseconds. The entire process from cell search through active data transfer takes roughly 200 ms. While it feels instantaneous to the user, this is actually an intricate multi-step procedure. Others underestimate by thinking only of the physical layer synchronization, which is just one early step."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "5G NR FR2 (mmWave) uses frequencies in the millimeter wave range. What is the approximate upper boundary of the FR2 frequency range in GHz as defined by 3GPP?",
+          "unit": "GHz",
+          "correctValue": 52.6,
+          "acceptableRange": [
+            48,
+            57
+          ],
+          "sliderMin": 10,
+          "sliderMax": 100,
+          "feedback": {
+            "correct": "The 3GPP-defined FR2 range spans from 24.25 GHz to 52.6 GHz. These millimeter wave frequencies offer enormous bandwidth but suffer from severe path loss, poor penetration through obstacles, and atmospheric absorption — driving the need for beam management and dense small-cell deployments.",
+            "incorrect": "Students often conflate FR2 with broader industry usage of 'mmWave' which can extend to 300 GHz. The 3GPP-defined FR2 range specifically spans 24.25–52.6 GHz. Some overestimate thinking of the full mmWave spectrum; others underestimate by confusing it with the lower boundary of the range."
+          }
+        }
+      ]
+    },
+    {
+      "type": "slider-estimation",
+      "tier": "challenge",
+      "stem": "The 5G NR protocol stack from air interface to core network signaling consists of how many major named layers (PHY through NAS)?",
+      "unit": "layers",
+      "correctValue": 6,
+      "acceptableRange": [
+        6,
+        6
+      ],
+      "sliderMin": 2,
+      "sliderMax": 12,
+      "feedback": {
+        "correct": "There are exactly 6 major protocol stack layers: PHY, MAC, RLC, PDCP, RRC, and NAS. This is a fundamental fact students should internalize early, as every subsequent chapter will reference specific layers and their interactions. Each layer has a distinct role: PHY (radio transmission), MAC (scheduling), RLC (segmentation/retransmission), PDCP (compression/ciphering), RRC (radio resource control signaling), NAS (core network signaling).",
+        "incorrect": "Students sometimes count too many by including sub-layers or splitting PHY into multiple components, or count too few by forgetting RLC or PDCP. The six layers — PHY, MAC, RLC, PDCP, RRC, NAS — form the complete stack from the air interface to core network signaling."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "How many core network functions (AMF, SMF, UPF, etc.) are introduced in this chapter as the primary 'cast of characters' in the 5G core that the UE interacts with through the gNB?",
+          "unit": "functions",
+          "correctValue": 3,
+          "acceptableRange": [
+            3,
+            3
+          ],
+          "sliderMin": 1,
+          "sliderMax": 10,
+          "feedback": {
+            "correct": "The chapter introduces three primary 5G core network functions: AMF (Access and Mobility Management Function) for control plane registration and mobility, SMF (Session Management Function) for session and IP address management, and UPF (User Plane Function) for data routing and forwarding. The gNB is the radio access network element, not a core function.",
+            "incorrect": "Students sometimes include the gNB as a core network function (it is a RAN element) or forget the UPF. The three core network functions explicitly introduced are AMF, SMF, and UPF. Each has a distinct role: AMF handles mobility/access control, SMF handles sessions, UPF handles user data forwarding."
+          }
+        }
+      ]
+    },
+    {
+      "type": "boss",
+      "tier": "boss",
+      "stem": "A user at a crowded outdoor concert venue pulls out their phone and opens a live video stream. The venue is served by a 5G NR small cell operating in FR2 (mmWave) at 28 GHz. The phone has been powered off for the last hour. Consider the full journey from a cold start to the first video frame arriving at the phone. Which statement best describes what must happen?",
+      "options": [
+        "The UE must first perform cell search and synchronization with the mmWave gNB, then engage in beam alignment to establish a viable directional link, then complete control plane procedures (authentication via AMF, session setup via SMF, bearer configuration) across the NAS and RRC layers before the UPF can route the video stream's user plane data down through the protocol stack to the air interface",
+        "The UE synchronizes with the cell and immediately begins receiving video data through the UPF while authentication and beam alignment happen in parallel on the control plane to avoid delaying the user experience",
+        "Because this is an FR2 deployment, the UE skips beam alignment (which is only needed for FR1) and directly proceeds through the NAS registration with the gNB, which authenticates the user and begins forwarding video data from the SMF",
+        "The UE performs cell search, and once synchronized, the gNB assigns an IP address directly at the MAC layer, bypassing the core network entirely to minimize latency at this high frequency band"
+      ],
+      "correctIndex": 0,
+      "justifications": [
+        "The connection lifecycle follows a strict sequence: physical-layer synchronization and beam alignment must precede any signaling, then control plane procedures (NAS registration, authentication, session establishment across AMF and SMF) must complete before user plane data bearers through the UPF are available — and FR2's narrow beams make beam alignment especially critical",
+        "The stages can overlap freely because the protocol stack's layers operate independently: PHY handles beams, NAS handles authentication, and the UPF delivers data all in parallel without dependencies between them",
+        "FR2 requires skipping beam alignment because millimeter wave signals are omnidirectional, so the only bottleneck is the control plane authentication which the gNB handles locally without involving core network functions",
+        "The sequence is correct but the entire process is handled within the gNB without involving core network elements like the AMF, SMF, or UPF — the gNB independently authenticates users and routes their data in 5G standalone architecture"
+      ],
+      "correctJustificationIndex": 0,
+      "feedback": {
+        "correct": "This question integrates four key chapter concepts: (1) the UE connection lifecycle follows a mandatory sequence from cell search through data transfer, (2) FR2 mmWave demands active beam alignment as a critical early step due to high path loss and narrow beams, (3) the protocol stack layers build upon each other — PHY synchronization enables MAC access, which enables RRC/NAS signaling for control plane procedures with core elements (AMF, SMF), and (4) user plane data through the UPF only flows after the control plane has established the necessary security context and bearers. All ~200 ms of this choreography must complete before that first video frame arrives.",
+        "incorrect": "The most common error is believing that user plane data can begin flowing before control plane procedures complete — it cannot. The network must authenticate the UE (via AMF), establish a PDU session (via SMF), and configure bearers before the UPF can route any video data. Similarly, FR2 absolutely requires beam alignment (it's more critical, not less, than in FR1), and core network functions cannot be bypassed by the gNB.",
+        "wrongReason": "Students who pick the correct answer but the wrong justification often understand the lifecycle sequence but misunderstand the dependencies between layers and network elements. A common error is thinking the protocol stack layers operate fully independently — in reality, higher layers depend on lower layers being operational. Another error is thinking FR2 beam alignment is optional or that the gNB handles authentication alone without the AMF."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "An autonomous vehicle equipped with a 5G NR modem enters a new cell's coverage area while driving through a downtown canyon served by FR2 small cells at 39 GHz. The vehicle needs to establish connectivity to download updated HD map data. The modem was in IDLE mode and has lost its previous cell's signal. Considering the full UE lifecycle and the FR2 environment, which statement best describes the required process?",
+          "options": [
+            "The modem must perform cell search to detect the new gNB's synchronization signals, execute beam alignment to find a viable directional path despite the urban canyon's reflections, then complete RRC connection setup with the gNB and NAS signaling with the AMF for re-authentication, followed by PDU session establishment via the SMF, before the UPF can deliver map data through the user plane",
+            "Since the modem was previously registered on the network, it can skip all control plane procedures and immediately resume user plane data transfer with the new cell by simply synchronizing at the PHY layer",
+            "The modem initiates beam alignment first, and once a beam pair is found, the gNB independently authenticates the modem and begins forwarding map data from its local cache without involving core network functions",
+            "The modem connects to the new cell using omnidirectional transmission at 39 GHz (since beam management only applies above 52 GHz), completes NAS registration directly with the UPF, and begins receiving data"
+          ],
+          "correctIndex": 0,
+          "justifications": [
+            "Even for a previously registered UE entering a new cell, the lifecycle stages must be followed: cell search and synchronization establish timing, beam alignment is essential at FR2 due to path loss and narrow beams, then control plane signaling re-establishes the connection context through the core network (AMF, SMF) before user plane data from the UPF can flow",
+            "A previously registered UE can bypass all control plane steps because the core network remembers its authentication state indefinitely, so only PHY synchronization is needed",
+            "At 39 GHz, beam alignment is unnecessary because the urban canyon creates enough multipath reflections to simulate an omnidirectional pattern, and the gNB can authenticate independently",
+            "The lifecycle stages are correct but occur in the reverse order: the UPF first establishes a data path, then the AMF authenticates, then beam alignment occurs, and finally PHY synchronization completes the process"
+          ],
+          "correctJustificationIndex": 0,
+          "feedback": {
+            "correct": "This scenario synthesizes cell search, FR2 beam management, the protocol stack hierarchy, and core network element roles. Even a previously registered UE must re-execute the lifecycle stages when entering a new cell: PHY synchronization → beam alignment (critical at 39 GHz FR2) → RRC/NAS control plane re-establishment → user plane activation. The mandatory sequence exists because each stage creates the prerequisites for the next.",
+            "incorrect": "Key misconceptions: (1) Previous registration does not eliminate the need for control plane signaling when moving to a new cell — the new gNB and core must establish a fresh context. (2) FR2 at 39 GHz absolutely requires beam management — this is the heart of the mmWave challenge. (3) The gNB cannot independently authenticate; the AMF is always involved. (4) The lifecycle stages have a strict order dictated by physical and logical dependencies.",
+            "wrongReason": "Students may correctly select the full lifecycle answer but incorrectly justify it by claiming layers are independent or that beam management is optional. The correct reasoning emphasizes that each stage creates necessary preconditions for the next, and that FR2's extreme path loss makes beam alignment not just helpful but essential."
+          }
+        }
+      ]
+    }
+  ]
+}

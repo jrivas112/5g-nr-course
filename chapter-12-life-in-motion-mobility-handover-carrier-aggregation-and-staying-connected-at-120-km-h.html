@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Life in Motion — Mobility, Handover, Carrier Aggregation, and Staying Connected at 120 km/h</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=system-ui,+-apple-system,+sans-serif:wght@400;600;700&family='Georgia',+'Times+New+Roman',+serif:ital,wght@0,400;0,600;1,400&display=swap');
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --page-bg: #0f0f1a;
+    --card-bg: #1a1a2e;
+    --elevated: #252540;
+    --accent: #8b5cf6;
+    --accent-light: #a78bfa;
+    --warm: #f59e0b;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --success: #22c55e;
+    --heading-font: 'system-ui, -apple-system, sans-serif', Georgia, serif;
+    --body-font: ''Georgia', 'Times New Roman', serif', system-ui, sans-serif;
+  }
+
+  body {
+    background: var(--page-bg);
+    color: var(--text-primary);
+    font-family: var(--body-font);
+    line-height: 1.8;
+    font-size: 1.05rem;
+  }
+
+  #progress-bar {
+    position: fixed; top: 0; left: 0; height: 3px; z-index: 100;
+    background: linear-gradient(90deg, var(--accent), var(--accent-light));
+    width: 0%; transition: width 0.2s ease;
+  }
+
+  .container {
+    max-width: 800px; margin: 0 auto; padding: 3rem 1.5rem 4rem;
+  }
+
+  .chapter-header {
+    text-align: center; margin-bottom: 3rem; padding-bottom: 2rem;
+    border-bottom: 1px solid #8b5cf620;
+  }
+  .chapter-label {
+    display: inline-block; font-family: var(--heading-font);
+    font-size: 0.8rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 0.75rem;
+  }
+  .chapter-title {
+    font-family: var(--heading-font); font-size: 2.4rem; font-weight: 700;
+    color: var(--text-primary); line-height: 1.2; margin-bottom: 0.75rem;
+  }
+  .chapter-subtitle {
+    font-size: 1.05rem; color: var(--text-secondary); font-style: italic; max-width: 600px; margin: 0 auto;
+  }
+
+  .hook-box {
+    background: var(--card-bg); border-radius: 12px; padding: 1.75rem;
+    border-left: 3px solid var(--accent); margin-bottom: 2.5rem;
+    box-shadow: 0 4px 24px #8b5cf60d;
+  }
+
+  h2 {
+    font-family: var(--heading-font); font-size: 1.6rem; font-weight: 700;
+    color: var(--text-primary); margin: 2.5rem 0 1rem;
+    padding-bottom: 0.5rem; border-bottom: 2px solid #8b5cf630;
+  }
+  h3 {
+    font-family: var(--heading-font); font-size: 1.25rem; font-weight: 600;
+    color: var(--accent-light); margin: 2rem 0 0.75rem;
+  }
+
+  p { margin-bottom: 1.25rem; color: var(--text-primary); }
+
+  .key-term {
+    background: #f59e0b1a; padding: 2px 6px; border-radius: 4px;
+    color: var(--warm); font-weight: 600;
+  }
+
+  .callout {
+    background: var(--elevated); border-radius: 8px; padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0; border-left: 3px solid var(--accent);
+  }
+  .callout-label {
+    font-size: 0.8rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--accent); margin-bottom: 0.5rem;
+  }
+  .callout p { margin-bottom: 0; color: var(--text-secondary); }
+
+  blockquote {
+    border-left: 3px solid var(--accent); padding: 0.75rem 1.25rem;
+    margin: 1.5rem 0; background: var(--card-bg); border-radius: 0 8px 8px 0;
+  }
+  blockquote p { color: var(--text-secondary); margin-bottom: 0; }
+
+  ul, ol { padding-left: 1.5rem; margin-bottom: 1.25rem; }
+  li { margin-bottom: 0.5rem; color: var(--text-primary); }
+
+  .widget-container {
+    background: var(--card-bg); border: 1px solid #8b5cf620;
+    border-radius: 12px; padding: 1.5rem; margin: 2rem 0;
+    box-shadow: 0 4px 24px #8b5cf60d;
+  }
+
+  .widget-container input[type="range"] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+    border-radius: 3px; background: var(--elevated); outline: none; cursor: pointer;
+  }
+  .widget-container input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 18px; height: 18px;
+    border-radius: 50%; background: var(--accent); cursor: pointer;
+    border: 2px solid var(--accent-light); box-shadow: 0 2px 6px #8b5cf640;
+  }
+  .widget-container input[type="range"]::-moz-range-thumb {
+    width: 18px; height: 18px; border-radius: 50%; background: var(--accent);
+    cursor: pointer; border: 2px solid var(--accent-light); box-shadow: 0 2px 6px #8b5cf640;
+  }
+  .widget-container input[type="range"]::-moz-range-track {
+    height: 6px; border-radius: 3px; background: var(--elevated);
+  }
+  .widget-container button {
+    background: var(--accent); color: #fff; border: none; border-radius: 6px;
+    padding: 0.5rem 1rem; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    font-family: var(--body-font); transition: opacity 0.15s;
+  }
+  .widget-container button:hover { opacity: 0.85; }
+  .widget-container select,
+  .widget-container input[type="text"],
+  .widget-container input[type="number"] {
+    background: var(--elevated); color: var(--text-primary); border: 1px solid #8b5cf630;
+    border-radius: 6px; padding: 0.4rem 0.75rem; font-size: 0.9rem;
+    font-family: var(--body-font); outline: none;
+  }
+  .widget-container select:focus,
+  .widget-container input[type="text"]:focus,
+  .widget-container input[type="number"]:focus { border-color: var(--accent); }
+  .widget-container label {
+    color: var(--text-secondary); font-size: 0.9rem; display: block; margin-bottom: 0.35rem;
+  }
+
+  .widget-container ::-webkit-scrollbar { width: 8px; height: 8px; }
+  .widget-container ::-webkit-scrollbar-track { background: var(--elevated); border-radius: 4px; }
+  .widget-container ::-webkit-scrollbar-thumb { background: #8b5cf650; border-radius: 4px; }
+  .widget-container ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  .takeaways {
+    background: var(--card-bg); border-radius: 12px; padding: 1.75rem;
+    margin: 2.5rem 0; border: 1px solid #8b5cf630;
+    box-shadow: 0 4px 24px #8b5cf60d;
+  }
+  .takeaways h2 { border-bottom: none; margin-top: 0; padding-bottom: 0; }
+  .takeaways ul { list-style: none; padding-left: 0; }
+  .takeaways li { padding-left: 1.5rem; position: relative; margin-bottom: 0.75rem; }
+  .takeaways li::before {
+    content: '✓'; position: absolute; left: 0; color: var(--success); font-weight: 700;
+  }
+
+  .looking-ahead {
+    background: linear-gradient(135deg, #8b5cf610, #a78bfa10);
+    border-radius: 12px; padding: 1.5rem; margin: 2rem 0;
+    border: 1px solid #8b5cf620;
+  }
+
+  .references {
+    border-top: 2px solid #8b5cf630; margin-top: 3rem; padding-top: 1.5rem;
+  }
+  .references h2 { font-size: 1.2rem; margin-top: 0; border-bottom: none; }
+  .references p {
+    font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6;
+    padding-left: 2em; text-indent: -2em; margin-bottom: 0.5rem;
+  }
+  .references a { color: var(--accent-light); text-decoration: none; }
+  .references a:hover { text-decoration: underline; }
+
+  .section-divider {
+    height: 1px; border: none; margin: 2.5rem auto;
+    background: linear-gradient(90deg, transparent, #8b5cf640, transparent);
+  }
+
+  @media (max-width: 640px) {
+    .container { padding: 2rem 1rem; }
+    .chapter-title { font-size: 1.8rem; }
+    h2 { font-size: 1.35rem; }
+  }
+</style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <div class="container">
+    <header class="chapter-header">
+      <div class="chapter-label">Class 12</div>
+      <h1 class="chapter-title">Life in Motion — Mobility, Handover, Carrier Aggregation, and Staying Connected at 120 km/h</h1>
+      <p class="chapter-subtitle">Synthesizing every layer of the 5G NR connection as a phone races down the highway without dropping a single packet</p>
+    </header>
+
+    <div class="hook-box">
+      <p>You are in the passenger seat, streaming a video call while your colleague drives at 120 km/h along a six-lane highway. Over the next three minutes, your phone will silently measure the signal strength of a dozen neighboring cells, fire off measurement reports to your serving gNB, execute two full handovers — one across gNBs on the same frequency and another to a cell on a completely different band — aggregate three carriers to hit peak throughput through an urban stretch, shed those carriers as you exit the dense zone, and briefly enter RRC_INACTIVE as the call pauses at a toll booth, only to resume in milliseconds when the conversation picks back up. You notice none of it. The video never freezes. The voice never clips.</p>
+      <p>This seamless experience is the culmination of every protocol, every channel, every procedure we have studied across eleven chapters. Today, we put it all together — tracing the complete mobility story of a 5G NR device in motion.</p>
+    </div>
+
+    <h2>The Foundation: Measurement Configuration and Reporting</h2>
+
+    <p>Every mobility decision in 5G NR begins with a measurement. Before the network can decide whether to hand your connection over to a neighboring cell, it must know what the radio environment looks like from the UE's perspective. The serving <span class="key-term">gNB</span> configures the UE with a set of measurement instructions via an <em>RRCReconfiguration</em> message — the same message we saw adding DRBs in Chapter 8 and configuring beam management in Chapter 9. These instructions contain three interlocking elements (Dahlman et al., 2021).</p>
+
+    <p>First, <span class="key-term">measurement objects</span> define <em>what</em> to measure: specific NR frequencies (SSB-based), LTE frequencies for inter-RAT scenarios, or even individual cell lists. Second, <span class="key-term">reporting configurations</span> define <em>when</em> to report: the trigger conditions, report format, and quantity (RSRP, RSRQ, or SINR). Third, <span class="key-term">measurement IDs</span> link objects to configurations, allowing the network to set up multiple independent measurement campaigns simultaneously — perhaps one monitoring intra-frequency neighbors and another watching for inter-RAT LTE fallback candidates.</p>
+
+    <h3>What the UE Actually Measures</h3>
+
+    <p>The UE measures <span class="key-term">SSB-RSRP</span> (the reference signal received power of the SS/PBCH block we studied in Chapter 4) and <span class="key-term">SSB-RSRQ</span> (reference signal received quality, which factors in interference). For intra-frequency measurements — neighbors on the same carrier as the serving cell — the UE can measure without interrupting its own data reception, since the SSBs of neighboring cells arrive on the same frequency. But for <span class="key-term">inter-frequency</span> and <span class="key-term">inter-RAT</span> measurements, the UE must tune its receiver away from the serving frequency. This requires <span class="key-term">measurement gaps</span>: periodic windows (typically 6 ms every 40 or 80 ms) during which the UE pauses data reception and listens on the target frequency (Dahlman et al., 2021). This is a direct throughput trade-off — the scheduler cannot send data during gaps, reducing effective throughput by up to 15%. The scheduling and HARQ knowledge from earlier chapters makes this cost concrete: lost PDSCH slots mean missed HARQ opportunities, and the MAC entity must accommodate the gap pattern in its buffer management.</p>
+
+    <h3>Measurement Events: The Trigger Logic</h3>
+
+    <p>5G NR defines a family of <span class="key-term">measurement events</span> that determine when the UE sends a report back to the gNB. These events capture the essential radio-condition transitions that matter for mobility:</p>
+
+    <ul>
+      <li><strong>A1:</strong> Serving cell becomes <em>better</em> than an absolute threshold — useful for knowing when to stop inter-frequency measurements.</li>
+      <li><strong>A2:</strong> Serving cell becomes <em>worse</em> than a threshold — triggers the start of neighbor searches.</li>
+      <li><strong>A3:</strong> A neighbor cell becomes better than the serving cell by an offset — the primary handover trigger (Khan et al., 2023).</li>
+      <li><strong>A4:</strong> A neighbor exceeds an absolute threshold — used for load balancing.</li>
+      <li><strong>A5:</strong> Serving drops below one threshold <em>and</em> a neighbor exceeds another — a dual-condition safety net.</li>
+      <li><strong>A6:</strong> A neighbor becomes better than a secondary cell (SCell) — relevant for carrier aggregation management.</li>
+      <li><strong>B1/B2:</strong> Inter-RAT equivalents for LTE fallback, where the neighbor is on a different radio access technology.</li>
+    </ul>
+
+    <p>Measurement studies of live 5G networks confirm that the <span class="key-term">A3 event</span> dominates: Xu et al. (2020) found that A3 triggers drove 67.25% of all handovers in operational 5G NSA deployments. Each event includes two critical parameters: the <span class="key-term">hysteresis/offset</span> (how much better the neighbor must be) and the <span class="key-term">time-to-trigger (TTT)</span> (how long the condition must persist before a report fires). Together, these parameters form a delicate balancing act. Wang et al. (2023) demonstrated through simulation that TTT is the dominant variable: too short and the UE ping-pongs between cells as momentary fading triggers unnecessary handovers; too long and the serving cell's signal degrades past the point of recovery before the handover can begin.</p>
+
+    <div class="callout">
+      <div class="callout-label">Think About It</div>
+      <p>If you were a network engineer on a highway corridor where UEs travel at 120 km/h, would you set a shorter or longer time-to-trigger compared to a pedestrian zone? What trade-off are you making?</p>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>Connected-Mode Handover: The Signaling Dance</h2>
+
+    <p>Once the UE fires a <em>MeasurementReport</em> indicating that an A3 event has been satisfied, the handover signaling chain unfolds in a precise sequence that involves the source gNB, target gNB, and core network. Let us trace each step (Haghrah et al., 2023).</p>
+
+    <h3>Step 1 — Handover Preparation</h3>
+    <p>The source gNB evaluates the measurement report and decides to initiate handover to the target cell. It sends a <em>HandoverRequest</em> message to the target gNB over the <span class="key-term">Xn interface</span> (the direct gNB-to-gNB link). This message carries the UE's context: its security keys, QoS flow configurations, bearer setup, and the measurement data. The target gNB performs admission control — can it accept this UE given its current load? — and if so, prepares radio resources and replies with a <em>HandoverRequestAcknowledge</em> that includes the critical <span class="key-term">RRCReconfiguration</span> message destined for the UE.</p>
+
+    <h3>Step 2 — Handover Command</h3>
+    <p>The source gNB transparently forwards this target-generated RRCReconfiguration to the UE as the <em>HandoverCommand</em>. The message contains everything the UE needs to connect to the target cell: the target's PCI, frequency, dedicated RACH preamble, beam information, security parameters, and SRB/DRB configuration. Upon receiving it, the UE detaches from the source cell.</p>
+
+    <h3>Step 3 — RACH at the Target Cell</h3>
+    <p>The UE performs random access at the target cell — but unlike the contention-based RACH of Chapter 6, this is a <span class="key-term">contention-free RACH (CFRA)</span> using a dedicated preamble assigned by the target gNB. Because the preamble is reserved exclusively for this UE, there is no contention resolution delay. The UE transmits the preamble, receives the RAR, and achieves uplink synchronization with the target cell.</p>
+
+    <h3>Step 4 — Handover Complete</h3>
+    <p>The UE sends an <em>RRCReconfigurationComplete</em> message to the target gNB, confirming successful arrival. Data transmission resumes. Meanwhile, the target gNB initiates a <span class="key-term">path switch</span> in the core network: it signals the AMF (which updates its UE context) and the UPF (which redirects downlink tunnels from the source to the target). The source gNB releases the old UE context and forwards any buffered downlink packets.</p>
+
+    <p>The entire procedure causes a <span class="key-term">handover interruption time (HOIT)</span> during which no data flows. In traditional "break-before-make" handover, Xu et al. (2020) measured this at approximately 108 ms in 5G NSA — significantly longer than the ~30 ms typical of 4G, partly because the dual-connectivity architecture of NSA adds signaling complexity. This gap motivated two important 5G NR innovations.</p>
+
+    <h3>Conditional Handover (CHO)</h3>
+    <p><span class="key-term">Conditional handover</span>, introduced in Release 16, decouples the handover command from the handover execution. The source gNB pre-delivers the RRCReconfiguration (with target cell configurations for potentially multiple candidate cells) to the UE before the radio conditions require it. The UE stores these configurations and autonomously executes the handover when a specified condition is met — such as when the target's RSRP exceeds the serving cell's by an offset (Khan et al., 2023). Because the command is already in hand, the UE can execute immediately when conditions warrant, eliminating the signaling round-trip delay that normally occurs between MeasurementReport and HandoverCommand. This dramatically reduces handover failure rates in high-speed scenarios where radio conditions change faster than the signaling can react (Haghrah et al., 2023).</p>
+
+    <h3>DAPS Handover</h3>
+    <p><span class="key-term">Dual Active Protocol Stack (DAPS)</span> handover takes a fundamentally different approach: rather than breaking the source connection before making the target connection, the UE maintains <em>both</em> simultaneously. During the handover execution, the UE runs separate PHY/MAC/RLC stacks for the source and target cells, while sharing a common PDCP entity that ensures seamless sequence-number continuity (Kim et al., 2022). Data continues flowing through the source path while the UE performs RACH and establishes the new link at the target. Only after the target link is confirmed does the UE release the source. The theoretical HOIT is 0 ms — a true "make-before-break" handover — though in practice, mmWave blockage and beam alignment add variability (Kim et al., 2022).</p>
+
+    <div class="widget-container" id="widget-handover-sim">
+      <h3 style="color: var(--accent-light); margin-top: 0;">🚗 Drive Test Handover Simulator</h3>
+      <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">Watch a UE drive through three cells. Adjust A3 offset and time-to-trigger to see ping-pong, successful handovers, and radio link failures.</p>
+      <div id="ho-sim-content"></div>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>Multi-Carrier Strategies: Carrier Aggregation and Dual Connectivity</h2>
+
+    <p>A single NR carrier — even a 100 MHz channel in the mid-band — may not deliver the throughput that modern applications demand. Two complementary strategies allow the network to combine multiple carriers: <span class="key-term">carrier aggregation (CA)</span> and <span class="key-term">dual connectivity (DC)</span>. Though both serve the same high-level goal of more bandwidth, their architectures differ profoundly (Vivier et al., 2022).</p>
+
+    <h3>Carrier Aggregation: One gNB, Many Carriers</h3>
+    <p>In CA, a single gNB schedules the UE across multiple <span class="key-term">component carriers (CCs)</span>, each of which appears to the UE as a separate cell. One carrier is designated the <span class="key-term">Primary Cell (PCell)</span> — it carries the RRC connection — while additional carriers are <span class="key-term">Secondary Cells (SCells)</span>. Critically, all carriers share a <em>single MAC entity</em>. This means the scheduler has unified knowledge of buffer status, channel quality, and HARQ processes across all carriers, enabling extremely fast cross-carrier scheduling decisions within a single slot (Dahlman et al., 2021).</p>
+
+    <p>Ye et al. (2024) conducted a comprehensive measurement study of CA deployment across three major U.S. 5G operators, finding that four-component-carrier CA achieves multi-Gbps throughput. However, they also revealed significant variability: CA activation depends on signal conditions, operator policy, and UE capability, and high CA variability can actually degrade application quality of experience despite higher average throughput. Their proposed Prism5G predictor demonstrates the complexity of real-world CA behavior.</p>
+
+    <p>From a mobility perspective, SCells are activated and deactivated dynamically. As the UE enters a region with overlapping carrier coverage, the gNB adds SCells via RRCReconfiguration. The A6 measurement event monitors whether a neighbor cell on the SCell's frequency offers better signal, potentially triggering an SCell change. When the UE leaves coverage, SCells are released — throughput drops, but the PCell connection continues uninterrupted.</p>
+
+    <h3>Dual Connectivity: Two gNBs, Independent Scheduling</h3>
+    <p><span class="key-term">Dual connectivity</span> distributes the UE's carriers across two distinct network nodes: a <span class="key-term">Master Node (MN)</span> and a <span class="key-term">Secondary Node (SN)</span>. Each node has its own MAC entity, RLC entity, and scheduling logic. The MN hosts the PCell; the SN hosts a <span class="key-term">PSCell</span> (Primary SCell) that anchors its cell group (Vivier et al., 2022).</p>
+
+    <p>This architecture yields two key advantages. First, <em>resilience</em>: if the SN fails — perhaps an mmWave gNB loses line-of-sight — the MN connection survives, and MCG bearers continue uninterrupted. Second, <em>capacity through non-ideal backhaul</em>: because the two nodes schedule independently, DC works even when the Xn interface between them has significant latency, unlike CA which requires tight inter-carrier coordination.</p>
+
+    <p>The trade-off is coordination complexity. SN addition, modification, and release require multi-step signaling between MN and SN. A <span class="key-term">PSCell change</span> — when the UE must move to a different PSCell within the SN — triggers a procedure reminiscent of handover but involving both nodes. <span class="key-term">SCG failure</span> handling adds another layer: when the UE detects radio link failure on the SN, it reports to the MN (which maintains the RRC connection), and the MN decides whether to re-add, modify, or release the SN (Dahlman et al., 2021).</p>
+
+    <div class="callout">
+      <div class="callout-label">Think About It</div>
+      <p>Recall from Chapter 3 the three bearer types: MCG bearer, SCG bearer, and split bearer. How does each behave differently during an SN failure? Which bearer type provides the best resilience, and why does it need PDCP-level reordering?</p>
+    </div>
+
+    <h3>EN-DC, NR-DC, and the Deployment Landscape</h3>
+    <p>The specific DC flavors map directly to the deployment phases we surveyed in Chapter 3. <span class="key-term">EN-DC</span> (Option 3x) pairs an LTE eNB as MN with an NR gNB as SN — the dominant NSA deployment worldwide. The UE camps on LTE for control-plane anchor while receiving NR data on the SN. <span class="key-term">NR-DC</span> (Option 4) pairs two gNBs for pure 5G SA operation — perhaps a sub-6 GHz macro as MN and an mmWave small cell as SN. <span class="key-term">NE-DC</span> (Option 7) reverses EN-DC: an NR gNB serves as MN while an LTE eNB provides supplemental capacity. Each architecture determines which core network (EPC vs. 5GC) handles the control plane, directly impacting handover signaling paths and latency (Vivier et al., 2022).</p>
+
+    <div class="widget-container" id="widget-multicarrier">
+      <h3 style="color: var(--accent-light); margin-top: 0;">📡 Multi-Carrier Architecture Comparator</h3>
+      <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">Compare single-carrier, CA, and DC architectures. Add carriers, simulate node failures, and calculate throughput.</p>
+      <div id="mc-content"></div>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>Idle and Inactive Mobility: Moving Without a Connection</h2>
+
+    <p>Not all mobility happens in RRC_CONNECTED. When a device has no active data session, it still needs to remain reachable and maintain coverage as it moves. The mechanisms differ significantly between RRC_IDLE and RRC_INACTIVE states.</p>
+
+    <h3>Cell Reselection in RRC_IDLE</h3>
+    <p>In RRC_IDLE, the UE is responsible for its own mobility — the network plays no active role. The UE periodically measures the serving cell and neighbors, applying <span class="key-term">cell reselection</span> criteria broadcast in SIB2, SIB3, and SIB4 (the system information blocks from Chapter 5). Reselection follows a ranking algorithm: cells are ranked by measured RSRP adjusted by frequency-priority offsets. When a higher-ranked cell exceeds the serving cell's rank for a specified duration, the UE camps on the new cell. This is entirely UE-autonomous — no RRC signaling occurs, and the network doesn't know the UE has moved unless it crosses a tracking area boundary, triggering a NAS-level Tracking Area Update.</p>
+
+    <h3>RRC_INACTIVE: The Best of Both Worlds</h3>
+    <p>The <span class="key-term">RRC_INACTIVE</span> state, unique to 5G NR, bridges the gap between idle-mode power savings and connected-mode responsiveness. As the Ericsson Technology Review (2019) documented, LTE devices undergo 500–1,000 idle-to-connected transitions per day, each requiring full RRC connection setup. INACTIVE eliminates most of this overhead by storing the UE's Access Stratum context (security keys, bearer configurations, DRB mappings) at both the UE and the gNB-CU.</p>
+
+    <p>When the gNB releases a UE to INACTIVE via <em>RRCRelease</em> with a <em>suspendConfig</em>, it assigns the UE a <span class="key-term">RAN Notification Area (RNA)</span> — a set of cells within which the UE can move freely using cell reselection without notifying the network. Only when the UE crosses the RNA boundary does it send an <span class="key-term">RAN-based Notification Area Update</span> (RNAU) to update its location. This is an RRC-level procedure — far lighter than a core-network tracking area update. When data arrives, the UE uses the fast <em>RRCResumeRequest → RRCResume</em> path, skipping the full security setup and bearer establishment since the context is already stored (Ericsson, 2019). The resume latency can be as low as 10 ms, compared to 50–100 ms for a full idle-to-connected transition.</p>
+
+    <div class="callout">
+      <div class="callout-label">Think About It</div>
+      <p>Consider our highway scenario. As the car slows and enters a toll plaza, the video call is put on hold. The gNB releases the UE to RRC_INACTIVE. What happens to the stored AS context if the UE cell-reselects to a gNB served by a different gNB-CU than the one that suspended it? (Hint: think about the role of the anchor gNB-CU and the Xn retrieve UE context procedure.)</p>
+    </div>
+
+    <h3>The Complete State Transition Picture</h3>
+    <p>We can now paint the full mobility lifecycle. A phone in airplane mode has no cellular connection — transitioning out, it performs the initial cell search (Chapter 4), reads MIB/SIBs (Chapter 5), and executes RACH (Chapter 6) to enter RRC_CONNECTED. While streaming data at high speed, it measures neighbors, executes handovers, aggregates carriers, and uses DC for resilience. When activity pauses, the gNB may move it to RRC_INACTIVE, where it reselects cells within its RNA. Extended inactivity leads to RRC_IDLE and tracking-area-based mobility. Each transition is governed by precise timers, thresholds, and signaling procedures — all working in concert to ensure that whether you are walking through an airport, sitting at a café, or racing down a highway at 120 km/h, your device delivers exactly the connectivity experience the moment demands.</p>
+
+    <hr class="section-divider">
+
+    <div class="takeaways">
+      <h2>Key Takeaways</h2>
+      <ul>
+        <li>All mobility decisions start with UE measurements: the gNB configures measurement objects, reporting configurations, and measurement gaps that define what, when, and how the UE monitors neighbors — directly trading throughput for mobility awareness.</li>
+        <li>A3 events (neighbor better than serving by offset) drive the majority of handovers; the time-to-trigger and offset parameters form a critical balancing act between ping-pong and radio link failure.</li>
+        <li>Connected-mode handover follows a precise five-step chain: MeasurementReport → HandoverPreparation (Xn) → HandoverCommand → Contention-free RACH at target → HandoverComplete with core path switch.</li>
+        <li>Conditional handover (CHO) and DAPS handover are Release 16 innovations that reduce or eliminate handover interruption time — CHO by pre-delivering configurations, DAPS by maintaining simultaneous source/target connections.</li>
+        <li>Carrier aggregation uses a single MAC across multiple carriers at one gNB for fast scheduling; dual connectivity uses separate MACs across two gNBs for resilience and non-ideal backhaul tolerance.</li>
+        <li>EN-DC, NR-DC, and NE-DC represent different MN/SN combinations corresponding to NSA and SA deployment phases, each with distinct control-plane anchoring and core-network implications.</li>
+        <li>RRC_INACTIVE provides idle-mode power savings with connected-mode resume speed, using RNA-based mobility and stored AS context to minimize signaling overhead during frequent activity transitions.</li>
+      </ul>
+    </div>
+
+    <div class="looking-ahead">
+      <h3>Looking Ahead</h3>
+      <p>You have now traced the complete engineering story of a 5G NR connection — from the first SSB detected at power-on to seamless handover at highway speed. In our final session, we will step back and examine the evolving frontier: Release 17 and 18 enhancements including RedCap devices, NTN (non-terrestrial networks), AI/ML-driven mobility optimization, and the road toward 6G. The foundation you've built across these twelve chapters positions you to understand not just how 5G works today, but where wireless connectivity is heading tomorrow.</p>
+    </div>
+
+    <div class="references">
+      <h2>References</h2>
+      <p>Dahlman, E., Parkvall, S., &amp; Sköld, J. (2021). <em>5G NR: The next generation wireless access technology</em> (2nd ed.). Academic Press. <a href="https://www.sciencedirect.com/book/9780128143230/5g-nr">https://www.sciencedirect.com/book/9780128143230/5g-nr</a></p>
+      <p>Ericsson Research contributors. (2019). Meeting 5G latency requirements with inactive state. <em>Ericsson Technology Review</em>. <a href="https://www.ericsson.com/en/reports-and-papers/ericsson-technology-review/articles/meeting-5g-latency-requirements-with-inactive-state">https://www.ericsson.com/en/reports-and-papers/ericsson-technology-review/articles/meeting-5g-latency-requirements-with-inactive-state</a></p>
+      <p>Haghrah, A., Abdollahi, M. P., Azarhava, H., &amp; Niya, J. M. (2023). A survey on the handover management in 5G-NR cellular networks: Aspects, approaches and challenges. <em>EURASIP Journal on Wireless Communications and Networking</em>, 2023, Article 52. <a href="https://doi.org/10.1186/s13638-023-02261-4">https://doi.org/10.1186/s13638-023-02261-4</a></p>
+      <p>Khan, S. A., et al. (2023). A survey on handover and mobility management in 5G HetNets: Current state, challenges, and future directions. <em>Sensors</em>, 23(11), 5081. <a href="https://doi.org/10.3390/s23115081">https://doi.org/10.3390/s23115081</a></p>
+      <p>Kim, B., et al. (2022). Intelligent dual active protocol stack handover based on double DQN deep reinforcement learning for 5G mmWave networks. <em>IEEE Transactions on Vehicular Technology</em>. <a href="https://ieeexplore.ieee.org/document/9763399/">https://ieeexplore.ieee.org/document/9763399/</a></p>
+      <p>Vivier, G., et al. (2022). Multi-connectivity for 5G networks and beyond: A survey. <em>Sensors</em>, 22(19), 7373. <a href="https://doi.org/10.3390/s22197373">https://doi.org/10.3390/s22197373</a></p>
+      <p>Wang, D., et al. (2023). The effect of variable factors on the handover performance for ultra dense networks (5G NR). <em>arXiv</em>. <a href="https://arxiv.org/abs/2301.08053">https://arxiv.org/abs/2301.08053</a></p>
+      <p>Xu, D., Zhou, A., Zhang, X., Wang, G., Liu, X., An, C., Shi, Y., Liu, L., &amp; Ma, H. (2020). Understanding operational 5G: A first measurement study on its coverage, performance and energy consumption. <em>Proceedings of the ACM SIGCOMM 2020</em>. <a href="https://doi.org/10.1145/3387514.3405882">https://doi.org/10.1145/3387514.3405882</a></p>
+      <p>Ye, W., Hu, X., Sleder, S., Zhang, A., Dayalan, U. K., Hassan, A., Fezeu, R. A. K., Jajoo, A., Lee, M., Ramadan, E., Qian, F., &amp; Zhang, Z.-L. (2024). Dissecting carrier aggregation in 5G networks: Measurement, QoE implications and prediction. <em>Proceedings of ACM SIGCOMM 2024</em>. <a href="https://doi.org/10.1145/3651890.3672250">https://doi.org/10.1145/3651890.3672250</a></p>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById('progress-bar').style.width = pct + '%';
+    });
+  </script>
+
+  <script>
+  (function() {
+    try {
+      var w = document.getElementById('widget-handover-sim');
+      var container = document.getElementById('ho-sim-content');
+      if (!w || !container) return;
+
+      var state = {
+        running: false,
+        uePos: 0.05,
+        speed: 60,
+        a3Offset: 3,
+        ttt: 320,
+        hoCount: 0,
+        failCount: 0,
+        pingPongCount: 0,
+        servingCell: 0,
+        a3Timer: 0,
+        a3Target: -1,
+        lastHoTime: 0,
+        lastHoFrom: -1,
+        messages: [],
+        hoInProgress: false,
+        hoPhase: 0,
+        hoPhaseTimer: 0,
+        animId: null,
+        lastTime: 0,
+        endc: false,
+        caEnabled: false
+      };
+
+      var cells = [
+        { name: 'Cell A', pci: 102, freq: 'n78 (3.5 GHz)', x: 0.18, color: '#8b5cf6' },
+        { name: 'Cell B', pci: 245, freq: 'n78 (3.5 GHz)', x: 0.50, color: '#22c55e' },
+        { name: 'Cell C', pci: 371, freq: 'n41 (2.5 GHz)', x: 0.82, color: '#f59e0b' }
+      ];
+
+      function rsrp(ueX, cellX) {
+        var d = Math.abs(ueX - cellX);
+        var maxRsrp = -55;
+        var pathLoss = d * d * 2800;
+        return Math.max(-130, maxRsrp - pathLoss);
+      }
+
+      var html = '';
+      html += '<canvas id="ho-canvas" width="760" height="200" style="width:100%;border-radius:8px;background:var(--elevated);margin-bottom:0.75rem;"></canvas>';
+      html += '<div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.75rem;">';
+      html += '<div style="flex:1;min-width:200px;">';
+      html += '<label>Speed: <span id="ho-speed-val">60</span> km/h</label>';
+      html += '<input type="range" id="ho-speed" min="30" max="120" value="60" style="width:100%">';
+      html += '</div>';
+      html += '<div style="flex:1;min-width:200px;">';
+      html += '<label>A3 Offset: <span id="ho-offset-val">3</span> dB</label>';
+      html += '<input type="range" id="ho-offset" min="0" max="10" value="3" style="width:100%">';
+      html += '</div>';
+      html += '<div style="flex:1;min-width:200px;">';
+      html += '<label>TTT: <span id="ho-ttt-val">320</span> ms</label>';
+      html += '<input type="range" id="ho-ttt" min="40" max="1280" step="40" value="320" style="width:100%">';
+      html += '</div>';
+      html += '</div>';
+      html += '<div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">';
+      html += '<button id="ho-start">▶ Start</button>';
+      html += '<button id="ho-reset">↺ Reset</button>';
+      html += '<label style="display:flex;align-items:center;gap:0.3rem;cursor:pointer;"><input type="checkbox" id="ho-ca"> CA SCell</label>';
+      html += '<label style="display:flex;align-items:center;gap:0.3rem;cursor:pointer;"><input type="checkbox" id="ho-endc"> EN-DC</label>';
+      html += '</div>';
+      html += '<div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:0.75rem;">';
+      html += '<div style="background:var(--elevated);padding:0.5rem 0.75rem;border-radius:6px;font-size:0.85rem;color:var(--success);">✓ HO: <span id="ho-ok">0</span></div>';
+      html += '<div style="background:var(--elevated);padding:0.5rem 0.75rem;border-radius:6px;font-size:0.85rem;color:#ef4444;">✗ Failed: <span id="ho-fail">0</span></div>';
+      html += '<div style="background:var(--elevated);padding:0.5rem 0.75rem;border-radius:6px;font-size:0.85rem;color:var(--warm);">⟳ Ping-pong: <span id="ho-pp">0</span></div>';
+      html += '</div>';
+      html += '<div id="ho-msgs" style="background:var(--elevated);border-radius:6px;padding:0.75rem;max-height:150px;overflow-y:auto;font-size:0.8rem;font-family:monospace;color:var(--text-secondary);"></div>';
+      container.innerHTML = html;
+
+      var canvas = w.querySelector('#ho-canvas');
+      var ctx = canvas.getContext('2d');
+      var speedSlider = w.querySelector('#ho-speed');
+      var offsetSlider = w.querySelector('#ho-offset');
+      var tttSlider = w.querySelector('#ho-ttt');
+      var startBtn = w.querySelector('#ho-start');
+      var resetBtn = w.querySelector('#ho-reset');
+      var caCb = w.querySelector('#ho-ca');
+      var endcCb = w.querySelector('#ho-endc');
+      var msgsDiv = w.querySelector('#ho-msgs');
+
+      speedSlider.oninput = function() { state.speed = +this.value; w.querySelector('#ho-speed-val').textContent = this.value; };
+      offsetSlider.oninput = function() { state.a3Offset = +this.value; w.querySelector('#ho-offset-val').textContent = this.value; };
+      tttSlider.oninput = function() { state.ttt = +this.value; w.querySelector('#ho-ttt-val').textContent = this.value; };
+      caCb.onchange = function() { state.caEnabled = this.checked; };
+      endcCb.onchange = function() { state.endc = this.checked; };
+
+      function addMsg(t) {
+        state.messages.push(t);
+        if (state.messages.length > 30) state.messages.shift();
+        msgsDiv.innerHTML = state.messages.map(function(m) { return '<div>' + m + '</div>'; }).join('');
+        msgsDiv.scrollTop = msgsDiv.scrollHeight;
+      }
+
+      function draw() {
+        var W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+
+        // Draw coverage circles
+        cells.forEach(function(c, i) {
+          ctx.beginPath();
+          ctx.arc(c.x * W, H * 0.45, 120, 0, Math.PI * 2);
+          ctx.fillStyle = c.color + '15';
+          ctx.fill();
+          ctx.strokeStyle = c.color + '40';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          // Tower
+          ctx.fillStyle = c.color;
+          ctx.fillRect(c.x * W - 3, H * 0.2, 6, 30);
+          ctx.beginPath();
+          ctx.moveTo(c.x * W - 12, H * 0.2);
+          ctx.lineTo(c.x * W, H * 0.2 - 15);
+          ctx.lineTo(c.x * W + 12, H * 0.2);
+          ctx.fill();
+          // Label
+          ctx.font = '11px sans-serif';
+          ctx.fillStyle = c.color;
+          ctx.textAlign = 'center';
+          ctx.fillText(c.name + ' (PCI ' + c.pci + ')', c.x * W, H * 0.12);
+        });
+
+        // Highway
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(0, H * 0.55, W, 24);
+        ctx.setLineDash([12, 8]);
+        ctx.strokeStyle = '#fbbf2440';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, H * 0.55 + 12);
+        ctx.lineTo(W, H * 0.55 + 12);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // UE
+        var ux = state.uePos * W;
+        var uy = H * 0.55 + 12;
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(ux, uy, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = cells[state.servingCell].color;
+        ctx.beginPath();
+        ctx.arc(ux, uy, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = 'bold 10px sans-serif';
+        ctx.fillStyle = '#fff';
+        ctx.textAlign = 'center';
+        ctx.fillText('UE', ux, uy - 12);
+
+        // RSRP bars
+        var barX = 10;
+        var barY = H * 0.78;
+        var barW = W / 4.5;
+        var barH = 14;
+        ctx.font = '10px sans-serif';
+        cells.forEach(function(c, i) {
+          var r = rsrp(state.uePos, c.x);
+          var pct = Math.max(0, (r + 130) / 75);
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(barX, barY + i * (barH + 4), barW, barH);
+          ctx.fillStyle = i === state.servingCell ? c.color : c.color + '80';
+          ctx.fillRect(barX, barY + i * (barH + 4), barW * pct, barH);
+          ctx.fillStyle = '#e2e8f0';
+          ctx.textAlign = 'left';
+          ctx.fillText(c.name + ': ' + r.toFixed(0) + ' dBm' + (i === state.servingCell ? ' ★' : ''), barX + barW + 6, barY + i * (barH + 4) + 11);
+        });
+
+        // A3 threshold line
+        var servRsrp = rsrp(state.uePos, cells[state.servingCell].x);
+        var threshPct = Math.max(0, (servRsrp + state.a3Offset + 130) / 75);
+        var threshX = barX + barW * threshPct;
+        if (threshX > barX && threshX < barX + barW) {
+          ctx.strokeStyle = '#ef4444';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(threshX, barY - 2);
+          ctx.lineTo(threshX, barY + 3 * (barH + 4));
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#ef4444';
+          ctx.font = '9px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('A3 threshold', threshX, barY - 5);
+        }
+
+        // Status
+        var statusText = state.hoInProgress ? 'Handover in progress...' : (state.a3Timer > 0 ? 'A3 triggered, TTT: ' + Math.round(state.a3Timer) + '/' + state.ttt + ' ms' : 'Monitoring');
+        if (state.endc) statusText += ' | EN-DC';
+        if (state.caEnabled) statusText += ' | CA';
+        ctx.font = '11px sans-serif';
+        ctx.fillStyle = '#a78bfa';
+        ctx.textAlign = 'right';
+        ctx.fillText(statusText, W - 10, H - 6);
+      }
+
+      function update(dt) {
+        if (!state.running) return;
+        var movePerMs = (state.speed / 3600) * 0.00028;
+        state.uePos += movePerMs * dt;
+        if (state.uePos > 0.97) { state.uePos = 0.03; state.servingCell = 0; state.a3Timer = 0; state.hoInProgress = false; addMsg('--- UE looped back to start ---'); }
+
+        if (state.hoInProgress) {
+          state.hoPhaseTimer -= dt;
+          if (state.hoPhaseTimer <= 0) {
+            state.hoPhase++;
+            if (state.hoPhase === 1) { addMsg('→ gNB' + cells[state.servingCell].pci + ' → gNB' + cells[state.a3Target].pci + ': HandoverPreparation (Xn)'); state.hoPhaseTimer = 20; }
+            else if (state.hoPhase === 2) { addMsg('← gNB' + cells[state.a3Target].pci + ' → UE: HandoverCommand (RRCReconfiguration)'); state.hoPhaseTimer = state.endc ? 60 : 25; }
+            else if (state.hoPhase === 3) { addMsg('→ UE: CFRA preamble @ ' + cells[state.a3Target].name + (state.endc ? ' (PSCell change)' : '')); state.hoPhaseTimer = 15; }
+            else if (state.hoPhase === 4) {
+              var from = state.servingCell;
+              state.servingCell = state.a3Target;
+              addMsg('✓ UE → gNB' + cells[state.servingCell].pci + ': HandoverComplete + Path Switch');
+              state.hoCount++;
+              w.querySelector('#ho-ok').textContent = state.hoCount;
+              if (state.lastHoFrom === state.servingCell && (Date.now() - state.lastHoTime) < 4000) {
+                state.pingPongCount++;
+                w.querySelector('#ho-pp').textContent = state.pingPongCount;
+                addMsg('⟳ PING-PONG detected!');
+              }
+              state.lastHoFrom = from;
+              state.lastHoTime = Date.now();
+              state.hoInProgress = false;
+              state.a3Timer = 0;
+              state.a3Target = -1;
+            }
+          }
+          return;
+        }
+
+        var servRsrp = rsrp(state.uePos, cells[state.servingCell].x);
+        if (servRsrp < -125) {
+          state.failCount++;
+          w.querySelector('#ho-fail').textContent = state.failCount;
+          addMsg('✗ RADIO LINK FAILURE — RSRP dropped below -125 dBm before HO!');
+          var best = 0;
+          cells.forEach(function(c, i) { if (rsrp(state.uePos, c.x) > rsrp(state.uePos, cells[best].x)) best = i; });
+          state.servingCell = best;
+          state.a3Timer = 0;
+          return;
+        }
+
+        var bestNeighbor = -1, bestNeighRsrp = -999;
+        cells.forEach(function(c, i) {
+          if (i !== state.servingCell) {
+            var r = rsrp(state.uePos, c.x);
+            if (r > bestNeighRsrp) { bestNeighRsrp = r; bestNeighbor = i; }
+          }
+        });
+
+        if (bestNeighbor >= 0 && bestNeighRsrp > servRsrp + state.a3Offset) {
+          if (state.a3Target === bestNeighbor) {
+            state.a3Timer += dt;
+          } else {
+            state.a3Target = bestNeighbor;
+            state.a3Timer = dt;
+          }
+          if (state.a3Timer >= state.ttt) {
+            addMsg('⚡ A3 event → MeasurementReport: ' + cells[bestNeighbor].name + ' (' + bestNeighRsrp.toFixed(0) + ' dBm) > serving (' + servRsrp.toFixed(0) + ' dBm) + ' + state.a3Offset + ' dB');
+            state.hoInProgress = true;
+            state.hoPhase = 0;
+            state.hoPhaseTimer = 15;
+          }
+        } else {
+          state.a3Timer = 0;
+          state.a3Target = -1;
+        }
+
+        if (state.caEnabled && !state.hoInProgress) {
+          var scellCandidate = -1;
+          cells.forEach(function(c, i) {
+            if (i !== state.servingCell && rsrp(state.uePos, c.x) > -95) scellCandidate = i;
+          });
+        }
+      }
+
+      function loop(ts) {
+        if (!state.lastTime) state.lastTime = ts;
+        var dt = Math.min(ts - state.lastTime, 100);
+        state.lastTime = ts;
+        update(dt * 3);
+        draw();
+        state.animId = requestAnimationFrame(loop);
+      }
+
+      startBtn.onclick = function() {
+        if (state.running) {
+          state.running = false;
+          startBtn.textContent = '▶ Start';
+        } else {
+          state.running = true;
+          state.lastTime = 0;
+          startBtn.textContent = '⏸ Pause';
+          if (!state.animId) state.animId = requestAnimationFrame(loop);
+        }
+      };
+
+      resetBtn.onclick = function() {
+        state.running = false;
+        state.uePos = 0.05;
+        state.servingCell = 0;
+        state.hoCount = 0;
+        state.failCount = 0;
+        state.pingPongCount = 0;
+        state.a3Timer = 0;
+        state.a3Target = -1;
+        state.hoInProgress = false;
+        state.messages = [];
+        state.lastTime = 0;
+        startBtn.textContent = '▶ Start';
+        w.querySelector('#ho-ok').textContent = '0';
+        w.querySelector('#ho-fail').textContent = '0';
+        w.querySelector('#ho-pp').textContent = '0';
+        msgsDiv.innerHTML = '';
+        draw();
+      };
+
+      draw();
+    } catch(e) {
+      var fb = document.getElementById('ho-sim-content');
+      if (fb) fb.innerHTML = '<p style="color:var(--text-secondary);">Widget could not load. The Drive Test Handover Simulator demonstrates UE movement through multiple cell coverage areas, showing A3 event triggers and handover signaling as a function of speed, offset, and time-to-trigger.</p>';
+    }
+  })();
+  </script>
+
+  <script>
+  (function() {
+    try {
+      var w = document.getElementById('widget-multicarrier');
+      var container = document.getElementById('mc-content');
+      if (!w || !container) return;
+
+      var panels = [
+        { type: 'single', label: 'Single Carrier', carriers: 1, maxCarriers: 1, failed: false },
+        { type: 'ca', label: 'Carrier Aggregation', carriers: 1, maxCarriers: 5, failed: false },
+        { type: 'dc', label: 'Dual Connectivity', carriers: 1, maxCarriers: 5, mnCarriers: 1, snCarriers: 0, failed: false, snFailed: false }
+      ];
+
+      var dcType = 'endc';
+      var dcLabels = { endc: { mn: 'eNB (LTE)', sn: 'gNB (NR)', core: 'EPC + 5GC' }, nrdc: { mn: 'gNB (sub-6)', sn: 'gNB (mmWave)', core: '5GC' }, nedc: { mn: 'gNB (NR)', sn: 'eNB (LTE)', core: '5GC' } };
+      var bwPerCarrier = 100;
+
+      function render() {
+        var html = '';
+        html += '<div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem;">';
+        html += '<div style="flex:1;min-width:120px;"><label>DC Type:</label><select id="mc-dctype" style="width:100%"><option value="endc">EN-DC (LTE+NR)</option><option value="nrdc">NR-DC (NR+NR)</option><option value="nedc">NE-DC (NR+LTE)</option></select></div>';
+        html += '<div style="flex:1;min-width:120px;"><label>BW/Carrier (MHz):</label><input type="number" id="mc-bw" value="' + bwPerCarrier + '" min="5" max="400" style="width:100%"></div>';
+        html += '<div style="flex:1;min-width:120px;display:flex;align-items:flex-end;gap:0.5rem;">';
+        html += '<button id="mc-fail">⚠ Simulate Node Failure</button>';
+        html += '<button id="mc-restore">↺ Restore</button>';
+        html += '</div>';
+        html += '<div style="flex:1;min-width:120px;display:flex;align-items:flex-end;">';
+        html += '<button id="mc-deploy">📶 Real Deployment</button>';
+        html += '</div>';
+        html += '</div>';
+
+        html += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.75rem;">';
+        panels.forEach(function(p, pi) {
+          var bg = p.failed ? '#3b1111' : 'var(--elevated)';
+          html += '<div style="background:' + bg + ';border-radius:8px;padding:1rem;border:1px solid ' + (p.failed ? '#ef4444' : '#8b5cf620') + ';">';
+          html += '<div style="font-weight:700;color:var(--accent-light);font-size:0.95rem;margin-bottom:0.5rem;">' + p.label + '</div>';
+
+          if (p.type === 'single') {
+            html += '<div style="text-align:center;margin:0.5rem 0;">';
+            html += '<div style="display:inline-block;background:var(--accent);padding:4px 10px;border-radius:4px;font-size:0.8rem;margin-bottom:0.3rem;">gNB</div><br>';
+            html += '<div style="font-size:0.75rem;color:var(--text-muted);">MAC Entity</div>';
+            html += '<div style="display:flex;justify-content:center;gap:4px;margin-top:0.3rem;">';
+            for (var i = 0; i < p.carriers; i++) html += '<div style="background:' + (p.failed ? '#ef4444' : 'var(--warm)') + ';width:24px;height:10px;border-radius:3px;"></div>';
+            html += '</div>';
+            html += '<div style="margin-top:0.5rem;font-size:0.75rem;color:var(--text-muted);">│</div>';
+            html += '<div style="display:inline-block;background:#334155;padding:3px 8px;border-radius:4px;font-size:0.75rem;">UE</div>';
+            html += '</div>';
+          } else if (p.type === 'ca') {
+            html += '<div style="text-align:center;margin:0.5rem 0;">';
+            html += '<div style="display:inline-block;background:var(--accent);padding:4px 10px;border-radius:4px;font-size:0.8rem;margin-bottom:0.3rem;">gNB</div><br>';
+            html += '<div style="font-size:0.75rem;color:var(--text-muted);">Single MAC Entity</div>';
+            html += '<div style="display:flex;justify-content:center;gap:4px;margin-top:0.3rem;flex-wrap:wrap;">';
+            for (var i = 0; i < p.carriers; i++) html += '<div style="background:' + (p.failed ? '#ef4444' : (i === 0 ? 'var(--accent)' : 'var(--warm)')) + ';width:24px;height:10px;border-radius:3px;" title="' + (i === 0 ? 'PCell' : 'SCell ' + i) + '"></div>';
+            html += '</div>';
+            html += '<div style="font-size:0.65rem;color:var(--text-muted);margin-top:2px;">' + (p.carriers > 1 ? 'PCell + ' + (p.carriers - 1) + ' SCell(s)' : 'PCell only') + '</div>';
+            html += '<div style="margin-top:0.5rem;font-size:0.75rem;color:var(--text-muted);">│ unified HARQ</div>';
+            html += '<div style="display:inline-block;background:#334155;padding:3px 8px;border-radius:4px;font-size:0.75rem;">UE</div>';
+            html += '</div>';
+            html += '<div style="display:flex;justify-content:center;gap:0.3rem;margin-top:0.5rem;">';
+            html += '<button class="mc-add" data-panel="' + pi + '" style="font-size:0.75rem;padding:0.25rem 0.5rem;"' + (p.carriers >= p.maxCarriers ? ' disabled style="opacity:0.4;font-size:0.75rem;padding:0.25rem 0.5rem;"' : '') + '>+ Carrier</button>';
+            html += '<button class="mc-rem" data-panel="' + pi + '" style="font-size:0.75rem;padding:0.25rem 0.5rem;"' + (p.carriers <= 1 ? ' disabled style="opacity:0.4;font-size:0.75rem;padding:0.25rem 0.5rem;"' : '') + '>− Carrier</button>';
+            html += '</div>';
+          } else {
+            var dl = dcLabels[dcType];
+            html += '<div style="display:flex;justify-content:space-around;margin:0.5rem 0;gap:0.25rem;">';
+            html += '<div style="text-align:center;">';
+            html += '<div style="display:inline-block;background:var(--accent);padding:3px 8px;border-radius:4px;font-size:0.7rem;">' + dl.mn + '</div>';
+            html += '<div style="font-size:0.65rem;color:var(--text-muted);">MN MAC</div>';
+            html += '<div style="display:flex;justify-content:center;gap:3px;margin-top:2px;">';
+            for (var i = 0; i < p.mnCarriers; i++) html += '<div style="background:' + (p.failed ? '#ef4444' : 'var(--accent)') + ';width:20px;height:8px;border-radius:2px;"></div>';
+            html += '</div></div>';
+            html += '<div style="text-align:center;">';
+            html += '<div style="display:inline-block;background:' + (p.snFailed ? '#ef4444' : 'var(--success)') + ';padding:3px 8px;border-radius:4px;font-size:0.7rem;">' + dl.sn + (p.snFailed ? ' ✗' : '') + '</div>';
+            html += '<div style="font-size:0.65rem;color:var(--text-muted);">SN MAC</div>';
+            html += '<div style="display:flex;justify-content:center;gap:3px;margin-top:2px;">';
+            for (var i = 0; i < p.snCarriers; i++) html += '<div style="background:' + (p.snFailed ? '#ef4444' : 'var(--warm)') + ';width:20px;height:8px;border-radius:2px;"></div>';
+            html += '</div></div>';
+            html += '</div>';
+            html += '<div style="font-size:0.6rem;color:var(--text-muted);text-align:center;">' + dl.core + '</div>';
+            html += '<div style="text-align:center;font-size:0.75rem;color:var(--text-muted);">↓ independent HARQ ↓</div>';
+            html += '<div style="text-align:center;"><div style="display:inline-block;background:#334155;padding:3px 8px;border-radius:4px;font-size:0.75rem;">UE</div></div>';
+            html += '<div style="display:flex;justify-content:center;gap:0.3rem;margin-top:0.5rem;">';
+            html += '<button class="mc-add" data-panel="' + pi + '" style="font-size:0.75rem;padding:0.25rem 0.5rem;"' + ((p.mnCarriers + p.snCarriers) >= p.maxCarriers ? ' disabled style="opacity:0.4;font-size:0.75rem;padding:0.25rem 0.5rem;"' : '') + '>+ Carrier</button>';
+            html += '<button class="mc-rem" data-panel="' + pi + '" style="font-size:0.75rem;padding:0.25rem 0.5rem;"' + ((p.mnCarriers + p.snCarriers) <= 1 ? ' disabled style="opacity:0.4;font-size:0.75rem;padding:0.25rem 0.5rem;"' : '') + '>− Carrier</button>';
+            html += '</div>';
+          }
+
+          // Throughput
+          var tp = 0;
+          if (p.type === 'single') tp = p.failed ? 0 : bwPerCarrier * 4;
+          else if (p.type === 'ca') tp = p.failed ? 0 : p.carriers * bwPerCarrier * 4;
+          else {
+            tp = (p.failed ? 0 : p.mnCarriers * bwPerCarrier * 4) + (p.snFailed ? 0 : p.snCarriers * bwPerCarrier * 4);
+          }
+          html += '<div style="margin-top:0.5rem;background:var(--page-bg);border-radius:4px;padding:0.4rem;text-align:center;">';
+          html += '<span style="font-size:0.75rem;color:var(--text-muted);">Throughput: </span><span style="font-size:0.9rem;font-weight:700;color:' + (tp === 0 ? '#ef4444' : 'var(--success)') + ';">' + (tp >= 1000 ? (tp / 1000).toFixed(1) + ' Gbps' : tp + ' Mbps') + '</span>';
+          html += '</div>';
+
+          if (p.failed && p.type === 'ca') html += '<div style="color:#ef4444;font-size:0.75rem;margin-top:0.3rem;text-align:center;">All carriers lost — single point of failure</div>';
+          if (p.snFailed && p.type === 'dc') html += '<div style="color:var(--warm);font-size:0.75rem;margin-top:0.3rem;text-align:center;">SN failed — MCG bearers survive!</div>';
+
+          html += '</div>';
+        });
+        html += '</div>';
+
+        html += '<div id="mc-deploy-info" style="margin-top:0.75rem;display:none;background:var(--elevated);border-radius:6px;padding:0.75rem;font-size:0.85rem;color:var(--text-secondary);"></div>';
+
+        container.innerHTML = html;
+
+        // Event handlers
+        w.querySelector('#mc-dctype').value = dcType;
+        w.querySelector('#mc-dctype').onchange = function() { dcType = this.value; render(); };
+        w.querySelector('#mc-bw').onchange = function() { bwPerCarrier = Math.max(5, Math.min(400, +this.value)); render(); };
+
+        w.querySelectorAll('.mc-add').forEach(function(btn) {
+          btn.onclick = function() {
+            var pi = +this.dataset.panel;
+            var p = panels[pi];
+            if (p.type === 'ca') { if (p.carriers < p.maxCarriers) p.carriers++; }
+            else if (p.type === 'dc') {
+              if ((p.mnCarriers + p.snCarriers) < p.maxCarriers) {
+                if (p.snCarriers === 0) p.snCarriers++;
+                else if (p.mnCarriers <= p.snCarriers) p.mnCarriers++;
+                else p.snCarriers++;
+              }
+            }
+            render();
+          };
+        });
+        w.querySelectorAll('.mc-rem').forEach(function(btn) {
+          btn.onclick = function() {
+            var pi = +this.dataset.panel;
+            var p = panels[pi];
+            if (p.type === 'ca') { if (p.carriers > 1) p.carriers--; }
+            else if (p.type === 'dc') {
+              if (p.snCarriers > 0) p.snCarriers--;
+              else if (p.mnCarriers > 1) p.mnCarriers--;
+            }
+            render();
+          };
+        });
+
+        w.querySelector('#mc-fail').onclick = function() {
+          panels[0].failed = true;
+          panels[1].failed = true;
+          panels[2].snFailed = true;
+          panels[2].failed = false;
+          render();
+        };
+        w.querySelector('#mc-restore').onclick = function() {
+          panels.forEach(function(p) { p.failed = false; p.snFailed = false; });
+          render();
+        };
+        w.querySelector('#mc-deploy').onclick = function() {
+          var info = w.querySelector('#mc-deploy-info');
+          if (info.style.display === 'none') {
+            info.style.display = 'block';
+            info.innerHTML = '<strong style="color:var(--accent-light);">Real US 5G CA/DC Deployments:</strong><br>' +
+              '• <strong>T-Mobile:</strong> n41 (2.5 GHz, 100 MHz) + n71 (600 MHz, 35 MHz) — 3CC CA common; n41+n25+n71 for urban<br>' +
+              '• <strong>Verizon:</strong> EN-DC with LTE B2/B66 (MN) + n77 C-band 100 MHz (SN); mmWave n261 for ultra-dense<br>' +
+              '• <strong>AT&T:</strong> n77 C-band (40 MHz) + LTE B2/B66 in EN-DC; 4CC CA with n77+n41 in select markets<br>' +
+              '<span style="color:var(--text-muted);font-size:0.8rem;">Source: Ye et al. (2024) — SIGCOMM measurement study of 3 major operators</span>';
+          } else {
+            info.style.display = 'none';
+          }
+        };
+      }
+
+      render();
+    } catch(e) {
+      var fb = document.getElementById('mc-content');
+      if (fb) fb.innerHTML = '<p style="color:var(--text-secondary);">Widget could not load. The Multi-Carrier Comparator demonstrates differences between single-carrier, carrier aggregation (single MAC, one gNB), and dual connectivity (separate MACs, two nodes) architectures in terms of throughput, resilience, and scheduling.</p>';
+    }
+  })();
+  </script>
+</body>
+</html>

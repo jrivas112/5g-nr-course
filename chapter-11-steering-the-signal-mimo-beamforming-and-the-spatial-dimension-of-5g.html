@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Steering the Signal — MIMO, Beamforming, and the Spatial Dimension of 5G</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=system-ui,+-apple-system,+sans-serif:wght@400;600;700&family='Georgia',+'Times+New+Roman',+serif:ital,wght@0,400;0,600;1,400&display=swap');
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --page-bg: #0f0f1a;
+    --card-bg: #1a1a2e;
+    --elevated: #252540;
+    --accent: #8b5cf6;
+    --accent-light: #a78bfa;
+    --warm: #f59e0b;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --success: #22c55e;
+    --heading-font: 'system-ui, -apple-system, sans-serif', Georgia, serif;
+    --body-font: ''Georgia', 'Times New Roman', serif', system-ui, sans-serif;
+  }
+
+  body {
+    background: var(--page-bg);
+    color: var(--text-primary);
+    font-family: var(--body-font);
+    line-height: 1.8;
+    font-size: 1.05rem;
+  }
+
+  #progress-bar {
+    position: fixed; top: 0; left: 0; height: 3px; z-index: 100;
+    background: linear-gradient(90deg, var(--accent), var(--accent-light));
+    width: 0%; transition: width 0.2s ease;
+  }
+
+  .container {
+    max-width: 800px; margin: 0 auto; padding: 3rem 1.5rem 4rem;
+  }
+
+  .chapter-header {
+    text-align: center; margin-bottom: 3rem; padding-bottom: 2rem;
+    border-bottom: 1px solid #8b5cf620;
+  }
+  .chapter-label {
+    display: inline-block; font-family: var(--heading-font);
+    font-size: 0.8rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 0.75rem;
+  }
+  .chapter-title {
+    font-family: var(--heading-font); font-size: 2.4rem; font-weight: 700;
+    color: var(--text-primary); line-height: 1.2; margin-bottom: 0.75rem;
+  }
+  .chapter-subtitle {
+    font-size: 1.05rem; color: var(--text-secondary); font-style: italic; max-width: 600px; margin: 0 auto;
+  }
+
+  .hook-box {
+    background: var(--card-bg); border-radius: 12px; padding: 1.75rem;
+    border-left: 3px solid var(--accent); margin-bottom: 2.5rem;
+    box-shadow: 0 4px 24px #8b5cf60d;
+  }
+
+  h2 {
+    font-family: var(--heading-font); font-size: 1.6rem; font-weight: 700;
+    color: var(--text-primary); margin: 2.5rem 0 1rem;
+    padding-bottom: 0.5rem; border-bottom: 2px solid #8b5cf630;
+  }
+  h3 {
+    font-family: var(--heading-font); font-size: 1.25rem; font-weight: 600;
+    color: var(--accent-light); margin: 2rem 0 0.75rem;
+  }
+
+  p { margin-bottom: 1.25rem; color: var(--text-primary); }
+
+  .key-term {
+    background: #f59e0b1a; padding: 2px 6px; border-radius: 4px;
+    color: var(--warm); font-weight: 600;
+  }
+
+  .callout {
+    background: var(--elevated); border-radius: 8px; padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0; border-left: 3px solid var(--accent);
+  }
+  .callout-label {
+    font-size: 0.8rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--accent); margin-bottom: 0.5rem;
+  }
+  .callout p { margin-bottom: 0; color: var(--text-secondary); }
+
+  blockquote {
+    border-left: 3px solid var(--accent); padding: 0.75rem 1.25rem;
+    margin: 1.5rem 0; background: var(--card-bg); border-radius: 0 8px 8px 0;
+  }
+  blockquote p { color: var(--text-secondary); margin-bottom: 0; }
+
+  ul, ol { padding-left: 1.5rem; margin-bottom: 1.25rem; }
+  li { margin-bottom: 0.5rem; color: var(--text-primary); }
+
+  .widget-container {
+    background: var(--card-bg); border: 1px solid #8b5cf620;
+    border-radius: 12px; padding: 1.5rem; margin: 2rem 0;
+    box-shadow: 0 4px 24px #8b5cf60d;
+  }
+
+  .widget-container input[type="range"] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+    border-radius: 3px; background: var(--elevated); outline: none; cursor: pointer;
+  }
+  .widget-container input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 18px; height: 18px;
+    border-radius: 50%; background: var(--accent); cursor: pointer;
+    border: 2px solid var(--accent-light); box-shadow: 0 2px 6px #8b5cf640;
+  }
+  .widget-container input[type="range"]::-moz-range-thumb {
+    width: 18px; height: 18px; border-radius: 50%; background: var(--accent);
+    cursor: pointer; border: 2px solid var(--accent-light); box-shadow: 0 2px 6px #8b5cf640;
+  }
+  .widget-container input[type="range"]::-moz-range-track {
+    height: 6px; border-radius: 3px; background: var(--elevated);
+  }
+  .widget-container button {
+    background: var(--accent); color: #fff; border: none; border-radius: 6px;
+    padding: 0.5rem 1rem; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    font-family: var(--body-font); transition: opacity 0.15s;
+  }
+  .widget-container button:hover { opacity: 0.85; }
+  .widget-container select,
+  .widget-container input[type="text"],
+  .widget-container input[type="number"] {
+    background: var(--elevated); color: var(--text-primary); border: 1px solid #8b5cf630;
+    border-radius: 6px; padding: 0.4rem 0.75rem; font-size: 0.9rem;
+    font-family: var(--body-font); outline: none;
+  }
+  .widget-container select:focus,
+  .widget-container input[type="text"]:focus,
+  .widget-container input[type="number"]:focus { border-color: var(--accent); }
+  .widget-container label {
+    color: var(--text-secondary); font-size: 0.9rem; display: block; margin-bottom: 0.35rem;
+  }
+
+  .widget-container ::-webkit-scrollbar { width: 8px; height: 8px; }
+  .widget-container ::-webkit-scrollbar-track { background: var(--elevated); border-radius: 4px; }
+  .widget-container ::-webkit-scrollbar-thumb { background: #8b5cf650; border-radius: 4px; }
+  .widget-container ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  .takeaways {
+    background: var(--card-bg); border-radius: 12px; padding: 1.75rem;
+    margin: 2.5rem 0; border: 1px solid #8b5cf630;
+    box-shadow: 0 4px 24px #8b5cf60d;
+  }
+  .takeaways h2 { border-bottom: none; margin-top: 0; padding-bottom: 0; }
+  .takeaways ul { list-style: none; padding-left: 0; }
+  .takeaways li { padding-left: 1.5rem; position: relative; margin-bottom: 0.75rem; }
+  .takeaways li::before {
+    content: '✓'; position: absolute; left: 0; color: var(--success); font-weight: 700;
+  }
+
+  .looking-ahead {
+    background: linear-gradient(135deg, #8b5cf610, #a78bfa10);
+    border-radius: 12px; padding: 1.5rem; margin: 2rem 0;
+    border: 1px solid #8b5cf620;
+  }
+
+  .references {
+    border-top: 2px solid #8b5cf630; margin-top: 3rem; padding-top: 1.5rem;
+  }
+  .references h2 { font-size: 1.2rem; margin-top: 0; border-bottom: none; }
+  .references p {
+    font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6;
+    padding-left: 2em; text-indent: -2em; margin-bottom: 0.5rem;
+  }
+  .references a { color: var(--accent-light); text-decoration: none; }
+  .references a:hover { text-decoration: underline; }
+
+  .section-divider {
+    height: 1px; border: none; margin: 2.5rem auto;
+    background: linear-gradient(90deg, transparent, #8b5cf640, transparent);
+  }
+
+  @media (max-width: 640px) {
+    .container { padding: 2rem 1rem; }
+    .chapter-title { font-size: 1.8rem; }
+    h2 { font-size: 1.35rem; }
+  }
+</style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <div class="container">
+    <header class="chapter-header">
+      <div class="chapter-label">Class 11</div>
+      <h1 class="chapter-title">Steering the Signal — MIMO, Beamforming, and the Spatial Dimension of 5G</h1>
+      <p class="chapter-subtitle">How arrays of antennas sculpt radio energy through space, enabling gigabit throughput and reliable millimeter-wave coverage</p>
+    </header>
+
+    <div class="hook-box">
+      <p>Picture a packed football stadium — 70,000 fans, every one of them streaming highlights, posting selfies, and checking scores on their phones. A single 4G cell sector with one or two antenna paths would collapse under the load: every user competes for the same pool of time–frequency resources. Now imagine the gNB atop the press box has a panel of 64 antenna elements arranged in an 8×8 grid. Instead of broadcasting energy in a wide cone, it sculpts the radio wavefront into a dozen narrow beams, each one threading through the crowd to deliver an independent data stream to a different cluster of users — simultaneously, on the same frequency, at the same time. Total sector throughput multiplies by an order of magnitude. That spatial miracle is MIMO and beamforming.</p>
+      <p>Every chapter so far has treated the radio path as if a single antenna transmits and a single antenna receives. This chapter shatters that simplification and opens the spatial dimension — the engineering axis that, more than any other single technology, separates 5G NR from its predecessors.</p>
+    </div>
+
+    <h2>From One Antenna to Many: The Physics of Spatial Combining</h2>
+
+    <p>To understand why multiple antennas are so powerful, start with the simplest possible case: two antennas separated by half a wavelength (λ/2), both transmitting the same signal. At any point in space, the two waves arrive with slightly different phases because they travel slightly different distances. In some directions the waves add constructively — their peaks align, doubling amplitude and quadrupling power. In other directions they cancel destructively. The result is a <span class="key-term">radiation pattern</span>: a spatial map of where energy concentrates and where it vanishes.</p>
+
+    <p>Add more antennas and the pattern sharpens. With <em>N</em> elements in a uniform linear array, the main lobe narrows to approximately 2/N radians, and the peak power gain — called the <span class="key-term">array gain</span> — grows proportionally to <em>N</em> (i.e., 10·log₁₀(N) dB). Double the elements, gain rises by 3 dB, the beam narrows by half, and energy concentrates more tightly on the intended user. A 64-element array achieves roughly 18 dB of array gain, equivalent to multiplying transmit power by a factor of 64 — except no extra power amplifier watts are needed. The energy is simply <em>redirected</em>.</p>
+
+    <h3>Steering the Beam</h3>
+
+    <p>The direction of the main lobe is controlled by applying a progressive phase shift across the elements. If element <em>n</em> transmits the same signal but with a phase offset of <em>n·Δφ</em>, the constructive-interference direction tilts. By choosing Δφ appropriately, the beam can be steered anywhere from −90° to +90° relative to the array's broadside. No mechanical rotation is needed — this is <span class="key-term">electronic beam steering</span>, and it can happen in microseconds.</p>
+
+    <p>When the array is two-dimensional — say 8 columns × 8 rows — independent phase gradients in the horizontal and vertical dimensions allow the beam to be steered in both <span class="key-term">azimuth</span> (left–right) and <span class="key-term">elevation</span> (up–down). This is why 5G NR panels can tilt beams down toward street-level users or up toward upper floors of a building, a capability called <span class="key-term">full-dimension MIMO (FD-MIMO)</span>.</p>
+
+    <div class="callout">
+      <div class="callout-label">Think About It</div>
+      <p>If a gNB has a 64-element array and forms a beam with 18 dB of array gain, what happens to a UE that is located in a null of that beam? How does this relate to MU-MIMO — could the null be intentionally placed on a co-scheduled user receiving a different data stream?</p>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>MIMO: Multiplying Capacity Through Space</h2>
+
+    <p>Array gain and beam steering are powerful, but <span class="key-term">MIMO (Multiple-Input Multiple-Output)</span> goes further. The foundational insight, formalized by Marzetta (2010) in his seminal paper on unlimited base-station antennas, is that when a base station has many more antennas than it serves users, it can <em>simultaneously</em> transmit independent data streams to different users on the same time–frequency resources. Each stream rides a spatially distinct beam, and with enough antennas the beams can be made nearly orthogonal — virtually eliminating inter-user interference.</p>
+
+    <h3>SU-MIMO vs. MU-MIMO</h3>
+
+    <p>In <span class="key-term">Single-User MIMO (SU-MIMO)</span>, multiple data streams — called <span class="key-term">layers</span> — are sent to a single UE that has multiple receive antennas. The UE's receivers separate the layers using the distinct spatial signatures of each stream. NR supports up to 8 layers per UE in the downlink, though real-world conditions rarely support more than 4.</p>
+
+    <p>In <span class="key-term">Multi-User MIMO (MU-MIMO)</span>, the gNB sends separate layers to separate UEs simultaneously. The gNB's precoder shapes each stream's beam to concentrate energy on the target UE while placing nulls on co-scheduled UEs. Larsson et al. (2014) showed that with a large excess of antennas over active terminals — the <span class="key-term">Massive MIMO</span> regime — MU-MIMO spectral efficiency scales almost linearly with the number of antennas, limited primarily by the accuracy of channel estimation and the phenomenon of <span class="key-term">pilot contamination</span>.</p>
+
+    <p>The gains are not theoretical abstractions. A 64T64R (64-transmit, 64-receive) Massive MIMO panel deployed at a macro site can serve 8–16 users simultaneously on the same resource block, boosting sector capacity by 4–8× compared to a conventional 2T2R or 4T4R configuration (Dreifuerst & Heath, 2024).</p>
+
+    <hr class="section-divider">
+
+    <h2>Beamforming Architectures: Analog, Digital, and Hybrid</h2>
+
+    <p>Knowing <em>what</em> beamforming achieves is only half the story. <em>How</em> a gNB implements it — the hardware architecture — determines cost, power consumption, flexibility, and the number of simultaneous beams. Three architectures dominate 5G deployments.</p>
+
+    <h3>Digital Beamforming</h3>
+
+    <p>In <span class="key-term">digital beamforming</span>, every antenna element has its own radio-frequency (RF) chain: a dedicated digital-to-analog converter (DAC), up-converter, and power amplifier. The baseband processor applies arbitrary amplitude and phase weights to each element's signal digitally. This provides maximum flexibility — the system can form as many independent beams as there are antenna elements, enabling full MU-MIMO. The cost: one RF chain per element. For a 64-element array, that means 64 RF chains, each consuming power and generating heat. Digital beamforming dominates in <span class="key-term">FR1 (sub-6 GHz)</span>, where RF-chain costs are manageable and the wide beams reduce beam-management overhead.</p>
+
+    <h3>Analog Beamforming</h3>
+
+    <p>In <span class="key-term">analog beamforming</span>, a single RF chain feeds all antenna elements through a network of <span class="key-term">phase shifters</span> — simple hardware components that rotate the signal's phase. The system can form only <em>one beam per RF chain per time instant</em>, so it must sweep beams sequentially to cover different directions. Analog beamforming is inexpensive and power-efficient, but it sacrifices the ability to serve multiple users simultaneously without time-multiplexing. It appears in early mmWave fixed-wireless products and in some UE implementations.</p>
+
+    <h3>Hybrid Beamforming</h3>
+
+    <p>The practical compromise for most <span class="key-term">FR2 (mmWave)</span> gNBs is <span class="key-term">hybrid beamforming</span> (Ahmed et al., 2018). A moderate number of RF chains — say 4 to 16 — each feed a sub-array of antenna elements through analog phase shifters. The digital stage handles inter-beam processing (MU-MIMO precoding, layer mapping), while the analog stage provides the high array gain needed at millimeter-wave frequencies. For example, a 256-element mmWave panel might use 8 RF chains, each driving a 32-element sub-array. The digital precoder can form up to 8 independent beams, while each sub-array's phase shifters steer its analog beam. This balances the flexibility of digital beamforming with the cost and power efficiency of analog (Bertizzolo et al., 2021).</p>
+
+    <div class="callout">
+      <div class="callout-label">Think About It</div>
+      <p>Why is full digital beamforming practical at FR1 frequencies but not at mmWave? Consider the number of antenna elements needed for equivalent coverage at 28 GHz versus 3.5 GHz, and the cost/power of an RF chain at each frequency.</p>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>Telling the gNB What You See: CSI Reporting</h2>
+
+    <p>Beamforming requires the gNB to know the channel between itself and each UE. In 5G NR's FDD (frequency-division duplex) mode, the channel is not reciprocal between uplink and downlink, so the UE must measure and <em>report</em> channel conditions. Even in TDD mode, where channel reciprocity can be exploited for beam direction, the UE still provides feedback to help refine precoding and select modulation/coding (Ning et al., 2026). This feedback loop is called <span class="key-term">CSI (Channel State Information) reporting</span>.</p>
+
+    <h3>CSI-RS: The Measurement Signal</h3>
+
+    <p>The gNB transmits <span class="key-term">CSI-RS (Channel State Information Reference Signals)</span> on preconfigured resources. Unlike SSBs (which sweep wide beams for initial access, as you learned in Chapter 4), CSI-RS can be configured with one resource per antenna port — or per beam — giving the UE a detailed picture of the spatial channel. The UE measures these reference signals and computes three quantities:</p>
+
+    <ul>
+      <li><span class="key-term">Rank Indicator (RI)</span> — the number of independent spatial layers the channel can support. A rich scattering environment with many reflected paths may support RI = 4, while a line-of-sight corridor might support only RI = 1.</li>
+      <li><span class="key-term">Precoding Matrix Indicator (PMI)</span> — an index into a standardized <span class="key-term">codebook</span> that tells the gNB which beamforming weight vector (or matrix, for multi-layer transmission) best matches the measured channel. NR defines Type I codebooks (wideband, lower overhead) and Type II codebooks (subband, higher precision, more feedback bits) (Ning et al., 2026).</li>
+      <li><span class="key-term">Channel Quality Indicator (CQI)</span> — the highest MCS (modulation and coding scheme) the UE believes it can decode, directly linking to the link-adaptation loop you studied in Chapter 10.</li>
+    </ul>
+
+    <p>Together, RI, PMI, and CQI form a compact description of the spatial channel that the gNB's scheduler uses to choose how many layers to transmit, which precoding weights to apply, and which MCS to select — all within a single slot.</p>
+
+    <hr class="section-divider">
+
+    <h2>Antenna Array Beam Pattern Explorer</h2>
+
+    <div class="widget-container" id="widget-beam-pattern">
+      <p style="color: var(--text-secondary); font-style: italic; margin-bottom: 1rem;">Explore how antenna count, element spacing, and steering angle shape the radiation pattern. Enable MU-MIMO to see two independent beams.</p>
+      <div id="bp-controls" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem;">
+        <div>
+          <label>Antenna Elements: <strong id="bp-n-label">8</strong></label>
+          <input type="range" id="bp-n-slider" min="0" max="5" step="1" value="2">
+        </div>
+        <div>
+          <label>Element Spacing: <strong id="bp-d-label">0.50λ</strong></label>
+          <input type="range" id="bp-d-slider" min="50" max="100" step="5" value="50">
+        </div>
+        <div>
+          <label>Beam Steering Angle: <strong id="bp-a-label">0°</strong></label>
+          <input type="range" id="bp-a-slider" min="-90" max="90" step="1" value="0">
+        </div>
+        <div>
+          <label>MU-MIMO Beam 2 Angle: <strong id="bp-a2-label">45°</strong></label>
+          <input type="range" id="bp-a2-slider" min="-90" max="90" step="1" value="45">
+        </div>
+      </div>
+      <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap;">
+        <button id="bp-mu-btn">Enable MU-MIMO</button>
+        <button id="bp-3d-btn">Toggle 3D Planar View</button>
+      </div>
+      <canvas id="bp-canvas" width="700" height="400" style="width:100%; border-radius:8px; background: var(--elevated);"></canvas>
+      <div id="bp-metrics" style="display:grid; grid-template-columns: repeat(3,1fr); gap: 0.5rem; margin-top:1rem;">
+        <div style="background:var(--elevated); padding:0.6rem; border-radius:6px; text-align:center;">
+          <div style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.05em;">Beamwidth</div>
+          <div id="bp-bw" style="font-size:1.3rem; font-weight:700; color:var(--accent-light);">—</div>
+        </div>
+        <div style="background:var(--elevated); padding:0.6rem; border-radius:6px; text-align:center;">
+          <div style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.05em;">Array Gain</div>
+          <div id="bp-gain" style="font-size:1.3rem; font-weight:700; color:var(--accent-light);">—</div>
+        </div>
+        <div style="background:var(--elevated); padding:0.6rem; border-radius:6px; text-align:center;">
+          <div style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.05em;">Beams Supported</div>
+          <div id="bp-beams" style="font-size:1.3rem; font-weight:700; color:var(--accent-light);">—</div>
+        </div>
+      </div>
+    </div>
+
+    <p>Use the explorer above to build intuition. Start with 2 elements and note the wide main lobe — then slide to 64 elements and watch the beam become a pencil. Enable MU-MIMO and observe how two beams can coexist, each targeting a different angular region with a null protecting the other user. Toggle the 3D planar view to see how a 2D array adds elevation control.</p>
+
+    <hr class="section-divider">
+
+    <h2>Beam Management: Finding, Tracking, and Recovering Beams</h2>
+
+    <p>Narrow beams deliver extraordinary gain, but they create a new problem: how does the gNB know <em>where</em> to point them? And what happens when the UE moves or a bus drives between the gNB and UE, blocking the beam entirely? These questions are answered by <span class="key-term">beam management</span> — a suite of procedures defined in 3GPP NR that systematically discover, refine, and recover beam pairs (Giordani et al., 2019).</p>
+
+    <h3>P1: Initial Beam Acquisition (SSB Sweep)</h3>
+
+    <p>You already know this procedure from Chapter 4. The gNB transmits <span class="key-term">SSB (SS/PBCH Block)</span> bursts across a set of wide beams — up to 4 in FR1, up to 64 in FR2. The UE measures RSRP on each SSB index and reports the best one. This is the <span class="key-term">P1 procedure</span>: a coarse beam sweep that establishes an initial beam pair link. It operates on a periodic basis (typically every 20 ms) and provides the starting point for all subsequent refinement.</p>
+
+    <h3>P2: gNB Beam Refinement</h3>
+
+    <p>Once the best SSB beam is identified, the gNB sub-divides that wide beam's angular range into several narrower <span class="key-term">CSI-RS beams</span> and sweeps them. The UE measures each and reports the best CSI-RS resource indicator. This <span class="key-term">P2 procedure</span> narrows the gNB's transmit beam from perhaps 15° to 3°, concentrating energy more tightly on the UE.</p>
+
+    <h3>P3: UE Receive Beam Refinement</h3>
+
+    <p>The UE itself may have an antenna array (particularly at mmWave), capable of forming receive beams. In the <span class="key-term">P3 procedure</span>, the gNB holds its transmit beam fixed while the UE sweeps through its own receive beam candidates, selecting the one that maximizes received signal quality. The combination of the best gNB Tx beam and best UE Rx beam constitutes the <span class="key-term">beam pair link</span>.</p>
+
+    <h3>Beam Failure Recovery</h3>
+
+    <p>In FR2 deployments, a human body, a vehicle, or even foliage can block a mmWave beam entirely in milliseconds. NR includes a <span class="key-term">beam failure recovery (BFR)</span> procedure to handle this gracefully. The UE continuously monitors a <span class="key-term">Beam Failure Detection (BFD)</span> reference signal. When its quality drops below a configured threshold for a sustained period, the UE declares beam failure. It then selects a new candidate beam from recent measurements of other SSB or CSI-RS beams, and initiates recovery by transmitting a <span class="key-term">PRACH-like signal</span> (a contention-free preamble) on a beam-failure-recovery resource associated with the new candidate beam — conceptually identical to the RACH procedure from Chapter 6, but triggered by beam loss rather than initial access (Giordani et al., 2019).</p>
+
+    <div class="callout">
+      <div class="callout-label">Think About It</div>
+      <p>In FR1, SSB beams are wide (perhaps 30°) and blockage is rare because sub-6 GHz signals diffract around obstacles. In FR2, beams may be only 5° wide and signals are easily blocked. How does this difference affect the required periodicity of beam management procedures, and what does it imply for control-plane overhead at mmWave?</p>
+    </div>
+
+    <h2>Beam Management State Machine</h2>
+
+    <div class="widget-container" id="widget-beam-mgmt">
+      <p style="color: var(--text-secondary); font-style: italic; margin-bottom: 1rem;">Step through beam management phases. Move the UE, place obstacles, and compare FR1 vs. FR2 behavior.</p>
+      <div style="display: flex; gap: 0.5rem; margin-bottom: 0.75rem; flex-wrap: wrap; align-items: center;">
+        <button id="bm-p1-btn">P1: SSB Sweep</button>
+        <button id="bm-p2-btn">P2: CSI-RS Refine</button>
+        <button id="bm-p3-btn">P3: UE Rx Refine</button>
+        <button id="bm-block-btn">Place Obstacle</button>
+        <button id="bm-reset-btn">Reset</button>
+        <select id="bm-fr-select">
+          <option value="fr1">FR1 (sub-6 GHz)</option>
+          <option value="fr2">FR2 (mmWave)</option>
+        </select>
+      </div>
+      <canvas id="bm-canvas" width="700" height="420" style="width:100%; border-radius:8px; background:var(--elevated);"></canvas>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.5rem; margin-top:0.75rem;">
+        <div style="background:var(--elevated); padding:0.5rem; border-radius:6px; text-align:center;">
+          <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase;">Phase</div>
+          <div id="bm-phase" style="font-size:1rem; font-weight:700; color:var(--accent-light);">Idle</div>
+        </div>
+        <div style="background:var(--elevated); padding:0.5rem; border-radius:6px; text-align:center;">
+          <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase;">Best Beam</div>
+          <div id="bm-best" style="font-size:1rem; font-weight:700; color:var(--warm);">—</div>
+        </div>
+        <div style="background:var(--elevated); padding:0.5rem; border-radius:6px; text-align:center;">
+          <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase;">Latency</div>
+          <div id="bm-latency" style="font-size:1rem; font-weight:700; color:var(--success);">0 ms</div>
+        </div>
+      </div>
+      <p style="color:var(--text-muted); font-size:0.8rem; margin-top:0.75rem; margin-bottom:0;">Click on the canvas to reposition the UE. Beam colors indicate RSRP — brighter = stronger at UE location.</p>
+    </div>
+
+    <p>The widget above illustrates how beam management becomes increasingly demanding as you move from FR1 to FR2. Toggle to FR2 and notice how the number of SSB beams increases from 4 to 8 (representing up to 64 in a real deployment), the beams narrow, and placing an obstacle triggers the full beam failure recovery chain. In FR1, the wider beams and diffraction properties mean the UE can often remain on the same beam even as it moves across a parking lot. At mmWave, stepping behind a pillar can trigger a complete beam re-acquisition.</p>
+
+    <hr class="section-divider">
+
+    <h2>Massive MIMO in Practice: Tying It All Together</h2>
+
+    <p>The theoretical foundations laid by Marzetta (2010) and expanded by Larsson et al. (2014) and Marzetta et al. (2016) have become concrete 5G NR deployments worldwide. A typical sub-6 GHz Massive MIMO panel features 64 antenna elements (8 columns × 4 rows × 2 polarizations) driven by 32 or 64 RF chains implementing full digital beamforming. It can serve 8–16 MU-MIMO layers simultaneously, multiplying sector capacity far beyond what previous-generation 2T2R or 4T4R systems achieved.</p>
+
+    <p>At mmWave, a panel might contain 256 or 512 elements driven by 8–16 RF chains in a hybrid beamforming architecture. The analog stage provides the massive array gain (24+ dB) needed to overcome the severe path loss at 28 or 39 GHz, while the digital stage enables a few simultaneous MU-MIMO beams. Bertizzolo et al. (2021) demonstrated that the interaction between hybrid beamforming and higher-layer protocols (TCP congestion control, MAC scheduling) is non-trivial: beam switches cause brief throughput dips that TCP misinterprets as congestion, and careful cross-layer design is needed to fully realize SDMA gains.</p>
+
+    <p>The CSI feedback architecture — RI, PMI, CQI reported on PUCCH or PUSCH — closes the loop. The gNB scheduler ingests these reports alongside buffer status, QoS priorities, and HARQ state from Chapter 10 to make a joint decision every slot: which users to co-schedule, how many layers each receives, which precoding matrix to apply, and which MCS to assign. This is the moment where all the machinery of the 5G NR stack converges — the spatial, spectral, and temporal dimensions are jointly optimized in real time.</p>
+
+    <blockquote>
+      <p>"The antenna array does not just transmit louder — it transmits <em>smarter</em>, placing energy only where it is needed and silence where it is not." — Marzetta et al. (2016)</p>
+    </blockquote>
+
+    <div class="takeaways">
+      <h2>Key Takeaways</h2>
+      <ul>
+        <li>An N-element antenna array provides 10·log₁₀(N) dB of array gain and a beamwidth of approximately 2/N radians — more elements mean narrower, higher-gain beams that can be electronically steered without mechanical movement.</li>
+        <li>SU-MIMO sends multiple layers to one UE; MU-MIMO sends independent layers to multiple UEs simultaneously. Massive MIMO, with many more antennas than users, enables near-orthogonal beams that virtually eliminate inter-user interference.</li>
+        <li>Digital beamforming (one RF chain per element) offers maximum flexibility and dominates FR1; analog beamforming (one beam per panel) is cheapest; hybrid beamforming splits the difference and is the practical choice for FR2/mmWave arrays with hundreds of elements.</li>
+        <li>The UE measures CSI-RS and reports RI (rank/layers), PMI (precoding matrix from a standardized codebook), and CQI (achievable MCS) to the gNB, completing the feedback loop that connects spatial processing to link adaptation and scheduling.</li>
+        <li>Beam management procedures P1 (SSB sweep), P2 (CSI-RS refinement), and P3 (UE Rx beam sweep) progressively narrow the beam pair, while beam failure recovery provides a RACH-like mechanism to rapidly re-establish a link when the serving beam is blocked.</li>
+        <li>FR1 beamforming is relatively simple (wide beams, rare failures); FR2 beam management is mission-critical and runs continuously, with narrow beams, frequent tracking, and fast recovery procedures dominating the control-plane design.</li>
+      </ul>
+    </div>
+
+    <div class="looking-ahead">
+      <h3>Looking Ahead</h3>
+      <p>With spatial processing, link adaptation, and HARQ all in place, the gNB now has every tool it needs to make the most important real-time decision in the entire stack: which user gets which resources, with how many layers, at what MCS, in every single slot. Chapter 12 brings us to the <strong>MAC scheduler</strong> — the brain that orchestrates all of these dimensions into a coherent, fair, and efficient allocation of the radio interface.</p>
+    </div>
+
+    <div class="references">
+      <h2>References</h2>
+      <p>Ahmed, I., Khammari, H., Shahid, A., Musa, A., Kim, K. S., De Poorter, E., & Moerman, I. (2018). A survey on hybrid beamforming techniques in 5G: Architecture and system model perspectives. <em>IEEE Communications Surveys & Tutorials, 20</em>(4), 3060–3097. <a href="https://ieeexplore.ieee.org/document/8371237">https://ieeexplore.ieee.org/document/8371237</a></p>
+      <p>Bertizzolo, L., D'Oro, S., Bonati, L., Gosain, A., & Melodia, T. (2021). Hybrid beamforming in 5G mmWave networks: A full-stack perspective. <em>IEEE Journal on Selected Areas in Communications, 39</em>(6), 1663–1680. <a href="https://ieeexplore.ieee.org/document/9515585">https://ieeexplore.ieee.org/document/9515585</a></p>
+      <p>Dreifuerst, R. M., & Heath, R. W., Jr. (2024). Massive MIMO in 5G: How beamforming, codebooks, and feedback enable larger arrays. <em>IEEE Communications Magazine, 62</em>(2), 42–48. <a href="https://ieeexplore.ieee.org/document/10375688">https://ieeexplore.ieee.org/document/10375688</a></p>
+      <p>Giordani, M., Polese, M., Roy, A., Castor, D., & Zorzi, M. (2019). A tutorial on beam management for 3GPP NR at mmWave frequencies. <em>IEEE Communications Surveys & Tutorials, 21</em>(1), 173–196. <a href="https://arxiv.org/abs/1804.01908">https://arxiv.org/abs/1804.01908</a></p>
+      <p>Larsson, E. G., Edfors, O., Tufvesson, F., & Marzetta, T. L. (2014). Massive MIMO for next generation wireless systems. <em>IEEE Communications Magazine, 52</em>(2), 186–195. <a href="https://arxiv.org/abs/1304.6690">https://arxiv.org/abs/1304.6690</a></p>
+      <p>Marzetta, T. L. (2010). Noncooperative cellular wireless with unlimited numbers of base station antennas. <em>IEEE Transactions on Wireless Communications, 9</em>(11), 3590–3600. <a href="https://ieeexplore.ieee.org/document/5595728">https://ieeexplore.ieee.org/document/5595728</a></p>
+      <p>Marzetta, T. L., Larsson, E. G., Yang, H., & Ngo, H. Q. (2016). <em>Fundamentals of Massive MIMO.</em> Cambridge University Press. <a href="https://books.google.com/books?id=Be08DQAAQBAJ">https://books.google.com/books?id=Be08DQAAQBAJ</a></p>
+      <p>Ning, B., Yin, H., Liu, S., Deng, H., Yang, S., Zhang, Y., Mei, W., Gesbert, D., Park, J., Heath, R. W., Jr., & Björnson, E. (2026). Precoding matrix indicator in the 5G NR protocol: A tutorial on 3GPP beamforming codebooks. <em>IEEE Communications Surveys & Tutorials.</em> <a href="https://arxiv.org/abs/2601.05092">https://arxiv.org/abs/2601.05092</a></p>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById('progress-bar').style.width = pct + '%';
+    });
+  </script>
+
+  <!-- Widget 1: Antenna Array Beam Pattern Explorer -->
+  <script>
+  (function() {
+    try {
+      var container = document.getElementById('widget-beam-pattern');
+      var canvas = document.getElementById('bp-canvas');
+      var ctx = canvas.getContext('2d');
+      var nSlider = document.getElementById('bp-n-slider');
+      var dSlider = document.getElementById('bp-d-slider');
+      var aSlider = document.getElementById('bp-a-slider');
+      var a2Slider = document.getElementById('bp-a2-slider');
+      var nLabel = document.getElementById('bp-n-label');
+      var dLabel = document.getElementById('bp-d-label');
+      var aLabel = document.getElementById('bp-a-label');
+      var a2Label = document.getElementById('bp-a2-label');
+      var muBtn = document.getElementById('bp-mu-btn');
+      var tdBtn = document.getElementById('bp-3d-btn');
+      var bwEl = document.getElementById('bp-bw');
+      var gainEl = document.getElementById('bp-gain');
+      var beamsEl = document.getElementById('bp-beams');
+
+      var elemCounts = [2, 4, 8, 16, 32, 64];
+      var muMode = false;
+      var view3d = false;
+
+      var accentColor = '#8b5cf6';
+      var accentLight = '#a78bfa';
+      var warmColor = '#f59e0b';
+      var successColor = '#22c55e';
+      var textSec = '#94a3b8';
+      var elevatedColor = '#252540';
+
+      muBtn.addEventListener('click', function() {
+        muMode = !muMode;
+        muBtn.textContent = muMode ? 'Disable MU-MIMO' : 'Enable MU-MIMO';
+        draw();
+      });
+
+      tdBtn.addEventListener('click', function() {
+        view3d = !view3d;
+        tdBtn.textContent = view3d ? 'Toggle 2D Linear View' : 'Toggle 3D Planar View';
+        draw();
+      });
+
+      nSlider.addEventListener('input', function() { nLabel.textContent = elemCounts[+nSlider.value]; draw(); });
+      dSlider.addEventListener('input', function() { dLabel.textContent = (+dSlider.value / 100).toFixed(2) + 'λ'; draw(); });
+      aSlider.addEventListener('input', function() { aLabel.textContent = aSlider.value + '°'; draw(); });
+      a2Slider.addEventListener('input', function() { a2Label.textContent = a2Slider.value + '°'; draw(); });
+
+      function computeAF(N, d, steerDeg, thetaDeg) {
+        var steerRad = steerDeg * Math.PI / 180;
+        var thetaRad = thetaDeg * Math.PI / 180;
+        var psi = 2 * Math.PI * d * (Math.sin(thetaRad) - Math.sin(steerRad));
+        var reSum = 0, imSum = 0;
+        for (var n = 0; n < N; n++) {
+          reSum += Math.cos(n * psi);
+          imSum += Math.sin(n * psi);
+        }
+        return Math.sqrt(reSum * reSum + imSum * imSum) / N;
+      }
+
+      function draw() {
+        var W = canvas.width;
+        var H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+
+        var N = elemCounts[+nSlider.value];
+        var d = +dSlider.value / 100;
+        var steer = +aSlider.value;
+        var steer2 = +a2Slider.value;
+
+        if (view3d) {
+          draw3D(N, d, steer);
+        } else {
+          drawPolar(N, d, steer, steer2);
+        }
+
+        var beamwidthDeg = (2 / N) * (180 / Math.PI);
+        var arrayGaindB = (10 * Math.log10(N)).toFixed(1);
+        bwEl.textContent = beamwidthDeg.toFixed(1) + '°';
+        gainEl.textContent = arrayGaindB + ' dB';
+        beamsEl.textContent = muMode ? '2' : '1';
+      }
+
+      function drawPolar(N, d, steer, steer2) {
+        var W = canvas.width;
+        var H = canvas.height;
+        var cx = W / 2;
+        var cy = H - 30;
+        var R = Math.min(W / 2 - 40, H - 60);
+
+        // grid
+        ctx.strokeStyle = '#ffffff10';
+        ctx.lineWidth = 1;
+        for (var r = 0.25; r <= 1; r += 0.25) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, R * r, Math.PI, 0);
+          ctx.stroke();
+        }
+        for (var a = -90; a <= 90; a += 30) {
+          var rad = a * Math.PI / 180;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + R * Math.sin(rad), cy - R * Math.cos(rad));
+          ctx.stroke();
+        }
+
+        // angle labels
+        ctx.fillStyle = textSec;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        for (var a = -90; a <= 90; a += 30) {
+          var rad = a * Math.PI / 180;
+          var lx = cx + (R + 16) * Math.sin(rad);
+          var ly = cy - (R + 16) * Math.cos(rad);
+          ctx.fillText(a + '°', lx, ly + 4);
+        }
+
+        // compute beam 1
+        var points1 = [];
+        for (var th = -90; th <= 90; th += 0.5) {
+          var af = computeAF(N, d, steer, th);
+          var rad = th * Math.PI / 180;
+          var rr = R * af;
+          points1.push({ x: cx + rr * Math.sin(rad), y: cy - rr * Math.cos(rad) });
+        }
+
+        // draw beam 1
+        ctx.beginPath();
+        ctx.moveTo(points1[0].x, points1[0].y);
+        for (var i = 1; i < points1.length; i++) {
+          ctx.lineTo(points1[i].x, points1[i].y);
+        }
+        ctx.strokeStyle = accentColor;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.lineTo(cx, cy);
+        ctx.lineTo(points1[0].x, points1[0].y);
+        ctx.fillStyle = accentColor + '20';
+        ctx.fill();
+
+        // beam 1 UE icon
+        var steerRad = steer * Math.PI / 180;
+        var ux1 = cx + (R + 5) * Math.sin(steerRad) * 0.75;
+        var uy1 = cy - (R + 5) * Math.cos(steerRad) * 0.75;
+        drawUE(ux1, uy1, accentLight, 'UE1');
+
+        if (muMode) {
+          var points2 = [];
+          for (var th = -90; th <= 90; th += 0.5) {
+            var af = computeAF(N, d, steer2, th);
+            var rad = th * Math.PI / 180;
+            var rr = R * af;
+            points2.push({ x: cx + rr * Math.sin(rad), y: cy - rr * Math.cos(rad) });
+          }
+          ctx.beginPath();
+          ctx.moveTo(points2[0].x, points2[0].y);
+          for (var i = 1; i < points2.length; i++) {
+            ctx.lineTo(points2[i].x, points2[i].y);
+          }
+          ctx.strokeStyle = warmColor;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.lineTo(cx, cy);
+          ctx.lineTo(points2[0].x, points2[0].y);
+          ctx.fillStyle = warmColor + '20';
+          ctx.fill();
+
+          var steer2Rad = steer2 * Math.PI / 180;
+          var ux2 = cx + (R + 5) * Math.sin(steer2Rad) * 0.75;
+          var uy2 = cy - (R + 5) * Math.cos(steer2Rad) * 0.75;
+          drawUE(ux2, uy2, warmColor, 'UE2');
+        }
+
+        // antenna array at bottom center
+        ctx.fillStyle = textSec;
+        ctx.font = '10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Antenna Array (' + N + ' elements)', cx, cy + 22);
+        var arrW = Math.min(N * 6, 120);
+        for (var i = 0; i < Math.min(N, 20); i++) {
+          var ax = cx - arrW/2 + (arrW / (Math.min(N,20) - 1 || 1)) * i;
+          ctx.fillStyle = accentColor;
+          ctx.fillRect(ax - 2, cy + 2, 4, 8);
+        }
+        if (N > 20) {
+          ctx.fillStyle = textSec;
+          ctx.fillText('...', cx, cy + 14);
+        }
+      }
+
+      function draw3D(N, d, steer) {
+        var W = canvas.width;
+        var H = canvas.height;
+        var cx = W / 2;
+        var cy = H / 2;
+        var sqrtN = Math.round(Math.sqrt(N));
+        var Nh = sqrtN;
+        var Nv = Math.max(2, Math.round(N / sqrtN));
+
+        ctx.fillStyle = textSec;
+        ctx.font = '13px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Planar Array: ' + Nh + ' cols × ' + Nv + ' rows = ' + (Nh*Nv) + ' elements', cx, 25);
+
+        // draw planar array (isometric-ish)
+        var gridW = 140;
+        var gridH = 80;
+        var ox = cx - gridW / 2;
+        var oy = cy + 60;
+
+        for (var r = 0; r < Nv; r++) {
+          for (var c = 0; c < Nh; c++) {
+            var px = ox + (c / (Nh - 1 || 1)) * gridW + (r / (Nv - 1 || 1)) * 30;
+            var py = oy - (r / (Nv - 1 || 1)) * gridH;
+            ctx.fillStyle = accentColor;
+            ctx.beginPath();
+            ctx.arc(px, py, 3, 0, 2 * Math.PI);
+            ctx.fill();
+          }
+        }
+
+        // draw beam as a cone/triangle going up
+        var steerRad = steer * Math.PI / 180;
+        var beamLen = 180;
+        var beamWidthHalf = Math.max(10, 120 / sqrtN);
+        var tipX = cx + beamLen * Math.sin(steerRad) + 15;
+        var tipY = cy - beamLen * Math.cos(steerRad) * 0.6 + 30;
+
+        ctx.beginPath();
+        ctx.moveTo(cx + 15, oy - gridH / 2);
+        ctx.lineTo(tipX - beamWidthHalf * Math.cos(steerRad), tipY - beamWidthHalf * Math.sin(steerRad) * 0.3);
+        ctx.lineTo(tipX + beamWidthHalf * Math.cos(steerRad), tipY + beamWidthHalf * Math.sin(steerRad) * 0.3);
+        ctx.closePath();
+        ctx.fillStyle = accentColor + '30';
+        ctx.fill();
+        ctx.strokeStyle = accentColor;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // azimuth label
+        ctx.fillStyle = accentLight;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.fillText('Azimuth steering: ' + steer + '°', cx, H - 20);
+        ctx.fillText('Elevation steering enabled by row phasing', cx, H - 5);
+
+        // draw UE
+        drawUE(tipX, tipY - 15, accentLight, 'UE');
+      }
+
+      function drawUE(x, y, color, label) {
+        ctx.fillStyle = color;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(x - 6, y - 10, 12, 20, 2);
+        ctx.fill();
+        ctx.fillStyle = '#0f0f1a';
+        ctx.fillRect(x - 4, y - 7, 8, 14);
+        ctx.fillStyle = color;
+        ctx.font = 'bold 9px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, x, y + 22);
+      }
+
+      draw();
+    } catch (e) {
+      var c = document.getElementById('widget-beam-pattern');
+      c.innerHTML = '<p style="color:var(--text-secondary);">Interactive beam pattern widget could not load. The widget visualizes how antenna element count, spacing, and steering angle affect the radiation pattern of a phased array.</p>';
+    }
+  })();
+  </script>
+
+  <!-- Widget 2: Beam Management State Machine -->
+  <script>
+  (function() {
+    try {
+      var canvas = document.getElementById('bm-canvas');
+      var ctx = canvas.getContext('2d');
+      var p1Btn = document.getElementById('bm-p1-btn');
+      var p2Btn = document.getElementById('bm-p2-btn');
+      var p3Btn = document.getElementById('bm-p3-btn');
+      var blockBtn = document.getElementById('bm-block-btn');
+      var resetBtn = document.getElementById('bm-reset-btn');
+      var frSelect = document.getElementById('bm-fr-select');
+      var phaseEl = document.getElementById('bm-phase');
+      var bestEl = document.getElementById('bm-best');
+      var latencyEl = document.getElementById('bm-latency');
+
+      var W = canvas.width;
+      var H = canvas.height;
+      var gnbX = W / 2, gnbY = H / 2;
+      var beamRadius = 170;
+
+      var state = {
+        phase: 'idle',
+        ueX: W * 0.75,
+        ueY: H * 0.3,
+        fr: 'fr1',
+        numBeams: 4,
+        bestSSB: -1,
+        bestCSI: -1,
+        bestRx: -1,
+        sweepIdx: -1,
+        obstacle: null,
+        bfrActive: false,
+        animTimer: null,
+        latency: 0,
+        csiBeams: [],
+        rxBeams: 4,
+        dragging: false
+      };
+
+      var beamColors = ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316'];
+
+      function updateFR() {
+        state.fr = frSelect.value;
+        state.numBeams = state.fr === 'fr1' ? 4 : 8;
+        resetState();
+      }
+
+      frSelect.addEventListener('change', updateFR);
+
+      function resetState() {
+        if (state.animTimer) clearInterval(state.animTimer);
+        state.phase = 'idle';
+        state.bestSSB = -1;
+        state.bestCSI = -1;
+        state.bestRx = -1;
+        state.sweepIdx = -1;
+        state.obstacle = null;
+        state.bfrActive = false;
+        state.latency = 0;
+        state.csiBeams = [];
+        phaseEl.textContent = 'Idle';
+        bestEl.textContent = '—';
+        latencyEl.textContent = '0 ms';
+        draw();
+      }
+
+      resetBtn.addEventListener('click', resetState);
+
+      canvas.addEventListener('mousedown', function(e) { state.dragging = true; moveUE(e); });
+      canvas.addEventListener('mousemove', function(e) { if (state.dragging) moveUE(e); });
+      canvas.addEventListener('mouseup', function() { state.dragging = false; });
+      canvas.addEventListener('touchstart', function(e) { e.preventDefault(); moveUE(e.touches[0]); }, { passive: false });
+      canvas.addEventListener('touchmove', function(e) { e.preventDefault(); moveUE(e.touches[0]); }, { passive: false });
+
+      function moveUE(e) {
+        var rect = canvas.getBoundingClientRect();
+        var scaleX = W / rect.width;
+        var scaleY = H / rect.height;
+        state.ueX = (e.clientX - rect.left) * scaleX;
+        state.ueY = (e.clientY - rect.top) * scaleY;
+        if (state.phase !== 'idle') {
+          state.bestSSB = findBestBeam(state.numBeams);
+        }
+        draw();
+      }
+
+      function getUEAngle() {
+        return Math.atan2(state.ueX - gnbX, gnbY - state.ueY);
+      }
+
+      function findBestBeam(count) {
+        var ueAngle = getUEAngle();
+        var startAngle = -Math.PI / 2;
+        var sweep = Math.PI;
+        var bestIdx = 0;
+        var bestDist = Infinity;
+        for (var i = 0; i < count; i++) {
+          var bCenter = startAngle + (i + 0.5) * (sweep / count);
+          var dist = Math.abs(ueAngle - bCenter);
+          if (dist < bestDist) { bestDist = dist; bestIdx = i; }
+        }
+        return bestIdx;
+      }
+
+      function isBlocked(beamIdx, count) {
+        if (!state.obstacle) return false;
+        var startAngle = -Math.PI / 2;
+        var sweep = Math.PI;
+        var bStart = startAngle + beamIdx * (sweep / count);
+        var bEnd = bStart + sweep / count;
+        var obsAngle = Math.atan2(state.obstacle.x - gnbX, gnbY - state.obstacle.y);
+        return obsAngle >= bStart && obsAngle <= bEnd;
+      }
+
+      // P1
+      p1Btn.addEventListener('click', function() {
+        if (state.animTimer) clearInterval(state.animTimer);
+        state.phase = 'P1: SSB Sweep';
+        state.sweepIdx = 0;
+        state.bestSSB = -1;
+        state.bestCSI = -1;
+        state.bestRx = -1;
+        state.bfrActive = false;
+        state.latency = 0;
+        phaseEl.textContent = state.phase;
+        var interval = state.fr === 'fr1' ? 400 : 200;
+        state.animTimer = setInterval(function() {
+          state.sweepIdx++;
+          state.latency += state.fr === 'fr1' ? 5 : 2.5;
+          latencyEl.textContent = state.latency.toFixed(1) + ' ms';
+          if (state.sweepIdx >= state.numBeams) {
+            clearInterval(state.animTimer);
+            state.bestSSB = findBestBeam(state.numBeams);
+            bestEl.textContent = 'SSB #' + state.bestSSB;
+            state.phase = 'P1 Complete';
+            phaseEl.textContent = state.phase;
+          }
+          draw();
+        }, interval);
+        draw();
+      });
+
+      // P2
+      p2Btn.addEventListener('click', function() {
+        if (state.bestSSB < 0) { alert('Run P1 first.'); return; }
+        if (state.animTimer) clearInterval(state.animTimer);
+        state.phase = 'P2: CSI-RS Refine';
+        var subCount = state.fr === 'fr1' ? 2 : 4;
+        state.csiBeams = [];
+        var startAngle = -Math.PI / 2;
+        var sweep = Math.PI;
+        var parentStart = startAngle + state.bestSSB * (sweep / state.numBeams);
+        var parentSweep = sweep / state.numBeams;
+        for (var i = 0; i < subCount; i++) {
+          state.csiBeams.push({ start: parentStart + i * (parentSweep / subCount), width: parentSweep / subCount });
+        }
+        state.sweepIdx = 0;
+        state.bestCSI = -1;
+        state.latency = 0;
+        phaseEl.textContent = state.phase;
+        state.animTimer = setInterval(function() {
+          state.sweepIdx++;
+          state.latency += 1;
+          latencyEl.textContent = state.latency.toFixed(1) + ' ms';
+          if (state.sweepIdx >= subCount) {
+            clearInterval(state.animTimer);
+            // find best CSI beam
+            var ueAngle = getUEAngle();
+            var bestD = Infinity;
+            for (var i = 0; i < state.csiBeams.length; i++) {
+              var cCenter = state.csiBeams[i].start + state.csiBeams[i].width / 2;
+              var dd = Math.abs(ueAngle - cCenter);
+              if (dd < bestD) { bestD = dd; state.bestCSI = i; }
+            }
+            bestEl.textContent = 'SSB #' + state.bestSSB + ' → CSI #' + state.bestCSI;
+            state.phase = 'P2 Complete';
+            phaseEl.textContent = state.phase;
+          }
+          draw();
+        }, 350);
+        draw();
+      });
+
+      // P3
+      p3Btn.addEventListener('click', function() {
+        if (state.bestCSI < 0) { alert('Run P2 first.'); return; }
+        if (state.animTimer) clearInterval(state.animTimer);
+        state.phase = 'P3: UE Rx Refine';
+        state.rxBeams = state.fr === 'fr1' ? 2 : 4;
+        state.sweepIdx = 0;
+        state.bestRx = -1;
+        state.latency = 0;
+        phaseEl.textContent = state.phase;
+        state.animTimer = setInterval(function() {
+          state.sweepIdx++;
+          state.latency += 0.5;
+          latencyEl.textContent = state.latency.toFixed(1) + ' ms';
+          if (state.sweepIdx >= state.rxBeams) {
+            clearInterval(state.animTimer);
+            state.bestRx = Math.floor(Math.random() * state.rxBeams);
+            bestEl.textContent = 'SSB#' + state.bestSSB + ' CSI#' + state.bestCSI + ' Rx#' + state.bestRx;
+            state.phase = 'Beam Pair Established';
+            phaseEl.textContent = state.phase;
+          }
+          draw();
+        }, 400);
+        draw();
+      });
+
+      // Block
+      blockBtn.addEventListener('click', function() {
+        if (state.bestSSB < 0) { alert('Establish a beam pair first (run P1→P2→P3).'); return; }
+        // place obstacle between gnb and ue
+        state.obstacle = { x: (gnbX + state.ueX) / 2, y: (gnbY + state.ueY) / 2 };
+        state.phase = 'Beam Blocked!';
+        state.bfrActive = true;
+        phaseEl.textContent = 'BFD: Quality Drop!';
+        state.latency = 0;
+        draw();
+
+        // animate BFR
+        if (state.animTimer) clearInterval(state.animTimer);
+        var bfrStep = 0;
+        state.animTimer = setInterval(function() {
+          bfrStep++;
+          state.latency += 2;
+          latencyEl.textContent = state.latency.toFixed(1) + ' ms';
+          if (bfrStep === 1) {
+            phaseEl.textContent = 'BFR: Selecting new beam...';
+          } else if (bfrStep === 2) {
+            // find alt beam not blocked
+            var alt = (state.bestSSB + 1) % state.numBeams;
+            state.bestSSB = alt;
+            phaseEl.textContent = 'BFR: RACH on SSB #' + alt;
+          } else if (bfrStep === 3) {
+            phaseEl.textContent = 'BFR: Recovery complete';
+            bestEl.textContent = 'SSB #' + state.bestSSB + ' (recovered)';
+            state.bfrActive = false;
+            clearInterval(state.animTimer);
+          }
+          draw();
+        }, 600);
+      });
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        var nb = state.numBeams;
+        var startAngle = -Math.PI / 2;
+        var sweep = Math.PI;
+        var beamArc = sweep / nb;
+
+        // draw beams
+        for (var i = 0; i < nb; i++) {
+          var a1 = startAngle + i * beamArc;
+          var a2 = a1 + beamArc;
+          var isBest = (i === state.bestSSB && state.phase !== 'idle');
+          var isSweeping = (state.phase.indexOf('P1') >= 0 && i < state.sweepIdx);
+          var blocked = isBlocked(i, nb);
+
+          ctx.beginPath();
+          ctx.moveTo(gnbX, gnbY);
+          ctx.arc(gnbX, gnbY, beamRadius, a1 - Math.PI / 2, a2 - Math.PI / 2);
+          ctx.closePath();
+
+          var alpha = 0.12;
+          if (isSweeping || isBest) alpha = 0.35;
+          if (isBest && (state.phase.indexOf('Complete') >= 0 || state.phase.indexOf('Established') >= 0)) alpha = 0.5;
+          if (blocked) alpha = 0.06;
+
+          ctx.fillStyle = beamColors[i % beamColors.length] + Math.round(alpha * 255).toString(16).padStart(2, '0');
+          ctx.fill();
+          ctx.strokeStyle = beamColors[i % beamColors.length] + '80';
+          ctx.lineWidth = isBest ? 2 : 1;
+          ctx.stroke();
+
+          // beam label
+          var labelAngle = a1 + beamArc / 2 - Math.PI / 2;
+          var lx = gnbX + (beamRadius * 0.6) * Math.cos(labelAngle);
+          var ly = gnbY + (beamRadius * 0.6) * Math.sin(labelAngle);
+          ctx.fillStyle = '#ffffff90';
+          ctx.font = '10px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('SSB' + i, lx, ly);
+        }
+
+        // CSI-RS sub-beams
+        if (state.csiBeams.length > 0 && state.phase.indexOf('P2') >= 0) {
+          for (var i = 0; i < state.csiBeams.length; i++) {
+            var cb = state.csiBeams[i];
+            var a1 = cb.start - Math.PI / 2;
+            var a2 = a1 + cb.width;
+            var isSwept = (i < state.sweepIdx);
+            var isBestC = (i === state.bestCSI && state.phase.indexOf('Complete') >= 0);
+
+            ctx.beginPath();
+            ctx.moveTo(gnbX, gnbY);
+            ctx.arc(gnbX, gnbY, beamRadius * 1.15, a1, a2);
+            ctx.closePath();
+            var alph = isSwept ? 0.4 : 0.15;
+            if (isBestC) alph = 0.6;
+            ctx.fillStyle = '#22c55e' + Math.round(alph * 255).toString(16).padStart(2, '0');
+            ctx.fill();
+            ctx.strokeStyle = '#22c55e90';
+            ctx.lineWidth = isBestC ? 2.5 : 1;
+            ctx.stroke();
+
+            var clAngle = cb.start + cb.width / 2 - Math.PI / 2;
+            var clx = gnbX + (beamRadius * 1.05) * Math.cos(clAngle);
+            var cly = gnbY + (beamRadius * 1.05) * Math.sin(clAngle);
+            ctx.fillStyle = '#22c55ecc';
+            ctx.font = '9px system-ui, sans-serif';
+            ctx.fillText('CSI' + i, clx, cly);
+          }
+        }
+
+        // P3: UE Rx beams shown around UE
+        if (state.phase.indexOf('P3') >= 0) {
+          var rxR = 30;
+          var rxArc = Math.PI / state.rxBeams;
+          for (var i = 0; i < state.rxBeams; i++) {
+            var ueToGnbAngle = Math.atan2(gnbY - state.ueY, gnbX - state.ueX);
+            var ra1 = ueToGnbAngle - Math.PI / 2 + i * rxArc;
+            var ra2 = ra1 + rxArc;
+            var isSwept = (i < state.sweepIdx);
+            var isBestR = (i === state.bestRx);
+
+            ctx.beginPath();
+            ctx.moveTo(state.ueX, state.ueY);
+            ctx.arc(state.ueX, state.ueY, rxR, ra1, ra2);
+            ctx.closePath();
+            var al = isSwept ? 0.5 : 0.15;
+            if (isBestR) al = 0.7;
+            ctx.fillStyle = '#a78bfa' + Math.round(al * 255).toString(16).padStart(2, '0');
+            ctx.fill();
+            ctx.strokeStyle = '#a78bfa90';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+
+        // gNB icon
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(gnbX, gnbY - 12);
+        ctx.lineTo(gnbX - 8, gnbY + 6);
+        ctx.lineTo(gnbX + 8, gnbY + 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = textSec;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('gNB', gnbX, gnbY + 20);
+
+        // obstacle
+        if (state.obstacle) {
+          ctx.fillStyle = '#ef444499';
+          ctx.fillRect(state.obstacle.x - 15, state.obstacle.y - 8, 30, 16);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '9px system-ui, sans-serif';
+          ctx.fillText('BLOCK', state.obstacle.x, state.obstacle.y + 3);
+        }
+
+        // UE
+        ctx.fillStyle = accentLight;
+        ctx.strokeStyle = accentLight;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(state.ueX - 7, state.ueY - 12, 14, 24, 3);
+        ctx.fill();
+        ctx.fillStyle = '#0f0f1a';
+        ctx.fillRect(state.ueX - 5, state.ueY - 9, 10, 16);
+        ctx.fillStyle = accentLight;
+        ctx.font = 'bold 10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('UE', state.ueX, state.ueY + 24);
+
+        // connecting line if beam established
+        if (state.bestSSB >= 0 && !state.bfrActive && state.phase !== 'idle' && state.phase.indexOf('Sweep') < 0) {
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = '#22c55e80';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(gnbX, gnbY);
+          ctx.lineTo(state.ueX, state.ueY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // FR label
+        ctx.fillStyle = textSec;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(state.fr === 'fr1' ? 'FR1: ' + state.numBeams + ' wide SSB beams' : 'FR2: ' + state.numBeams + ' narrow SSB beams', 10, H - 10);
+      }
+
+      draw();
+    } catch (e) {
+      var c = document.getElementById('widget-beam-mgmt');
+      c.innerHTML = '<p style="color:var(--text-secondary);">Interactive beam management widget could not load. The widget demonstrates P1/P2/P3 beam procedures and beam failure recovery across FR1 and FR2 scenarios.</p>';
+    }
+  })();
+  </script>
+</body>
+</html>

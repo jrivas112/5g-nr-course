@@ -1,0 +1,434 @@
+{
+  "metadata": {
+    "chapterTitle": "When Bits Go Wrong — HARQ, Link Adaptation, and the Relentless Pursuit of Reliability",
+    "weekNumber": 10,
+    "estimatedMinutes": 14
+  },
+  "questions": [
+    {
+      "type": "mcq",
+      "tier": "warmup",
+      "stem": "When a UE fails to decode a PDSCH transport block (CRC check fails), what does it do with the received bits before sending a NACK?",
+      "options": [
+        "Stores the soft bits in its HARQ buffer for later combining with a retransmission",
+        "Discards the corrupted bits entirely and waits for a fresh retransmission",
+        "Forwards the corrupted bits to higher layers for partial data recovery",
+        "Sends the corrupted bits back to the gNB so it can identify the error pattern"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "This is the core principle of Hybrid ARQ — the 'hybrid' part means combining error correction with retransmission. The UE stores the soft (unquantized) bits from the failed attempt and later combines them with the retransmitted copy using soft combining, which dramatically improves decoding probability compared to discarding and starting fresh.",
+        "incorrect": "A common misconception is that HARQ works like traditional ARQ, where failed data is thrown away. The key innovation of HARQ is that corrupted bits still contain useful information. By storing them and combining with a retransmission, the UE effectively gets a stronger combined signal."
+      },
+      "difficulty": 1,
+      "variants": [
+        {
+          "stem": "What makes Hybrid ARQ (HARQ) fundamentally different from traditional ARQ (Automatic Repeat Request)?",
+          "options": [
+            "HARQ combines the corrupted original bits with retransmitted bits using soft combining, rather than discarding failed attempts",
+            "HARQ uses a completely different transport channel for retransmissions to avoid repeated interference",
+            "HARQ sends retransmissions immediately without waiting for feedback, unlike traditional ARQ",
+            "HARQ only retransmits the specific bits that were in error rather than the entire transport block"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "The word 'hybrid' in HARQ refers to the combination of forward error correction (FEC) with automatic retransmission. Unlike traditional ARQ, which discards failed attempts, HARQ stores the soft bits and combines them with retransmissions, leveraging the information content in even corrupted receptions.",
+            "incorrect": "Traditional ARQ simply discards failed transmissions and requests a completely new copy. HARQ's breakthrough is recognizing that a corrupted reception still contains valuable information. Combining it with a retransmission yields a much stronger signal than decoding the retransmission alone."
+          }
+        }
+      ]
+    },
+    {
+      "type": "mcq",
+      "tier": "warmup",
+      "stem": "In 5G NR, how does a UE determine whether a received DCI is scheduling new data or a retransmission for an existing HARQ process?",
+      "options": [
+        "By checking the New Data Indicator (NDI) bit in the DCI",
+        "By comparing the current transport block size with the previous one on that HARQ process",
+        "By checking whether the assigned frequency resources overlap with the previous transmission",
+        "By examining whether the MCS value has changed since the last scheduling grant"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "The NDI bit is toggled (flipped) when the gNB wants to indicate new data on a HARQ process, and kept the same when scheduling a retransmission. When the UE detects a toggled NDI, it flushes the soft buffer for that process and treats the transmission as new data. An unchanged NDI signals a retransmission, prompting the UE to soft-combine with stored bits.",
+        "incorrect": "Transport block size, frequency resources, and MCS can all change between transmissions without indicating whether data is new or a retransmission. The NDI bit in DCI is the explicit, unambiguous mechanism designed specifically for this purpose — it's toggled for new data and remains unchanged for retransmissions."
+      },
+      "difficulty": 1,
+      "variants": [
+        {
+          "stem": "A UE receives a DCI on PDCCH for HARQ process 5. It notices that the NDI bit has NOT been toggled compared to the last DCI for this process. What should the UE do?",
+          "options": [
+            "Treat the scheduled PDSCH as a retransmission and soft-combine it with the bits already stored in the HARQ buffer for process 5",
+            "Discard any previously stored bits and decode the PDSCH as completely new data",
+            "Ignore the DCI because an untoggled NDI indicates a scheduling error",
+            "Request the gNB to resend the DCI with a corrected NDI bit via HARQ feedback"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "An untoggled NDI bit is the explicit signal that this DCI schedules a retransmission, not new data. The UE keeps the soft bits already stored from the previous failed attempt and combines them with the newly received bits, improving the overall decoding probability through soft combining.",
+            "incorrect": "The NDI bit is specifically designed to distinguish new data from retransmissions. When NDI is NOT toggled, the UE must treat the transmission as a retransmission and perform soft combining with stored bits. Discarding stored bits would waste the information gained from the original reception."
+          }
+        }
+      ]
+    },
+    {
+      "type": "two-stage",
+      "tier": "core",
+      "stem": "After receiving a PDSCH transmission, the UE must send HARQ-ACK feedback. What determines the timing gap between PDSCH reception and the UE's transmission of HARQ-ACK on PUCCH?",
+      "options": [
+        "The K1 timing indicator value signaled in the DCI that scheduled the PDSCH",
+        "A fixed delay of exactly 4 slots, consistent across all configurations",
+        "The UE autonomously selects the earliest available PUCCH resource",
+        "The HARQ process ID, which maps directly to a specific feedback slot"
+      ],
+      "correctIndex": 0,
+      "justifications": [
+        "K1 is a configurable parameter included in DCI that gives the network flexibility to set HARQ feedback timing based on UE processing capability, numerology, and scheduling needs",
+        "The fixed 4-slot delay is mandated by the 3GPP specification to ensure all UEs have enough processing time regardless of their capability class",
+        "The UE selects timing autonomously because only it knows when its decoder finishes processing the transport block",
+        "K1 determines which redundancy version to use for the retransmission, and the feedback timing is derived from the slot structure"
+      ],
+      "correctJustificationIndex": 0,
+      "feedback": {
+        "correct": "The K1 indicator in DCI provides configurable HARQ feedback timing. This flexibility is essential because different numerologies have different slot durations, UEs have different processing capabilities, and the network may want to batch HARQ feedback. The gNB signals K1 so the UE knows exactly which PUCCH occasion to use for its ACK/NACK.",
+        "incorrect": "HARQ feedback timing in 5G NR is not fixed — it is configurable via the K1 indicator carried in the DCI that schedules the PDSCH. This is a departure from LTE's more rigid timing and gives the gNB fine-grained control over when feedback arrives, which is important for pipeline efficiency across different numerologies.",
+        "wrongReason": "Students sometimes correctly identify K1 as the timing mechanism but misunderstand what K1 actually represents. K1 is specifically a timing offset for HARQ feedback (how many slots after PDSCH to send ACK/NACK), not a parameter related to redundancy versions or retransmission scheduling."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "In 5G NR downlink HARQ, how does the UE know when to transmit its HARQ-ACK/NACK after receiving a PDSCH?",
+          "options": [
+            "The DCI scheduling the PDSCH contains a K1 field that indicates the PUCCH slot offset for HARQ feedback",
+            "The HARQ-ACK timing is determined exclusively by the RRC-configured PUCCH periodicity",
+            "The UE always sends feedback in the immediately next uplink slot after PDSCH reception",
+            "The feedback timing is implicitly determined by the subcarrier spacing of the BWP"
+          ],
+          "correctIndex": 0,
+          "justifications": [
+            "K1 provides per-transmission flexibility, pointing the UE to the correct PUCCH occasion relative to the PDSCH slot, allowing the gNB to adapt timing dynamically based on scheduling and UE capability",
+            "The timing is RRC-configured and fixed for all transmissions within a serving cell, so K1 is only used for carrier aggregation scenarios",
+            "The UE sends feedback immediately because any delay would reduce HARQ efficiency and increase latency",
+            "K1 is an index into a look-up table of redundancy versions, and the feedback timing is a fixed function of the numerology"
+          ],
+          "correctJustificationIndex": 0,
+          "feedback": {
+            "correct": "The K1 field in DCI gives the gNB dynamic, per-transmission control over when the UE should send its HARQ feedback. This is critical because different slots may have different uplink/downlink configurations (especially in TDD), and the gNB needs to direct feedback to valid uplink slots.",
+            "incorrect": "The K1 field in the DCI explicitly tells the UE which slot to use for HARQ-ACK, relative to the PDSCH slot. This is not a fixed value or an RRC-only parameter — it's dynamically signaled per scheduling grant to handle varying TDD patterns, processing times, and feedback bundling.",
+            "wrongReason": "Some students know K1 relates to HARQ timing but confuse it with redundancy version selection or other HARQ parameters. K1 specifically indicates the slot offset between PDSCH reception and the PUCCH resource for ACK/NACK — nothing more."
+          }
+        }
+      ]
+    },
+    {
+      "type": "assertion-reason",
+      "tier": "core",
+      "stem": "Evaluate the relationship between these two statements:",
+      "assertion": "The gNB typically targets a first-transmission BLER of approximately 10% rather than attempting to eliminate all first-transmission errors.",
+      "reason": "Driving BLER to near zero would require selecting very conservative MCS values, sacrificing significant spectral efficiency and throughput that could otherwise be recovered cheaply through HARQ retransmissions.",
+      "correctRelationship": "both-true-reason-explains",
+      "feedback": {
+        "correct": "Both statements are true, and the reason directly explains the assertion. A 10% BLER target represents an optimal operating point: the gNB deliberately accepts that roughly 1 in 10 first transmissions will fail, because pushing MCS lower to prevent those errors would cost far more throughput than the occasional HARQ retransmission consumes. HARQ acts as a safety net that makes aggressive MCS selection economically rational.",
+        "incorrect": "A common error is thinking that any errors represent a failure of the system. In fact, the ~10% BLER target is a deliberate design choice. If the system never had errors, it would mean the MCS is far too conservative — essentially leaving throughput on the table. HARQ retransmissions are cheap relative to the throughput gains from using higher MCS values."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "Evaluate the relationship between these two statements:",
+          "assertion": "Outer loop link adaptation continuously adjusts the MCS offset based on accumulated HARQ ACK/NACK statistics.",
+          "reason": "CQI reports from the UE are always perfectly accurate representations of the instantaneous channel quality.",
+          "correctRelationship": "a-true-b-false",
+          "feedback": {
+            "correct": "The assertion is true — outer loop link adaptation is a real mechanism that adjusts MCS based on observed HARQ success/failure rates. However, the reason is false: CQI reports are imperfect due to measurement delays, quantization, and the fact that they represent the channel at measurement time, not transmission time. The outer loop exists precisely because CQI alone is insufficient for optimal MCS selection.",
+            "incorrect": "CQI reports are useful estimates but are never perfectly accurate — they suffer from measurement delay, quantization, and the rapid variability of wireless channels. This is exactly why outer loop link adaptation exists: it uses HARQ feedback as ground truth to fine-tune the MCS beyond what CQI alone can achieve."
+          }
+        }
+      ]
+    },
+    {
+      "type": "confidence-weighted",
+      "tier": "core",
+      "stem": "What is the key difference between chase combining and incremental redundancy in HARQ soft combining?",
+      "options": [
+        "Chase combining retransmits identical coded bits for combining gain, while incremental redundancy sends different redundancy versions containing additional parity bits for coding gain",
+        "Chase combining works only in the uplink, while incremental redundancy is exclusively a downlink technique",
+        "Chase combining requires more HARQ buffer memory because it stores uncompressed copies, while incremental redundancy compresses stored bits",
+        "Chase combining is used for the first retransmission attempt and incremental redundancy is used for subsequent attempts"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "Chase combining retransmits the exact same coded bits — when combined, this provides an SNR improvement similar to receive diversity (combining gain). Incremental redundancy sends different redundancy versions (RVs) that contain different parity bits from the turbo/LDPC encoder, effectively lowering the overall code rate with each retransmission and providing both combining gain and coding gain. This makes incremental redundancy generally more powerful.",
+        "incorrect": "The distinction is about WHAT is retransmitted: chase combining sends identical bits (same redundancy version), while incremental redundancy sends different coded bits (different redundancy versions). Incremental redundancy is generally preferred in 5G NR because it provides coding gain in addition to combining gain, though it requires more HARQ buffer memory to store the soft bits from different RVs."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "Why does incremental redundancy generally outperform chase combining in HARQ soft combining?",
+          "options": [
+            "Incremental redundancy provides both coding gain (from additional parity bits in different redundancy versions) and combining gain, whereas chase combining provides only combining gain from identical retransmissions",
+            "Incremental redundancy uses less HARQ buffer memory, allowing more parallel HARQ processes to operate simultaneously",
+            "Incremental redundancy transmits at higher power levels for each retransmission attempt",
+            "Incremental redundancy reduces the transport block size with each retransmission, making it easier to decode"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "Incremental redundancy sends different redundancy versions containing new parity bits from the LDPC encoder. Each retransmission effectively lowers the overall code rate, providing coding gain on top of the combining gain that comes from soft combining multiple receptions. Chase combining only retransmits identical bits, so it achieves combining gain alone — equivalent to improving the SNR but not the code rate.",
+            "incorrect": "The advantage of incremental redundancy comes from the additional parity information in different redundancy versions, not from power changes or transport block modifications. Each new RV adds different parity bits that help the decoder resolve more uncertainties in the original data bits, effectively giving the decoder a stronger code."
+          }
+        }
+      ]
+    },
+    {
+      "type": "assertion-reason",
+      "tier": "core",
+      "isSpacedReview": true,
+      "sourceChapter": 9,
+      "stem": "Evaluate the relationship between these two statements:",
+      "assertion": "A UE must attempt to blind-decode multiple PDCCH candidates across its configured search spaces every slot.",
+      "reason": "The gNB does not explicitly signal which specific PDCCH candidate contains a UE's DCI; instead, the UE identifies its DCI by checking whether the CRC passes when de-masked with its assigned RNTI.",
+      "correctRelationship": "both-true-reason-explains",
+      "feedback": {
+        "correct": "Both statements are true, and the reason explains the assertion. Because the gNB embeds DCI identification in the CRC (masked with the UE's RNTI) rather than signaling the location explicitly, the UE has no choice but to attempt decoding every candidate in its search space. If the CRC check passes after de-masking with the UE's RNTI, the DCI is intended for that UE. This blind decoding approach avoids the overhead of a separate signaling channel to indicate DCI locations.",
+        "incorrect": "PDCCH uses blind decoding — the UE doesn't know in advance which candidate (if any) contains its DCI. The CRC masking with RNTI is the elegant mechanism that makes this work: the UE tries each candidate, and the one that passes CRC after RNTI de-masking is the one meant for it. This is not a search failure but a designed feature that reduces overhead."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "Evaluate the relationship between these two statements:",
+          "assertion": "Different RNTI types (C-RNTI, RA-RNTI, SI-RNTI, P-RNTI) can be used to mask the CRC of DCI messages on PDCCH.",
+          "reason": "Using different RNTIs allows the same PDCCH blind decoding mechanism to serve different purposes — from scheduling user-specific data to broadcasting system information.",
+          "correctRelationship": "both-true-reason-explains",
+          "feedback": {
+            "correct": "Both statements are true, and the reason explains the assertion. The RNTI framework is elegant: by masking DCI CRCs with different RNTI types, the same physical control channel mechanism serves multiple purposes. A UE monitors for its C-RNTI (dedicated scheduling), but also checks for SI-RNTI (system information), P-RNTI (paging), and RA-RNTI (random access responses), all through the same blind decoding process.",
+            "incorrect": "Multiple RNTI types are not redundant — each serves a distinct purpose. The same PDCCH blind decoding architecture handles all these use cases by simply varying which RNTI value is used for CRC masking. This is a key design efficiency: one mechanism, many applications."
+          }
+        }
+      ]
+    },
+    {
+      "type": "confidence-weighted",
+      "tier": "core",
+      "isSpacedReview": true,
+      "sourceChapter": 2,
+      "stem": "In 5G NR with numerology μ=1 (subcarrier spacing of 30 kHz), how many slots fit within a single 1 ms subframe?",
+      "options": [
+        "2 slots",
+        "1 slot",
+        "4 slots",
+        "8 slots"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "With numerology μ=1, the slot duration is halved compared to μ=0. Since μ=0 (15 kHz SCS) has exactly 1 slot per 1 ms subframe, μ=1 (30 kHz SCS) has 2 slots per subframe. The general formula is 2^μ slots per subframe: μ=0→1, μ=1→2, μ=2→4, μ=3→8.",
+        "incorrect": "The number of slots per subframe doubles with each increase in numerology index μ. The formula is 2^μ slots per 1 ms subframe. For μ=1 (30 kHz SCS), that's 2^1 = 2 slots. Each slot is 0.5 ms long and contains 14 OFDM symbols."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "In 5G NR numerology μ=2 (subcarrier spacing of 60 kHz), how many slots are contained in one 10 ms frame?",
+          "options": [
+            "40 slots",
+            "20 slots",
+            "10 slots",
+            "80 slots"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "With μ=2, there are 2^2 = 4 slots per 1 ms subframe, and 10 subframes per 10 ms frame, giving 4 × 10 = 40 slots per frame. The slot duration at 60 kHz SCS is 0.25 ms.",
+            "incorrect": "The number of slots per subframe is 2^μ. For μ=2, that's 4 slots per subframe. A 10 ms frame contains 10 subframes, so 4 × 10 = 40 slots per frame. Remember: higher numerology means shorter slots, so more fit into the same time duration."
+          }
+        }
+      ]
+    },
+    {
+      "type": "mcq",
+      "tier": "core",
+      "isSpacedReview": true,
+      "sourceChapter": 8,
+      "stem": "HARQ operates at the MAC layer of the 5G NR protocol stack. Which layer sits immediately above MAC and handles functions such as segmentation, reassembly, and ARQ-based retransmission for reliable delivery?",
+      "options": [
+        "RLC (Radio Link Control)",
+        "PDCP (Packet Data Convergence Protocol)",
+        "SDAP (Service Data Adaptation Protocol)",
+        "PHY (Physical layer)"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "The user plane protocol stack from bottom to top is: PHY → MAC → RLC → PDCP → SDAP. RLC sits immediately above MAC and provides functions including segmentation/reassembly and, in acknowledged mode (AM), its own ARQ retransmission mechanism that catches any residual errors HARQ didn't resolve. This layered reliability approach ensures robust delivery.",
+        "incorrect": "The 5G NR user plane stack order is PHY → MAC → RLC → PDCP → SDAP. HARQ operates at MAC, and RLC is the next layer up. Don't confuse RLC with PDCP (which handles ciphering, header compression, and reordering) or SDAP (which maps QoS flows to DRBs at the top of the radio stack)."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "In the 5G NR user plane protocol stack, HARQ is a MAC layer function. If a transport block still fails after all HARQ retransmission attempts are exhausted, which layer is responsible for detecting this residual loss and potentially triggering its own retransmission?",
+          "options": [
+            "RLC in acknowledged mode (AM)",
+            "PDCP",
+            "SDAP",
+            "The physical layer through additional redundancy versions"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "RLC in acknowledged mode (AM) provides an additional safety net above MAC HARQ. If HARQ exhausts its maximum retransmission attempts and the block is still undecodable, RLC AM detects the missing PDU through sequence numbering and triggers its own retransmission. This two-tier reliability mechanism ensures data integrity for services that require it.",
+            "incorrect": "When HARQ at the MAC layer gives up, it's RLC AM (Acknowledged Mode) that serves as the next line of defense. RLC operates with its own sequence numbering and can request retransmission of RLC PDUs that were lost despite HARQ's best efforts. PDCP and SDAP serve different functions (ciphering/compression and QoS mapping, respectively)."
+          }
+        }
+      ]
+    },
+    {
+      "type": "agreement-matrix",
+      "tier": "challenge",
+      "stem": "Classify each statement about HARQ and link adaptation in 5G NR:",
+      "statements": [
+        {
+          "text": "Soft combining can improve decoding success even when neither the original nor the retransmitted copy is independently decodable.",
+          "correct": "always"
+        },
+        {
+          "text": "A HARQ NACK triggers an immediate retransmission in the very next available slot.",
+          "correct": "never"
+        },
+        {
+          "text": "The UE needs to successfully decode PDCCH to know that a downlink HARQ retransmission has been scheduled.",
+          "correct": "always"
+        },
+        {
+          "text": "Link adaptation alone can completely eliminate the need for HARQ retransmissions.",
+          "correct": "never"
+        },
+        {
+          "text": "Increasing the MCS index results in higher spectral efficiency but increased vulnerability to channel errors.",
+          "correct": "always"
+        },
+        {
+          "text": "The gNB uses the same redundancy version for HARQ retransmissions as for the original transmission.",
+          "correct": "sometimes"
+        }
+      ],
+      "feedback": {
+        "correct": "The key distinctions here hinge on understanding that HARQ and link adaptation are complementary but neither is sufficient alone. Soft combining always helps because even noisy receptions carry partial information. Retransmission timing is always at the gNB's discretion in async DL HARQ. The RV choice depends on whether chase combining or incremental redundancy is used — chase combining reuses the same RV, while IR uses different RVs.",
+        "incorrect": "Common confusions: (1) NACK does not guarantee immediate retransmission — the gNB schedules retransmissions when resources are available; (2) link adaptation can never eliminate ALL errors because the channel is fundamentally unpredictable; (3) the same vs. different RV question depends on combining type — chase combining uses the same RV, incremental redundancy uses different RVs, so 'sometimes' is correct."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "Classify each statement about HARQ processes and feedback in 5G NR:",
+          "statements": [
+            {
+              "text": "The gNB must wait for HARQ-ACK on all outstanding processes before scheduling any new data to a UE.",
+              "correct": "never"
+            },
+            {
+              "text": "A toggled NDI bit for a HARQ process causes the UE to flush the soft buffer for that process.",
+              "correct": "always"
+            },
+            {
+              "text": "DL HARQ retransmissions can be scheduled on different frequency resources than the original transmission.",
+              "correct": "always"
+            },
+            {
+              "text": "A UE experiencing high mobility will have CQI reports that perfectly match channel conditions at the time of PDSCH reception.",
+              "correct": "never"
+            },
+            {
+              "text": "Outer loop link adaptation adjusts the MCS offset when observed BLER deviates from the target BLER.",
+              "correct": "always"
+            },
+            {
+              "text": "HARQ buffer memory limitations affect achievable throughput at millimeter wave frequencies.",
+              "correct": "sometimes"
+            }
+          ],
+          "feedback": {
+            "correct": "Parallel HARQ processes exist precisely so the gNB never has to stall waiting for feedback — it can schedule new data on another process. NDI toggling always clears the buffer (that's its defined behavior). CQI staleness is guaranteed with high mobility. HARQ buffer limits particularly impact mmWave when very large transport blocks are used, but not all mmWave scenarios hit this limit.",
+            "incorrect": "The most common error is thinking the gNB must wait for all ACKs before proceeding — the entire point of 16 parallel HARQ processes is to avoid this stop-and-wait bottleneck. Also note that CQI is always a past measurement, and high mobility makes the gap between measured and actual channel conditions worse, never better."
+          }
+        }
+      ]
+    },
+    {
+      "type": "slider-estimation",
+      "tier": "challenge",
+      "stem": "5G NR supports multiple parallel HARQ processes in the downlink to keep the data pipeline full while waiting for ACK/NACK feedback. Estimate the number of parallel downlink HARQ processes supported in 5G NR.",
+      "unit": "processes",
+      "correctValue": 16,
+      "acceptableRange": [
+        14,
+        18
+      ],
+      "sliderMin": 1,
+      "sliderMax": 32,
+      "feedback": {
+        "correct": "5G NR supports 16 parallel downlink HARQ processes, doubling LTE's 8. This increase was necessary because NR's flexible slot durations (especially with higher numerologies and shorter slots) mean more transmissions can be in-flight simultaneously, requiring more processes to prevent pipeline stalls while awaiting feedback.",
+        "incorrect": "Students often estimate around 8, which was the LTE value. NR doubled this to 16 for downlink HARQ processes. The increase accommodates NR's shorter slot durations and more flexible timing, which mean more transmissions can be outstanding at any given time. With only 8 processes, the pipeline would stall waiting for feedback in many NR configurations."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "LTE supported a certain number of parallel downlink HARQ processes. 5G NR doubled this number. Estimate the number of parallel downlink HARQ processes that LTE supported.",
+          "unit": "processes",
+          "correctValue": 8,
+          "acceptableRange": [
+            7,
+            10
+          ],
+          "sliderMin": 1,
+          "sliderMax": 32,
+          "feedback": {
+            "correct": "LTE supported 8 parallel downlink HARQ processes. With LTE's fixed 1 ms subframe structure and a typical round-trip HARQ delay of 8 ms, 8 processes ensured continuous data flow without stalling. NR doubled this to 16 to handle its more flexible and often shorter slot durations.",
+            "incorrect": "LTE used 8 downlink HARQ processes, which was sufficient for its fixed 1 ms TTI and ~8 ms HARQ round-trip time. Students sometimes overestimate this, confusing LTE's value with NR's 16 processes. The doubling in NR was necessary to maintain pipeline efficiency with shorter and more variable slot durations."
+          }
+        }
+      ]
+    },
+    {
+      "type": "boss",
+      "tier": "boss",
+      "stem": "A network engineer investigating a suburban 5G cell notices the following: the average first-transmission BLER has climbed to 35% (far above the ~10% target), throughput has dropped significantly, and retransmission rates are very high. However, CQI reports from UEs still indicate good channel quality with high CQI values. The problem worsened after a recent software update that may have affected the outer loop link adaptation algorithm. What is the most likely root cause?",
+      "options": [
+        "The outer loop link adaptation is failing to reduce the MCS in response to accumulated NACKs, so the gNB keeps selecting overly aggressive MCS values based on CQI alone",
+        "The HARQ soft buffer size was reduced by the software update, preventing effective soft combining of retransmissions",
+        "The CQI reports are being corrupted on the uplink channel, causing the gNB to receive artificially inflated channel quality estimates",
+        "The PDCCH search space configuration was altered, causing UEs to miss their DCI and therefore fail to decode PDSCH correctly"
+      ],
+      "correctIndex": 0,
+      "justifications": [
+        "Without a functioning outer loop, the gNB relies solely on CQI-to-MCS mapping, which is insufficiently precise — the outer loop's role is to apply a corrective offset based on actual HARQ success/failure rates, and without it, the MCS stays too aggressive even as NACKs accumulate",
+        "A reduced HARQ buffer would cause retransmission failures, but it would not explain why the initial first-transmission BLER is 35% since buffer size doesn't affect first-transmission decoding",
+        "High CQI values prove the channel is genuinely good, so the problem must be in the RF hardware components rather than in any software-based adaptation algorithm",
+        "PDCCH decoding failures would show up as DTX (discontinuous transmission) events on the HARQ feedback, not as elevated BLER on PDSCH since the UE would not even attempt PDSCH decoding"
+      ],
+      "correctJustificationIndex": 0,
+      "feedback": {
+        "correct": "This scenario requires synthesizing three interconnected concepts: CQI-MCS mapping, outer loop link adaptation, and HARQ feedback. CQI gives a baseline channel estimate, but the outer loop fine-tunes MCS by observing actual HARQ outcomes. When the outer loop breaks, the gNB uses CQI-derived MCS without correction. Since CQI is inherently imperfect (measurement delay, quantization), the MCS is consistently slightly too aggressive, producing the elevated BLER. The HARQ retransmissions consume capacity, further reducing throughput in a vicious cycle.",
+        "incorrect": "The key insight is that CQI alone is not precise enough — outer loop link adaptation exists to compensate for CQI imperfections by tracking actual HARQ success rates. Without it, the system runs 'open loop' on MCS selection. The 35% BLER is a first-transmission problem (not a retransmission/buffer issue), and the high CQI rules out a genuinely bad channel, pointing squarely at an MCS selection problem.",
+        "wrongReason": "Students sometimes correctly identify the outer loop failure but choose a wrong justification that focuses on CQI corruption or PDCCH issues. The critical reasoning is that outer loop adjusts an MCS *offset* based on HARQ statistics — it's a feedback control loop. When that loop breaks, the corrective adjustment disappears, leaving CQI-to-MCS mapping uncompensated for its inherent imprecision."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "A field engineer is analyzing a 5G NR cell where users complain about poor throughput. The data shows: BLER is extremely low (under 1%), CQI reports indicate moderate-to-good channel conditions, and HARQ retransmissions are almost never needed. Despite the near-perfect reliability, peak throughput is well below what the channel conditions should support. What is the most likely explanation?",
+          "options": [
+            "The MCS selection is far too conservative for the actual channel conditions, wasting capacity by using unnecessarily robust coding and low-order modulation",
+            "The HARQ processes are being underutilized because the gNB is only using a single process instead of all 16",
+            "The UE is misconfigured to report CQI values that are lower than the actual channel quality",
+            "The physical layer is operating correctly but a core network congestion issue is throttling user plane throughput"
+          ],
+          "correctIndex": 0,
+          "justifications": [
+            "A sub-1% BLER with moderate-good CQI indicates the outer loop or initial MCS mapping is too conservative — the system is far below the ~10% BLER target, meaning it could use much higher MCS values to increase throughput while HARQ handles the occasional error",
+            "Using a single HARQ process would cause pipeline stalls but would not explain why each individual transmission succeeds so reliably with low MCS",
+            "If CQI reports were artificially low, the gNB would select conservative MCS as expected behavior, but the problem is that the outer loop should be pushing MCS upward when BLER is consistently below target",
+            "Core network congestion would reduce throughput equally regardless of radio conditions and BLER, and would not explain the extremely low BLER observation"
+          ],
+          "correctJustificationIndex": 0,
+          "feedback": {
+            "correct": "This is the mirror image of aggressive MCS: overly conservative MCS selection produces near-zero BLER but wastes spectral efficiency. The ~10% BLER target exists because it represents the optimal throughput tradeoff — a functional outer loop would observe the consistently low BLER and push the MCS offset higher, selecting more aggressive modulation and coding to approach the target. Sub-1% BLER means the system is leaving significant throughput on the table.",
+            "incorrect": "Near-zero BLER sounds like good news but actually signals a miscalibrated system. The 10% BLER target is not a maximum to stay under — it's an optimal operating point. Being far below it means the MCS is too conservative, using strong coding and low-order modulation when the channel could support much more. A properly functioning outer loop would detect the excess of ACKs and ratchet up the MCS.",
+            "wrongReason": "The correct diagnosis requires understanding that BLER has a target, not just a ceiling. Students who correctly identify conservative MCS sometimes pick justifications about CQI reporting or HARQ process count. The key reasoning connects the sub-target BLER to the outer loop's role: it should observe excessive ACKs and increase the MCS offset to push BLER toward 10%."
+          }
+        }
+      ]
+    }
+  ]
+}

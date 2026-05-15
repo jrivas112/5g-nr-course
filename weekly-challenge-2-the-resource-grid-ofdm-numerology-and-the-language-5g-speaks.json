@@ -1,0 +1,360 @@
+{
+  "metadata": {
+    "chapterTitle": "The Resource Grid — OFDM, Numerology, and the Language 5G Speaks",
+    "weekNumber": 2,
+    "estimatedMinutes": 10
+  },
+  "questions": [
+    {
+      "type": "mcq",
+      "tier": "warmup",
+      "stem": "Why does 5G NR use OFDM (Orthogonal Frequency Division Multiplexing) as its fundamental waveform?",
+      "options": [
+        "It splits a wideband channel into many narrow subcarriers, mitigating inter-symbol interference caused by multipath propagation",
+        "It eliminates the need for any form of error correction coding",
+        "It increases the total spectrum available to the operator beyond the licensed allocation",
+        "It allows the base station to use analog signal processing instead of digital"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "OFDM converts one fast, wideband signal into thousands of slow, narrowband subcarriers. Each narrow subcarrier experiences approximately flat fading rather than frequency-selective fading, which greatly reduces inter-symbol interference (ISI) from multipath reflections.",
+        "incorrect": "OFDM does not create extra spectrum or remove the need for error correction. Its core purpose is to combat the inter-symbol interference problem caused by multipath propagation — delayed copies of a signal arriving at different times. By making each subcarrier very narrow and slow, the multipath delay becomes negligible relative to symbol duration."
+      },
+      "difficulty": 1,
+      "variants": [
+        {
+          "stem": "A wideband signal transmitted in a city environment bounces off buildings and arrives at the receiver via multiple paths with different delays. What problem does this create, and how does OFDM address it?",
+          "options": [
+            "It causes inter-symbol interference; OFDM solves this by using many narrow, slow subcarriers where the delay spread is small relative to symbol duration",
+            "It causes frequency multiplication; OFDM solves this by using a single very wide subcarrier",
+            "It causes the signal to gain power; OFDM solves this by reducing transmit power per subcarrier",
+            "It causes the carrier frequency to shift; OFDM solves this by locking all subcarriers to a single oscillator"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "Multipath delay spread causes inter-symbol interference (ISI) when symbol durations are short (i.e., when the channel is wideband). OFDM divides the wideband channel into many narrow subcarriers, each with a much longer symbol duration, so the delay spread becomes a small fraction of each symbol — effectively eliminating ISI.",
+            "incorrect": "Multipath does not add power or shift the carrier frequency. The core issue is that delayed signal copies overlap with subsequent symbols. OFDM's solution is elegant: make each subcarrier so narrow that its symbol duration is much longer than the multipath delay spread."
+          }
+        }
+      ]
+    },
+    {
+      "type": "mcq",
+      "tier": "warmup",
+      "stem": "What is the smallest individually addressable unit in the 5G NR resource grid?",
+      "options": [
+        "A resource element — one subcarrier in frequency by one OFDM symbol in time",
+        "A resource block — 12 subcarriers in frequency by one slot in time",
+        "A slot — 14 OFDM symbols in time across the full bandwidth",
+        "A subframe — always exactly 1 ms in duration"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "A resource element (RE) is the atomic unit of the resource grid: a single subcarrier on a single OFDM symbol. Everything larger — resource blocks, slots, subframes, and frames — is built from collections of resource elements.",
+        "incorrect": "While resource blocks, slots, and subframes are all important units in the resource grid hierarchy, the smallest unit is the resource element (RE). Think of it as a single cell in the time-frequency grid: one subcarrier wide and one OFDM symbol tall."
+      },
+      "difficulty": 1,
+      "variants": [
+        {
+          "stem": "A 5G NR resource block (RB) is defined as a group of how many consecutive subcarriers?",
+          "options": [
+            "12 consecutive subcarriers",
+            "14 consecutive subcarriers",
+            "7 consecutive subcarriers",
+            "24 consecutive subcarriers"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "A resource block in 5G NR is always 12 consecutive subcarriers in the frequency domain. This is a fundamental constant of the resource grid, regardless of which numerology (subcarrier spacing) is used.",
+            "incorrect": "The number 14 relates to OFDM symbols per slot (with normal cyclic prefix), not subcarriers per resource block. A resource block is always exactly 12 consecutive subcarriers, a definition inherited from LTE and maintained in 5G NR."
+          }
+        }
+      ]
+    },
+    {
+      "type": "two-stage",
+      "tier": "core",
+      "stem": "A 5G NR cell is configured with 120 kHz subcarrier spacing (numerology μ=3). How many slots fit within a single 1 ms subframe?",
+      "options": [
+        "8 slots",
+        "4 slots",
+        "16 slots",
+        "1 slot"
+      ],
+      "correctIndex": 0,
+      "justifications": [
+        "The number of slots per subframe equals 2^μ. With μ=3, that gives 2³ = 8 slots per 1 ms subframe, each lasting 0.125 ms.",
+        "Each doubling of subcarrier spacing adds one additional slot per subframe, so 120 kHz (which is 15 kHz × 8) adds 8 slots linearly.",
+        "The slot count equals the subcarrier spacing divided by 15, so 120/15 = 8 because each 15 kHz increment adds one slot.",
+        "120 kHz is the fourth numerology option listed in the specification, and slot count always matches the option number times two."
+      ],
+      "correctJustificationIndex": 0,
+      "feedback": {
+        "correct": "With numerology μ=3 (120 kHz SCS), the number of slots per subframe is 2^μ = 2³ = 8. Each slot lasts 1 ms / 8 = 0.125 ms. This exponential relationship is fundamental to 5G NR's flexible numerology — each step in μ doubles the number of slots (and halves their duration).",
+        "incorrect": "The relationship between numerology and slot count is exponential, not linear. Each increase in μ by 1 doubles the number of slots per subframe: μ=0 → 1 slot, μ=1 → 2 slots, μ=2 → 4 slots, μ=3 → 8 slots. The formula is 2^μ slots per subframe.",
+        "wrongReason": "While the answer of 8 is correct, some students arrive at it via the wrong reasoning. The formula is 2^μ, not SCS/15 — these happen to give the same number but reflect fundamentally different mathematical relationships. The exponential formula 2^μ correctly captures how each numerology step doubles the slot count."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "A 5G NR cell uses 60 kHz subcarrier spacing (numerology μ=2). How many slots fit within one 1 ms subframe?",
+          "options": [
+            "4 slots",
+            "2 slots",
+            "8 slots",
+            "6 slots"
+          ],
+          "correctIndex": 0,
+          "justifications": [
+            "The number of slots per subframe is 2^μ. With μ=2, that gives 2² = 4 slots per subframe, each lasting 0.25 ms.",
+            "60 kHz is four times 15 kHz, so there are 4 slots because slot count equals the SCS ratio directly.",
+            "The slot duration is always 0.25 ms regardless of numerology, and 1 ms / 0.25 ms = 4.",
+            "The 60 kHz numerology is the third entry in the specification table, and the slot count always equals the table position plus one."
+          ],
+          "correctJustificationIndex": 0,
+          "feedback": {
+            "correct": "With μ=2 (60 kHz SCS), the number of slots per subframe is 2² = 4. Each slot lasts 0.25 ms. The exponential formula 2^μ governs the relationship between numerology index and slot count.",
+            "incorrect": "The slot count per subframe follows the formula 2^μ, which is an exponential relationship. For μ=2: 2² = 4 slots per subframe. The slot duration is not fixed — it varies inversely with the number of slots.",
+            "wrongReason": "Getting 4 slots is correct, but the reasoning must be grounded in the formula 2^μ. While SCS/15 gives the same numerical result, it is a coincidence of the specific values chosen. The fundamental relationship is exponential: each step in μ doubles the number of slots."
+          }
+        }
+      ]
+    },
+    {
+      "type": "assertion-reason",
+      "tier": "core",
+      "stem": "Evaluate the relationship between these two statements:",
+      "assertion": "The cyclic prefix (CP) duration must be longer than the maximum expected multipath delay spread of the channel.",
+      "reason": "The cyclic prefix is a copy of the end of an OFDM symbol prepended to its beginning, which absorbs the time-domain overlap from delayed multipath signal copies and preserves subcarrier orthogonality.",
+      "correctRelationship": "both-true-reason-explains",
+      "feedback": {
+        "correct": "Both statements are true, and the reason correctly explains the assertion. The CP acts as a guard interval: as long as the latest multipath echo arrives within the CP window, it does not corrupt the useful part of the OFDM symbol. The mathematical trick of copying the symbol's tail to its front ensures that even delayed copies maintain the circular convolution property needed for orthogonality.",
+        "incorrect": "A common error is thinking the CP is unrelated to multipath tolerance, or that it serves a different purpose like frequency synchronization. The CP's entire purpose is to absorb multipath delay: if the delay spread exceeds the CP length, the delayed copies bleed into the next symbol's useful portion, destroying orthogonality and causing inter-symbol and inter-carrier interference."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "Evaluate the relationship between these two statements:",
+          "assertion": "Using a larger subcarrier spacing (e.g., 120 kHz instead of 15 kHz) increases tolerance to multipath delay spread.",
+          "reason": "Larger subcarrier spacing produces shorter OFDM symbols and proportionally shorter cyclic prefixes, reducing the time window available to absorb multipath echoes.",
+          "correctRelationship": "a-false-b-true",
+          "feedback": {
+            "correct": "The assertion is false — larger SCS actually decreases multipath tolerance. The reason is true and explains exactly why: wider subcarrier spacing shortens both the symbol and the CP proportionally, meaning less time is available to absorb multipath delay. This is why lower SCS values (15 or 30 kHz) are preferred for sub-6 GHz deployments with significant multipath, while higher SCS values are used at mmWave where propagation paths are shorter.",
+            "incorrect": "Many students assume that bigger numbers are always better. In this case, larger SCS reduces multipath tolerance because the CP becomes shorter in absolute time. The reason statement correctly identifies this mechanism — it is the assertion that is false."
+          }
+        }
+      ]
+    },
+    {
+      "type": "confidence-weighted",
+      "tier": "core",
+      "stem": "What is the primary purpose of bandwidth parts (BWP) in 5G NR?",
+      "options": [
+        "To allow a UE to monitor and process only a portion of the carrier bandwidth, reducing power consumption",
+        "To increase the total carrier bandwidth beyond the maximum supported by a single numerology",
+        "To enable multiple network operators to share a single carrier frequency",
+        "To replace the need for different numerologies by adapting bandwidth dynamically"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "BWPs allow a UE — especially a low-cost or battery-constrained device — to operate on a subset of the carrier bandwidth rather than processing the entire wideband carrier. This directly reduces the UE's RF and baseband processing power consumption. A UE can be configured with multiple BWPs but only one is active at a time per direction.",
+        "incorrect": "BWP is not about increasing total bandwidth, sharing spectrum between operators, or replacing numerology. Its primary function is power saving: a sensor that only needs 5 MHz of data bandwidth should not be forced to monitor a 100 MHz carrier. BWP also allows different numerologies to coexist on the same carrier, but its defining benefit is UE power efficiency."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "A battery-powered IoT sensor connects to a 5G NR cell that operates on a 100 MHz carrier. The sensor only needs a few hundred kilobits per second of throughput. Which mechanism allows the network to reduce this sensor's power consumption without affecting other UEs on the same carrier?",
+          "options": [
+            "Configuring the sensor with a narrow bandwidth part (BWP) so it only processes a small subset of the carrier",
+            "Reducing the base station's total transmit power across the entire carrier",
+            "Switching the entire carrier to a lower subcarrier spacing to slow down processing",
+            "Assigning the sensor a dedicated carrier frequency separate from all other UEs"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "Bandwidth parts (BWPs) solve exactly this problem. The sensor can be assigned a narrow BWP — say 5 or 10 MHz — within the 100 MHz carrier. The sensor's RF front-end and baseband processor only need to handle this narrow bandwidth, dramatically reducing power consumption while other UEs continue using wider BWPs on the same carrier.",
+            "incorrect": "Reducing base station power or changing the carrier-wide numerology would affect all UEs, not just the sensor. A dedicated carrier wastes spectrum. BWP is the 5G NR mechanism specifically designed to let individual UEs operate on a subset of the carrier bandwidth for power efficiency."
+          }
+        }
+      ]
+    },
+    {
+      "type": "agreement-matrix",
+      "tier": "challenge",
+      "stem": "Classify each statement about 5G NR resource grid structure and numerology as Always true, Sometimes true, or Never true:",
+      "statements": [
+        {
+          "text": "A resource block consists of 12 consecutive subcarriers in the frequency domain.",
+          "correct": "always"
+        },
+        {
+          "text": "Doubling the subcarrier spacing halves the slot duration.",
+          "correct": "always"
+        },
+        {
+          "text": "The duration of a subframe changes when a different numerology is used.",
+          "correct": "never"
+        },
+        {
+          "text": "A slot contains exactly 14 OFDM symbols.",
+          "correct": "sometimes"
+        },
+        {
+          "text": "Larger subcarrier spacing provides greater tolerance to multipath delay spread.",
+          "correct": "never"
+        },
+        {
+          "text": "15 kHz subcarrier spacing can be used for data channels in mmWave (FR2) bands.",
+          "correct": "never"
+        },
+        {
+          "text": "A UE can be configured with multiple bandwidth parts on a single carrier.",
+          "correct": "always"
+        }
+      ],
+      "feedback": {
+        "correct": "Key distinctions: A resource block is always 12 subcarriers regardless of numerology. The subframe is always 1 ms (it is the fixed reference anchor); what changes is how many slots fit within it. A slot has 14 symbols with normal CP but 12 with extended CP (hence 'sometimes'). Larger SCS shortens the CP, reducing multipath tolerance — never improving it. 15 kHz SCS is not defined for FR2 operation. A UE can always be configured with multiple BWPs, though only one per direction is active at a time.",
+        "incorrect": "The most common boundary confusions: students often think the subframe duration changes with numerology (it does not — only slot duration changes). The 14-symbol-per-slot rule only holds for normal CP; extended CP uses 12 symbols. And the multipath/SCS relationship is counterintuitive — larger SCS means shorter CP, which means less multipath tolerance, not more."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "Classify each statement about 5G NR time-frequency structure as Always true, Sometimes true, or Never true:",
+          "statements": [
+            {
+              "text": "A frame has a fixed duration of 10 ms regardless of numerology.",
+              "correct": "always"
+            },
+            {
+              "text": "The number of slots per subframe equals 2^μ, where μ is the numerology index.",
+              "correct": "always"
+            },
+            {
+              "text": "60 kHz subcarrier spacing can be used for both FR1 and FR2 frequency ranges.",
+              "correct": "always"
+            },
+            {
+              "text": "A UE simultaneously transmits on multiple active BWPs on a single carrier.",
+              "correct": "never"
+            },
+            {
+              "text": "The cyclic prefix duration is the same across all numerologies.",
+              "correct": "never"
+            },
+            {
+              "text": "A single carrier can contain resource blocks using different subcarrier spacings.",
+              "correct": "sometimes"
+            },
+            {
+              "text": "240 kHz subcarrier spacing is used for user data (PDSCH) transmission.",
+              "correct": "never"
+            }
+          ],
+          "feedback": {
+            "correct": "Frame duration (10 ms) and the 2^μ slots-per-subframe formula are fixed structural constants. 60 kHz SCS bridges both FR1 and FR2. A UE has only one active BWP per direction at a time (never simultaneous). CP duration scales inversely with SCS — it is never constant. Different BWPs on the same carrier can use different SCS, making mixed-SCS carriers possible (sometimes). 240 kHz SCS is defined only for SSB in FR2, never for PDSCH data.",
+            "incorrect": "Common errors: assuming CP is constant (it shortens with larger SCS), thinking a UE can use multiple BWPs simultaneously (only one is active at a time), or believing 240 kHz is available for data channels (it is only used for synchronization signal blocks at mmWave)."
+          }
+        }
+      ]
+    },
+    {
+      "type": "slider-estimation",
+      "tier": "challenge",
+      "stem": "How many slots fit within a single 10 ms frame when using 120 kHz subcarrier spacing (μ=3)?",
+      "unit": "slots",
+      "correctValue": 80,
+      "acceptableRange": [
+        70,
+        90
+      ],
+      "sliderMin": 0,
+      "sliderMax": 200,
+      "feedback": {
+        "correct": "At μ=3 (120 kHz SCS), there are 2³ = 8 slots per 1 ms subframe. A frame contains 10 subframes, so 8 × 10 = 80 slots per frame. Each slot lasts only 0.125 ms, which is what enables the ultra-low latency scheduling that mmWave and URLLC applications require.",
+        "incorrect": "Students often underestimate by computing only the slots per subframe (8) and forgetting to multiply by the 10 subframes in a frame. Others overestimate by confusing numerology μ=3 with μ=4 (240 kHz), which would give 160 slots. The key chain: 2^μ slots/subframe × 10 subframes/frame = slots/frame."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "How many slots fit within a single 10 ms frame when using 30 kHz subcarrier spacing (μ=1)?",
+          "unit": "slots",
+          "correctValue": 20,
+          "acceptableRange": [
+            16,
+            24
+          ],
+          "sliderMin": 0,
+          "sliderMax": 100,
+          "feedback": {
+            "correct": "At μ=1 (30 kHz SCS), there are 2¹ = 2 slots per 1 ms subframe. A frame contains 10 subframes, so 2 × 10 = 20 slots per frame. Each slot lasts 0.5 ms. This is the most common numerology for mid-band (FR1) 5G deployments, balancing latency and robustness.",
+            "incorrect": "A common error is using the ratio 30/15 = 2 and reporting only the per-subframe count. Remember that a frame is 10 ms and contains 10 subframes, so you must multiply: 2 slots/subframe × 10 = 20 slots per frame."
+          }
+        },
+        {
+          "stem": "How many slots fit within a single 10 ms frame when using 60 kHz subcarrier spacing (μ=2)?",
+          "unit": "slots",
+          "correctValue": 40,
+          "acceptableRange": [
+            34,
+            46
+          ],
+          "sliderMin": 0,
+          "sliderMax": 160,
+          "feedback": {
+            "correct": "At μ=2 (60 kHz SCS), there are 2² = 4 slots per 1 ms subframe. With 10 subframes per frame, that yields 4 × 10 = 40 slots per frame. Each slot is 0.25 ms long, providing a good balance for applications needing moderate latency at higher frequencies.",
+            "incorrect": "Common mistakes include forgetting to multiply by 10 subframes (yielding only 4) or confusing 60 kHz with μ=3 instead of μ=2. The formula is straightforward: 2^μ × 10 = total slots per frame."
+          }
+        }
+      ]
+    },
+    {
+      "type": "boss",
+      "tier": "boss",
+      "stem": "A telecom operator is planning a 5G NR deployment at 28 GHz (mmWave, FR2) for an outdoor urban hotspot. The environment has limited multipath (mostly line-of-sight paths with minimal delay spread) but high user mobility causing significant Doppler shift. The operator wants to minimize scheduling latency while serving both smartphones with 400 MHz bandwidth capability and low-cost fixed wireless access (FWA) terminals that can only process 100 MHz. Which combination of numerology and BWP strategy is most appropriate?",
+      "options": [
+        "Use 120 kHz SCS for short slots and configure two BWPs — a 400 MHz BWP for smartphones and a 100 MHz BWP for FWA terminals",
+        "Use 15 kHz SCS for maximum cyclic prefix length and assign all devices to a single 400 MHz BWP",
+        "Use 240 kHz SCS for all data channels and give each device its own dedicated BWP",
+        "Use 30 kHz SCS with extended cyclic prefix and restrict all devices to a 100 MHz BWP"
+      ],
+      "correctIndex": 0,
+      "justifications": [
+        "120 kHz SCS provides 0.125 ms slots for low latency, its wider subcarrier spacing tolerates the Doppler shift from mobile users, the short CP is adequate given limited multipath, and separate BWPs allow FWA terminals to save power by processing only 100 MHz while smartphones use the full carrier bandwidth.",
+        "The highest possible SCS always gives the lowest latency, the CP length is irrelevant in line-of-sight conditions, and BWPs are only needed when devices use different numerologies.",
+        "Lower SCS values are always preferred at mmWave frequencies because they provide more subcarriers and therefore more frequency diversity, while BWPs are primarily used for inter-operator spectrum sharing.",
+        "Extended CP is required whenever operating above 6 GHz to compensate for atmospheric attenuation, and restricting bandwidth ensures all devices receive equal throughput."
+      ],
+      "correctJustificationIndex": 0,
+      "feedback": {
+        "correct": "This question integrates three core concepts: numerology selection (120 kHz suits FR2 with low delay spread and high Doppler), slot duration and latency (0.125 ms slots enable fast scheduling), and BWP strategy (heterogeneous device capabilities demand different BWPs on the same carrier). 120 kHz SCS — not 240 kHz — is the highest SCS available for data channels in NR. The limited multipath means a short CP is acceptable, and wider subcarrier spacing provides better Doppler tolerance because the subcarrier width is large relative to the frequency offset.",
+        "incorrect": "Common errors include selecting 240 kHz SCS (which is only available for SSB synchronization signals in FR2, not for data channels like PDSCH), choosing 15 kHz SCS (which is not defined for FR2 and would have poor Doppler tolerance), or thinking BWP is irrelevant. The scenario requires balancing three factors: FR2-compatible numerology, latency from slot duration, and power-efficient bandwidth adaptation via BWP.",
+        "wrongReason": "Students who correctly identify 120 kHz SCS with dual BWPs may still choose a wrong justification because they think the CP is irrelevant rather than short-but-adequate, or because they believe BWPs only exist for numerology differences rather than bandwidth adaptation and power saving. The correct reasoning must connect all three concepts: SCS → slot duration + Doppler tolerance, limited multipath → short CP acceptable, and device heterogeneity → multiple BWPs for power efficiency."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "A rural operator is deploying 5G NR at 700 MHz (FR1, sub-1 GHz) to provide wide-area coverage. The environment has significant multipath from terrain reflections (large delay spread), low user mobility (mostly stationary or pedestrian), and the operator must serve both modern 5G smartphones and basic IoT sensors that support only 5 MHz of bandwidth on a 20 MHz carrier. Which combination of numerology and BWP strategy is most appropriate?",
+          "options": [
+            "Use 15 kHz SCS for its long cyclic prefix that handles large multipath delay spread, and configure a 5 MHz BWP for IoT sensors alongside a 20 MHz BWP for smartphones",
+            "Use 120 kHz SCS for maximum scheduling speed and assign all devices to the full 20 MHz bandwidth",
+            "Use 60 kHz SCS with extended CP and restrict all devices to 5 MHz BWPs to conserve spectrum",
+            "Use 30 kHz SCS and assign all devices to a single BWP covering the entire 20 MHz carrier"
+          ],
+          "correctIndex": 0,
+          "justifications": [
+            "15 kHz SCS provides the longest absolute CP duration to absorb the large multipath delay spread from terrain reflections, latency is acceptable given low mobility and non-latency-critical rural use cases, and a narrow 5 MHz BWP allows IoT sensors to minimize power consumption while smartphones use the full 20 MHz carrier.",
+            "The lowest SCS is always the best choice below 1 GHz regardless of delay spread, and BWPs are only needed when the carrier exceeds 50 MHz.",
+            "Rural deployments always require extended CP because buildings are far apart, and IoT devices cannot use BWP because they use a different version of the 5G standard.",
+            "High SCS is always preferred because it provides more scheduling opportunities, and BWPs should be avoided because they add overhead."
+          ],
+          "correctJustificationIndex": 0,
+          "feedback": {
+            "correct": "This scenario inverts the mmWave case: at sub-1 GHz with large delay spread, 15 kHz SCS is preferred because its longer CP (approximately 4.7 μs for normal CP) can absorb the multipath. Low mobility means Doppler is not a concern and the 1 ms slot duration is acceptable. The narrow BWP for IoT sensors is essential — forcing a 5 MHz device to process a 20 MHz carrier would waste power and may exceed its hardware capability.",
+            "incorrect": "120 kHz SCS is not defined for sub-1 GHz FR1 operation and its very short CP would be insufficient for the large delay spread. Restricting all devices to 5 MHz wastes carrier capacity. The key insight is matching numerology to propagation conditions (multipath → long CP → low SCS) and using BWPs to accommodate devices with different bandwidth capabilities.",
+            "wrongReason": "Correctly choosing 15 kHz with dual BWPs is not enough — the justification must explain why: long CP for multipath tolerance, acceptable latency for the use case, and BWP for device heterogeneity and power saving. Reasoning that says 'low SCS is always best below 1 GHz' is an oversimplification that ignores the actual physics of CP and delay spread."
+          }
+        }
+      ]
+    }
+  ]
+}

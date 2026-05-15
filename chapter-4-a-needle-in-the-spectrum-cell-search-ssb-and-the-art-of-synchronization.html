@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Needle in the Spectrum — Cell Search, SSB, and the Art of Synchronization</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=system-ui,+-apple-system,+sans-serif:wght@400;600;700&family='Georgia',+'Times+New+Roman',+serif:ital,wght@0,400;0,600;1,400&display=swap');
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --page-bg: #0f0f1a;
+    --card-bg: #1a1a2e;
+    --elevated: #252540;
+    --accent: #8b5cf6;
+    --accent-light: #a78bfa;
+    --warm: #f59e0b;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --success: #22c55e;
+    --heading-font: 'system-ui, -apple-system, sans-serif', Georgia, serif;
+    --body-font: ''Georgia', 'Times New Roman', serif', system-ui, sans-serif;
+  }
+
+  body {
+    background: var(--page-bg);
+    color: var(--text-primary);
+    font-family: var(--body-font);
+    line-height: 1.8;
+    font-size: 1.05rem;
+  }
+
+  #progress-bar {
+    position: fixed; top: 0; left: 0; height: 3px; z-index: 100;
+    background: linear-gradient(90deg, var(--accent), var(--accent-light));
+    width: 0%; transition: width 0.2s ease;
+  }
+
+  .container {
+    max-width: 800px; margin: 0 auto; padding: 3rem 1.5rem 4rem;
+  }
+
+  .chapter-header {
+    text-align: center; margin-bottom: 3rem; padding-bottom: 2rem;
+    border-bottom: 1px solid #8b5cf620;
+  }
+  .chapter-label {
+    display: inline-block; font-family: var(--heading-font);
+    font-size: 0.8rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 0.75rem;
+  }
+  .chapter-title {
+    font-family: var(--heading-font); font-size: 2.4rem; font-weight: 700;
+    color: var(--text-primary); line-height: 1.2; margin-bottom: 0.75rem;
+  }
+  .chapter-subtitle {
+    font-size: 1.05rem; color: var(--text-secondary); font-style: italic; max-width: 600px; margin: 0 auto;
+  }
+
+  .hook-box {
+    background: var(--card-bg); border-radius: 12px; padding: 1.75rem;
+    border-left: 3px solid var(--accent); margin-bottom: 2.5rem;
+    box-shadow: 0 4px 24px #8b5cf60d;
+  }
+
+  h2 {
+    font-family: var(--heading-font); font-size: 1.6rem; font-weight: 700;
+    color: var(--text-primary); margin: 2.5rem 0 1rem;
+    padding-bottom: 0.5rem; border-bottom: 2px solid #8b5cf630;
+  }
+  h3 {
+    font-family: var(--heading-font); font-size: 1.25rem; font-weight: 600;
+    color: var(--accent-light); margin: 2rem 0 0.75rem;
+  }
+
+  p { margin-bottom: 1.25rem; color: var(--text-primary); }
+
+  .key-term {
+    background: #f59e0b1a; padding: 2px 6px; border-radius: 4px;
+    color: var(--warm); font-weight: 600;
+  }
+
+  .callout {
+    background: var(--elevated); border-radius: 8px; padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0; border-left: 3px solid var(--accent);
+  }
+  .callout-label {
+    font-size: 0.8rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--accent); margin-bottom: 0.5rem;
+  }
+  .callout p { margin-bottom: 0; color: var(--text-secondary); }
+
+  blockquote {
+    border-left: 3px solid var(--accent); padding: 0.75rem 1.25rem;
+    margin: 1.5rem 0; background: var(--card-bg); border-radius: 0 8px 8px 0;
+  }
+  blockquote p { color: var(--text-secondary); margin-bottom: 0; }
+
+  ul, ol { padding-left: 1.5rem; margin-bottom: 1.25rem; }
+  li { margin-bottom: 0.5rem; color: var(--text-primary); }
+
+  .widget-container {
+    background: var(--card-bg); border: 1px solid #8b5cf620;
+    border-radius: 12px; padding: 1.5rem; margin: 2rem 0;
+    box-shadow: 0 4px 24px #8b5cf60d;
+  }
+
+  .widget-container input[type="range"] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+    border-radius: 3px; background: var(--elevated); outline: none; cursor: pointer;
+  }
+  .widget-container input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 18px; height: 18px;
+    border-radius: 50%; background: var(--accent); cursor: pointer;
+    border: 2px solid var(--accent-light); box-shadow: 0 2px 6px #8b5cf640;
+  }
+  .widget-container input[type="range"]::-moz-range-thumb {
+    width: 18px; height: 18px; border-radius: 50%; background: var(--accent);
+    cursor: pointer; border: 2px solid var(--accent-light); box-shadow: 0 2px 6px #8b5cf640;
+  }
+  .widget-container input[type="range"]::-moz-range-track {
+    height: 6px; border-radius: 3px; background: var(--elevated);
+  }
+  .widget-container button {
+    background: var(--accent); color: #fff; border: none; border-radius: 6px;
+    padding: 0.5rem 1rem; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    font-family: var(--body-font); transition: opacity 0.15s;
+  }
+  .widget-container button:hover { opacity: 0.85; }
+  .widget-container select,
+  .widget-container input[type="text"],
+  .widget-container input[type="number"] {
+    background: var(--elevated); color: var(--text-primary); border: 1px solid #8b5cf630;
+    border-radius: 6px; padding: 0.4rem 0.75rem; font-size: 0.9rem;
+    font-family: var(--body-font); outline: none;
+  }
+  .widget-container select:focus,
+  .widget-container input[type="text"]:focus,
+  .widget-container input[type="number"]:focus { border-color: var(--accent); }
+  .widget-container label {
+    color: var(--text-secondary); font-size: 0.9rem; display: block; margin-bottom: 0.35rem;
+  }
+
+  .widget-container ::-webkit-scrollbar { width: 8px; height: 8px; }
+  .widget-container ::-webkit-scrollbar-track { background: var(--elevated); border-radius: 4px; }
+  .widget-container ::-webkit-scrollbar-thumb { background: #8b5cf650; border-radius: 4px; }
+  .widget-container ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  .takeaways {
+    background: var(--card-bg); border-radius: 12px; padding: 1.75rem;
+    margin: 2.5rem 0; border: 1px solid #8b5cf630;
+    box-shadow: 0 4px 24px #8b5cf60d;
+  }
+  .takeaways h2 { border-bottom: none; margin-top: 0; padding-bottom: 0; }
+  .takeaways ul { list-style: none; padding-left: 0; }
+  .takeaways li { padding-left: 1.5rem; position: relative; margin-bottom: 0.75rem; }
+  .takeaways li::before {
+    content: '✓'; position: absolute; left: 0; color: var(--success); font-weight: 700;
+  }
+
+  .looking-ahead {
+    background: linear-gradient(135deg, #8b5cf610, #a78bfa10);
+    border-radius: 12px; padding: 1.5rem; margin: 2rem 0;
+    border: 1px solid #8b5cf620;
+  }
+
+  .references {
+    border-top: 2px solid #8b5cf630; margin-top: 3rem; padding-top: 1.5rem;
+  }
+  .references h2 { font-size: 1.2rem; margin-top: 0; border-bottom: none; }
+  .references p {
+    font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6;
+    padding-left: 2em; text-indent: -2em; margin-bottom: 0.5rem;
+  }
+  .references a { color: var(--accent-light); text-decoration: none; }
+  .references a:hover { text-decoration: underline; }
+
+  .section-divider {
+    height: 1px; border: none; margin: 2.5rem auto;
+    background: linear-gradient(90deg, transparent, #8b5cf640, transparent);
+  }
+
+  @media (max-width: 640px) {
+    .container { padding: 2rem 1rem; }
+    .chapter-title { font-size: 1.8rem; }
+    h2 { font-size: 1.35rem; }
+  }
+</style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <div class="container">
+    <header class="chapter-header">
+      <div class="chapter-label">Class 4</div>
+      <h1 class="chapter-title">A Needle in the Spectrum — Cell Search, SSB, and the Art of Synchronization</h1>
+      <p class="chapter-subtitle">How a phone with zero knowledge of the network finds, identifies, and synchronizes to a 5G NR cell</p>
+    </header>
+
+    <div class="hook-box">
+      <p>You step off a plane in Tokyo. Your phone has been in airplane mode for twelve hours. You swipe airplane mode off, and within two or three seconds, the display reads "5G" with full bars. Think about what just happened. Your phone had no idea what frequency the local operator uses, which direction the nearest cell tower is pointing, or even what time it is relative to the network's frame structure. The radio spectrum stretches across gigahertz of bandwidth. Somewhere in that vast electromagnetic wilderness, a base station is transmitting a 5G signal that occupies perhaps 100 MHz — a sliver of the total space. Your phone found it, locked onto it, identified exactly <em>which</em> cell it came from, and synchronized its clock to within a fraction of a microsecond — all while you were still pocketing your passport.</p>
+      <p>This chapter reveals the engineering behind that magic trick. The answer is an elegant structure called the <strong>Synchronization Signal Block (SSB)</strong> — a beacon that every 5G NR cell broadcasts into the void, waiting to be found.</p>
+    </div>
+
+    <h2>The Scale of the Problem</h2>
+
+    <p>Before we can appreciate the solution, we need to understand just how daunting the cell search problem really is. In 5G NR, the operating frequency can range from 410 MHz all the way up to 52.6 GHz in Release 15, and even higher in later releases. The channel bandwidth can be anywhere from 5 MHz to 400 MHz. The subcarrier spacing could be 15, 30, 60, 120, or 240 kHz. The UE doesn't know any of these parameters when it first powers on (Omri et al., 2019).</p>
+
+    <p>There's a time dimension too. 5G NR's OFDM symbols fly past in microseconds. The UE's local oscillator has drifted during power-off, introducing an unknown <span class="key-term">frequency offset</span> between its internal clock and the network's transmission frequency. Without correcting this offset, OFDM reception fails completely — the subcarriers blur into each other. So the UE must simultaneously find the signal in frequency, find it in time, correct its clock, and figure out which cell is transmitting — a four-dimensional search problem (Tuninato et al., 2023).</p>
+
+    <p>In LTE, this problem was simpler. LTE operated in relatively narrow, well-defined frequency bands, and the synchronization signals always sat in the center 1.08 MHz of the carrier. In NR, the carrier bandwidth is far wider and the synchronization signal doesn't have to be at the center. The designers needed a new approach — one that could scale from sub-1-GHz rural deployments to 28 GHz millimeter-wave urban hotspots.</p>
+
+    <h2>The Synchronization Signal Block: Anatomy of a Beacon</h2>
+
+    <p>The solution is the <span class="key-term">Synchronization Signal Block (SSB)</span>, sometimes called the SS/PBCH block. As defined in 3GPP TS 38.211 (2023), each SSB is a compact, self-contained packet that occupies exactly <strong>4 OFDM symbols in time</strong> and <strong>240 subcarriers (20 resource blocks) in frequency</strong>. Think of it as a lighthouse pulse: brief, structured, and carrying everything a lost ship needs to find its way (Lin et al., 2018).</p>
+
+    <p>Recall from Chapter 2 that the resource grid maps subcarriers along the frequency axis and OFDM symbols along the time axis. The SSB is a small, precisely defined rectangle within that grid, and its four symbols each carry a specific signal:</p>
+
+    <h3>Symbol 0: The Primary Synchronization Signal (PSS)</h3>
+
+    <p>The <span class="key-term">Primary Synchronization Signal (PSS)</span> occupies the first OFDM symbol of the SSB, using the central 127 subcarriers out of the 240 available. The remaining subcarriers on either side are set to zero, acting as guard bands. The PSS is generated from an <span class="key-term">M-sequence</span> (maximum-length sequence) — a type of pseudorandom binary sequence with exquisite autocorrelation properties. There are exactly <strong>three</strong> different PSS sequences, corresponding to three possible values of a parameter called <span class="key-term">N<sub>ID</sub><sup>(2)</sup></span>: 0, 1, or 2.</p>
+
+    <p>Why M-sequences? Because they produce a sharp, unambiguous spike when you correlate the received signal against the known sequence, even in the presence of noise and frequency offset. Tuninato et al. (2023) demonstrated in link-level simulations that M-sequence-based PSS detection remains robust even under significant carrier frequency offset — a critical property for initial acquisition when the UE's oscillator hasn't been corrected yet.</p>
+
+    <p>When the UE detects the PSS, it gains two things simultaneously: <strong>symbol-level timing</strong> (it now knows where OFDM symbol boundaries are) and <strong>one of three possible N<sub>ID</sub><sup>(2)</sup> values</strong> (it has narrowed the cell identity search space by a factor of 336).</p>
+
+    <h3>Symbol 2: The Secondary Synchronization Signal (SSS)</h3>
+
+    <p>The <span class="key-term">Secondary Synchronization Signal (SSS)</span> occupies the third OFDM symbol of the SSB (symbol index 2), also using 127 subcarriers. The SSS is generated from <span class="key-term">Gold sequences</span> — formed by XORing two M-sequences — and there are <strong>336</strong> possible SSS sequences, each corresponding to a value of <span class="key-term">N<sub>ID</sub><sup>(1)</sup></span> from 0 to 335.</p>
+
+    <p>Once the UE has detected both the PSS and SSS, it can compute the <span class="key-term">Physical Cell Identity (PCI)</span>:</p>
+
+    <blockquote>
+      <p>N<sub>ID</sub><sup>cell</sup> = 3 × N<sub>ID</sub><sup>(1)</sup> + N<sub>ID</sub><sup>(2)</sup></p>
+    </blockquote>
+
+    <p>This yields <strong>1,008 unique PCIs</strong> (3 × 336 = 1,008), as defined in 3GPP TS 38.211 (2023). The two-stage design is deliberate: rather than correlating against all 1,008 sequences blindly, the UE first detects one of three PSS options, then searches 336 SSS candidates conditioned on the known PSS result. This transforms a 1,008-hypothesis test into a 3-hypothesis test followed by a 336-hypothesis test — a dramatic reduction in computational complexity (Multiple authors, 2019).</p>
+
+    <h3>Symbols 1, 2, and 3: The PBCH and Its Demodulation Reference Signal</h3>
+
+    <p>The <span class="key-term">Physical Broadcast Channel (PBCH)</span> fills the remaining resource elements across symbols 1, 2, and 3, wrapping around the SSS in symbol 2. The PBCH carries the <span class="key-term">Master Information Block (MIB)</span> — a small but vital message we'll decode in Chapter 5. But the PBCH also contains an unsung hero: the <span class="key-term">PBCH Demodulation Reference Signal (DMRS)</span>.</p>
+
+    <p>The PBCH DMRS serves as a known reference pattern that helps the UE estimate the radio channel and coherently demodulate the PBCH. But it also encodes additional timing information. The DMRS sequence is initialized with a value derived from the PCI and a portion of the <span class="key-term">SSB index</span> (denoted i<sub>SSB</sub>). By detecting which DMRS sequence was transmitted, the UE determines the SSB's index within the burst set and resolves the <span class="key-term">half-frame timing</span> — whether this SSB arrived in the first or second 5 ms half-frame (Multiple authors, 2024). Lin et al. (2018) showed that joint channel estimation using both the SS and DMRS enables PBCH detection probabilities of approximately 90% even at SNR values of −3 to −5 dB, which is remarkably deep into the noise floor.</p>
+
+    <div class="callout">
+      <div class="callout-label">Think About It</div>
+      <p>The PCI formula N<sub>ID</sub><sup>cell</sup> = 3 × N<sub>ID</sub><sup>(1)</sup> + N<sub>ID</sub><sup>(2)</sup> means that every PCI uniquely determines both N<sub>ID</sub><sup>(1)</sup> and N<sub>ID</sub><sup>(2)</sup>. If a cell has PCI = 274, what are its N<sub>ID</sub><sup>(1)</sup> and N<sub>ID</sub><sup>(2)</sup> values? (Hint: divide 274 by 3.) Why might this matter when two cells from different operators happen to share the same N<sub>ID</sub><sup>(2)</sup>?</p>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>Taming the Frequency Search: The GSCN Raster</h2>
+
+    <p>Even with a perfectly designed SSB, the UE still faces a frequency search problem. The SSB could be located anywhere within the carrier bandwidth — and the UE doesn't even know which carrier frequency the operator is using. Scanning every possible frequency in fine steps would take an unacceptable amount of time.</p>
+
+    <p>The solution is the <span class="key-term">Global Synchronization Channel Number (GSCN)</span> raster. Rather than allowing the SSB to sit at any arbitrary frequency, 3GPP TS 38.211 defines a coarse frequency grid — the <span class="key-term">synchronization raster</span> — where SSBs are permitted to be placed. Each point on this grid is identified by a GSCN (Dahlman et al., 2021).</p>
+
+    <p>The synchronization raster is much coarser than the channel raster used for general carrier placement. Below 3 GHz, GSCN entries are spaced 1.2 MHz apart. Between 3 and 24.25 GHz, the spacing is 1.44 MHz. Above 24.25 GHz, it widens to 17.28 MHz. This means the UE only needs to check a manageable number of frequency positions. For a given band, there might be only a few dozen GSCN candidates to try — transforming the needle-in-a-haystack into a systematic, finite search through a short list.</p>
+
+    <p>Each frequency band defined by 3GPP has an associated range of valid GSCNs. When the UE powers on, it steps through these GSCN positions one by one, dwelling at each long enough to attempt PSS correlation. If no PSS is detected, it moves to the next GSCN. This methodical scan is why your phone takes a few seconds to find a network in a new country — it's walking through the GSCN list for each candidate band.</p>
+
+    <hr class="section-divider">
+
+    <h2>Beam Sweeping: SSBs in the Spatial Domain</h2>
+
+    <p>So far, we've discussed the SSB as if the cell transmits it omnidirectionally. In sub-6 GHz (<span class="key-term">FR1</span>) deployments with moderate beamforming, that's approximately true. But at millimeter-wave frequencies (<span class="key-term">FR2</span>), the physics of propagation demands a fundamentally different approach.</p>
+
+    <p>At 28 GHz, free-space path loss is roughly 20 dB higher than at 2 GHz. To compensate, mmWave base stations use large antenna arrays to focus energy into narrow <span class="key-term">beams</span>. But a narrow beam pointing north doesn't help a UE standing to the south. The solution is <span class="key-term">beam sweeping</span>: the gNB transmits multiple SSBs within each <span class="key-term">SS burst set</span>, each SSB beamed in a different spatial direction (Giordani et al., 2019).</p>
+
+    <p>The maximum number of SSBs within a single burst set — denoted <span class="key-term">L<sub>max</sub></span> — depends on the frequency range:</p>
+
+    <ul>
+      <li><strong>Below 3 GHz (FR1, low):</strong> L<sub>max</sub> = 4</li>
+      <li><strong>3–6 GHz (FR1, high):</strong> L<sub>max</sub> = 8</li>
+      <li><strong>Above 6 GHz (FR2):</strong> L<sub>max</sub> = 64</li>
+    </ul>
+
+    <p>Each SSB in the burst set is transmitted on a different beam, sweeping the cell's coverage area like a radar dish scanning the horizon. A UE anywhere within the cell will eventually be illuminated by at least one SSB beam. The UE measures the received power (<span class="key-term">SSB-RSRP</span>) and quality (<span class="key-term">SSB-RSRQ</span>) of each SSB it can detect, and reports the strongest SSB index back to the network — effectively telling the gNB "I hear you best on beam number 5" (Giordani et al., 2019).</p>
+
+    <p>The SS burst set repeats with a configurable <span class="key-term">periodicity</span>: 5, 10, 20, 40, 80, or 160 ms. The default is 20 ms. This periodicity represents a fundamental engineering tradeoff. A shorter periodicity (5 ms) means the UE finds the cell faster, but consumes more of the cell's air-interface resources for synchronization signals. A longer periodicity (160 ms) conserves resources but forces the UE to wait longer before it can complete cell search. In FR2, where 64 SSBs must be transmitted each burst set, the overhead is already significant, making longer periodicities more attractive in practice (Multiple authors, 2024).</p>
+
+    <div class="callout">
+      <div class="callout-label">Think About It</div>
+      <p>Consider an FR2 cell at 28 GHz with L<sub>max</sub> = 64 and an SSB periodicity of 20 ms. Each SSB occupies 4 OFDM symbols × 20 RBs. How does this overhead compare to an FR1 cell at 2 GHz with L<sub>max</sub> = 4 and the same periodicity? What does this imply about the feasibility of very short SSB periodicities at mmWave?</p>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>The Complete Cell Search Procedure</h2>
+
+    <p>Now let's assemble the full cell search procedure — the sequence of steps your phone executes in those few seconds after you disable airplane mode. Omri et al. (2019) and Tuninato et al. (2023) describe this procedure in detail:</p>
+
+    <h3>Step 1: Frequency Scan via GSCN Raster</h3>
+    <p>The UE selects a candidate frequency band and steps through the associated GSCN positions. At each position, it collects a short window of samples and attempts PSS detection. If GSCN positions in the current band yield no result, the UE moves to the next band.</p>
+
+    <h3>Step 2: PSS Detection — Timing and N<sub>ID</sub><sup>(2)</sup></h3>
+    <p>At each candidate frequency, the UE correlates the received samples against all three PSS sequences. Correlation is computationally efficient because the M-sequences have a length of only 127 samples. The correlator output shows a sharp peak at the symbol timing offset corresponding to the actual SSB location. The UE identifies which of the three sequences produced the strongest peak, yielding N<sub>ID</sub><sup>(2)</sup> ∈ {0, 1, 2} and coarse symbol timing.</p>
+
+    <h3>Step 3: SSS Detection — N<sub>ID</sub><sup>(1)</sup> and PCI</h3>
+    <p>Using the timing from PSS detection, the UE knows exactly where the SSS symbol sits (two symbols after the PSS). It correlates the received SSS against the 336 candidate Gold sequences for the detected N<sub>ID</sub><sup>(2)</sup>. The winning sequence reveals N<sub>ID</sub><sup>(1)</sup>, and the full PCI is computed. At this stage, the UE also obtains a more refined <span class="key-term">frequency offset estimate</span> by comparing the PSS and SSS phase.</p>
+
+    <h3>Step 4: PBCH DMRS Detection — SSB Index and Half-Frame Timing</h3>
+    <p>The DMRS sequence embedded in the PBCH symbols depends on the PCI and the SSB index. The UE correlates against candidate DMRS sequences to determine the SSB index within the burst set and the half-frame boundary. This gives the UE <span class="key-term">frame-level timing</span> — it now knows where it sits within the 10 ms radio frame structure.</p>
+
+    <h3>Step 5: PBCH Decoding — The MIB</h3>
+    <p>Finally, the UE demodulates and decodes the PBCH payload to extract the MIB, which contains the system frame number, subcarrier spacing for the next stage of system information, and a pointer to where further configuration data can be found. We'll cover MIB decoding thoroughly in Chapter 5.</p>
+
+    <h3>Step 6: Cell Ranking and Selection</h3>
+    <p>If the UE detects multiple cells (multiple PCIs at different GSCN positions or different SSB beams), it ranks them by <span class="key-term">SSB-RSRP</span> (Reference Signal Received Power) and <span class="key-term">SSB-RSRQ</span> (Reference Signal Received Quality). It selects the strongest suitable cell — accounting for operator restrictions on its SIM — and proceeds to read full system information. These measurements will also become the foundation of the mobility procedures covered in Chapter 12.</p>
+
+    <div class="widget-container" id="widget-correlator">
+      <h3 style="color: var(--accent-light); margin-top: 0;">Interactive: Cell Search Signal Correlator</h3>
+      <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">Simulate PSS/SSS detection. Adjust SNR, then step through the correlation process to discover the Physical Cell ID.</p>
+      <div id="correlator-content">
+        <div style="margin-bottom: 1rem;">
+          <label for="snr-slider">SNR: <span id="snr-value">10</span> dB</label>
+          <input type="range" id="snr-slider" min="-6" max="20" value="10" step="1">
+        </div>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem;">
+          <button id="btn-reset-corr">Reset</button>
+          <button id="btn-pss-corr">Correlate with PSS</button>
+          <button id="btn-sss-corr" disabled>Correlate with SSS</button>
+          <button id="btn-challenge">Cell Edge Challenge</button>
+        </div>
+        <canvas id="canvas-corr" width="760" height="420" style="width:100%; border-radius: 8px; background: var(--elevated);"></canvas>
+        <div id="corr-status" style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.75rem; min-height: 2.5em;"></div>
+      </div>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>SSB in the Resource Grid: Connecting Back to Chapter 2</h2>
+
+    <p>Let's ground the SSB in the resource grid framework we developed in Chapter 2. Each SSB is a 4-symbol × 240-subcarrier rectangle. With a 15 kHz subcarrier spacing (common in FR1 below 3 GHz), those 240 subcarriers span 3.6 MHz in frequency, and the four symbols span roughly 286 μs in time. At 120 kHz subcarrier spacing (typical in FR2), the same 240 subcarriers span 28.8 MHz, and the four symbols last about 35.7 μs.</p>
+
+    <p>The SSB's position within the wider carrier bandwidth is set by the GSCN (in frequency) and defined candidate symbol positions (in time). In FR1, the SSB candidate positions are confined to the first half of each 5 ms half-frame. In FR2, the 64 candidate positions are spread across the half-frame with specific symbol indices defined in 3GPP TS 38.213. The network signals the <em>actually transmitted</em> SSB positions through higher-layer configuration — but during initial cell search, the UE must blindly search all candidate positions.</p>
+
+    <p>This mapping is how the SS burst set implements beam sweeping: SSB index 0 is transmitted at the first candidate symbol position on beam direction 0, SSB index 1 at the next candidate position on beam direction 1, and so on. The result is a time-multiplexed spatial scan, each SSB painting a different sector of the cell in rapid succession.</p>
+
+    <div class="widget-container" id="widget-beam">
+      <h3 style="color: var(--accent-light); margin-top: 0;">Interactive: SSB Beam Sweep Visualizer</h3>
+      <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">Watch how SSB beams sweep across the cell. Drag the UE to see which beam covers it. Compare FR1 vs FR2 overhead.</p>
+      <div id="beam-content">
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; align-items: flex-end;">
+          <div>
+            <label for="fr-select">Frequency Range</label>
+            <select id="fr-select">
+              <option value="fr1">FR1 (L_max = 8)</option>
+              <option value="fr2">FR2 (L_max = 64)</option>
+            </select>
+          </div>
+          <div style="flex:1; min-width: 180px;">
+            <label for="period-slider">SSB Periodicity: <span id="period-value">20</span> ms</label>
+            <input type="range" id="period-slider" min="0" max="5" value="2" step="1">
+          </div>
+          <button id="btn-play-beam">Play Sweep</button>
+          <button id="btn-reset-beam">Reset</button>
+        </div>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
+          <div id="beam-info-box" style="color: var(--text-secondary); font-size: 0.85rem; flex: 1; min-width: 200px;">
+            <div>Active SSB Index: <span id="active-ssb" style="color: var(--accent-light); font-weight: 600;">—</span></div>
+            <div>UE detected beam: <span id="ue-beam" style="color: var(--success); font-weight: 600;">—</span></div>
+            <div>SSB-RSRP: <span id="ue-rsrp" style="color: var(--warm); font-weight: 600;">—</span></div>
+            <div>SSB overhead: <span id="ssb-overhead" style="color: var(--accent-light); font-weight: 600;">—</span></div>
+          </div>
+        </div>
+        <canvas id="canvas-beam" width="760" height="420" style="width:100%; border-radius: 8px; background: var(--elevated); cursor: grab;"></canvas>
+        <p style="color: var(--text-muted); font-size: 0.8rem; margin-top: 0.5rem;">Click and drag the purple UE icon to reposition it. Watch as different beams illuminate different coverage areas.</p>
+      </div>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>Why This Matters: Performance at the Cell Edge</h2>
+
+    <p>The elegance of the SSB design is best appreciated at the cell edge, where the signal is weakest. At an SNR of −6 dB, the received SSB is buried beneath the noise floor — you literally cannot see it in the raw signal. Yet the PSS correlation still produces a detectable peak, because the M-sequence's autocorrelation concentrates the signal energy into a single sample while spreading the noise across all samples. This is the fundamental principle of <span class="key-term">processing gain</span>: the 127-length PSS sequence provides approximately 21 dB of processing gain (10 × log₁₀(127) ≈ 21 dB), pulling the correlation peak above the noise.</p>
+
+    <p>However, performance degrades gracefully rather than catastrophically. At low SNR, the correlation peaks become broader and noisier. False peaks appear. The UE may need to accumulate multiple SSB occasions (across several burst set periodicities) to achieve reliable detection. This is why cell search at the cell edge takes noticeably longer — your phone might need 100–200 ms of dwell time per GSCN candidate, compared to just a few milliseconds in strong signal conditions (Tuninato et al., 2023).</p>
+
+    <p>The SSS detection stage is somewhat more vulnerable to noise than PSS, because Gold sequences have slightly inferior correlation properties compared to M-sequences. At very low SNR, the UE might correctly detect the PSS (narrowing to one of three N<sub>ID</sub><sup>(2)</sup> groups) but fail to unambiguously identify the SSS. In such cases, it retries, coherently combining energy from multiple SSB transmissions. The PBCH is the most fragile link in the chain, but as Lin et al. (2018) demonstrated, joint channel estimation from the DMRS and synchronization signals enables PBCH decoding down to approximately −5 dB SNR — sufficient for the vast majority of deployment scenarios.</p>
+
+    <div class="callout">
+      <div class="callout-label">Think About It</div>
+      <p>The PSS provides ~21 dB of processing gain from its length-127 sequence. If you could use a longer sequence (say, length 1023), you'd get ~30 dB of processing gain. Why do you think the 3GPP designers chose the shorter sequence? Consider the tradeoff between detection performance and both frequency offset robustness and computational complexity at the UE.</p>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>From Detection to Connection: Setting the Stage</h2>
+
+    <p>By the end of cell search, the UE has achieved something remarkable. Starting from absolute ignorance, it has determined:</p>
+
+    <ul>
+      <li>The <strong>frequency</strong> of the cell's SSB (via GSCN scanning)</li>
+      <li>The <strong>symbol timing</strong> and <strong>frequency offset correction</strong> (via PSS correlation)</li>
+      <li>The <strong>Physical Cell Identity</strong> — one of 1,008 possibilities (via PSS + SSS)</li>
+      <li>The <strong>SSB index</strong> and <strong>frame timing</strong> (via PBCH DMRS)</li>
+      <li>The <strong>Master Information Block</strong> content (via PBCH decoding)</li>
+      <li>The <strong>best beam direction</strong> for this cell (via SSB-RSRP comparison across beam indices)</li>
+    </ul>
+
+    <p>This is an extraordinary amount of information, extracted from a signal that the UE didn't even know existed a few seconds earlier. And it all flows from the SSB — four OFDM symbols, twenty resource blocks, broadcast on a predictable schedule at a predictable set of frequencies.</p>
+
+    <p>The SSB is not just the starting point of the connection journey; it remains central throughout the phone's active life. Every mobility measurement in idle mode (Chapter 12) is based on SSB-RSRP. Every beam management procedure (Chapter 11) references SSB indices. The SSB is the heartbeat of the 5G NR cell — the one signal that never stops, the one structure that every UE, in every state, can always find and interpret.</p>
+
+    <div class="takeaways">
+      <h2>Key Takeaways</h2>
+      <ul>
+        <li>The SSB is a compact 4-symbol × 240-subcarrier structure containing the PSS, SSS, PBCH, and PBCH DMRS — everything a UE needs for initial synchronization.</li>
+        <li>The PSS (3 M-sequences) provides symbol timing and N<sub>ID</sub><sup>(2)</sup>; the SSS (336 Gold sequences) provides N<sub>ID</sub><sup>(1)</sup>; together they yield the full PCI from 1,008 possibilities via N<sub>ID</sub><sup>cell</sup> = 3 × N<sub>ID</sub><sup>(1)</sup> + N<sub>ID</sub><sup>(2)</sup>.</li>
+        <li>The GSCN synchronization raster restricts SSB frequency positions to a coarse grid, making the frequency search tractable.</li>
+        <li>Multiple SSBs form an SS burst set that sweeps different beam directions: L<sub>max</sub> = 4 or 8 in FR1, 64 in FR2, with periodicity from 5 to 160 ms.</li>
+        <li>SSB beam sweeping is the critical first step of beam management — the UE identifies the best beam by comparing SSB-RSRP across SSB indices.</li>
+        <li>The PBCH DMRS resolves the SSB index and half-frame timing, and joint channel estimation enables PBCH decoding down to approximately −5 dB SNR.</li>
+        <li>Cell search performance degrades gracefully at low SNR: the UE accumulates more SSB observations but can still detect cells deep into the noise floor.</li>
+      </ul>
+    </div>
+
+    <div class="looking-ahead">
+      <h3>Looking Ahead</h3>
+      <p>The SSB has given us the Master Information Block — but the MIB is only the first breadcrumb on a much longer trail. In Chapter 5, we'll decode the MIB and follow its pointers to the System Information Block Type 1 (SIB1), discovering how the UE learns everything it needs about the cell's configuration: random access parameters, paging configuration, scheduling rules, and the first hints of how to actually <em>talk</em> to the network. The SSB found the cell; SIB1 will tell us its rules of engagement.</p>
+    </div>
+
+    <div class="references">
+      <h2>References</h2>
+      <p>3rd Generation Partnership Project. (2023). <em>3GPP TS 38.211: NR; Physical channels and modulation (Release 17)</em>. <a href="https://www.3gpp.org/ftp/Specs/archive/38_series/38.211/">https://www.3gpp.org/ftp/Specs/archive/38_series/38.211/</a></p>
+      <p>Dahlman, E., Parkvall, S., & Sköld, J. (2021). <em>5G NR: The next generation wireless access technology</em> (2nd ed.). Academic Press. <a href="https://www.elsevier.com/books/5g-nr-the-next-generation-wireless-access-technology/dahlman/978-0-12-822320-8">https://www.elsevier.com/books/5g-nr-the-next-generation-wireless-access-technology/dahlman/978-0-12-822320-8</a></p>
+      <p>Giordani, M., Polese, M., Roy, A., Castor, D., & Zorzi, M. (2019). A tutorial on beam management for 3GPP NR at mmWave frequencies. <em>IEEE Communications Surveys & Tutorials, 21</em>(1), 173–196. <a href="https://doi.org/10.1109/COMST.2018.2869411">https://doi.org/10.1109/COMST.2018.2869411</a></p>
+      <p>Lin, Z., Li, J., Zheng, Y., Irukulapati, N. V., Wang, H., & Sahlin, H. (2018). SS/PBCH block design in 5G New Radio (NR). In <em>2018 IEEE Globecom Workshops (GC Wkshps)</em> (pp. 1–6). IEEE. <a href="https://doi.org/10.1109/GLOCOMW.2018.8644466">https://doi.org/10.1109/GLOCOMW.2018.8644466</a></p>
+      <p>Multiple authors. (2019). Cell search and synchronization in 5G NR. <em>ITM Web of Conferences, 30</em>, 04007. <a href="https://doi.org/10.1051/itmconf/20193004007">https://doi.org/10.1051/itmconf/20193004007</a></p>
+      <p>Multiple authors. (2024). Demystifying 5G NR downlink synchronization for tactical networks. <em>arXiv preprint</em>. <a href="https://doi.org/10.48550/arXiv.2405.12704">https://doi.org/10.48550/arXiv.2405.12704</a></p>
+      <p>Omri, A., Shaqfeh, M., Ali, A., & Alnuweiri, H. (2019). Synchronization procedure in 5G NR systems. <em>IEEE Access, 7</em>, 41286–41295. <a href="https://doi.org/10.1109/ACCESS.2019.2907970">https://doi.org/10.1109/ACCESS.2019.2907970</a></p>
+      <p>Tuninato, R., et al. (2023). A comprehensive study on the synchronization procedure in 5G NR with 3GPP-compliant link-level simulator. <em>EURASIP Journal on Wireless Communications and Networking, 2023</em>, 95. <a href="https://doi.org/10.1186/s13638-023-02317-5">https://doi.org/10.1186/s13638-023-02317-5</a></p>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById('progress-bar').style.width = pct + '%';
+    });
+  </script>
+
+  <script>
+  (function() {
+    try {
+      const container = document.getElementById('widget-correlator');
+      const canvas = document.getElementById('canvas-corr');
+      const ctx = canvas.getContext('2d');
+      const snrSlider = document.getElementById('snr-slider');
+      const snrValue = document.getElementById('snr-value');
+      const btnReset = document.getElementById('btn-reset-corr');
+      const btnPSS = document.getElementById('btn-pss-corr');
+      const btnSSS = document.getElementById('btn-sss-corr');
+      const btnChallenge = document.getElementById('btn-challenge');
+      const statusEl = document.getElementById('corr-status');
+
+      const W = canvas.width;
+      const H = canvas.height;
+      let state = 'idle'; // idle, pss, sss_wait, sss, challenge_pss, challenge_sss, challenge_reveal
+      let snr = 10;
+      let trueNID2 = Math.floor(Math.random() * 3);
+      let trueNID1 = Math.floor(Math.random() * 336);
+      let truePCI = 3 * trueNID1 + trueNID2;
+      let challengeMode = false;
+      let challengeGuess = -1;
+      let challengeRevealed = false;
+      let pssClickable = [];
+      let sssClickable = [];
+      let detectionStartTime = 0;
+      let pssDetectTime = 0;
+      let noiseData = [];
+
+      function generateNoise(len) {
+        const arr = [];
+        for (let i = 0; i < len; i++) arr.push((Math.random() - 0.5) * 2);
+        return arr;
+      }
+
+      function randomize() {
+        trueNID2 = Math.floor(Math.random() * 3);
+        trueNID1 = Math.floor(Math.random() * 336);
+        truePCI = 3 * trueNID1 + trueNID2;
+        noiseData = generateNoise(W);
+      }
+
+      randomize();
+
+      snrSlider.addEventListener('input', function() {
+        snr = parseInt(this.value);
+        snrValue.textContent = snr;
+        if (state !== 'idle') {
+          reset();
+        }
+      });
+
+      function reset() {
+        state = 'idle';
+        challengeMode = false;
+        challengeGuess = -1;
+        challengeRevealed = false;
+        pssClickable = [];
+        sssClickable = [];
+        btnPSS.disabled = false;
+        btnSSS.disabled = true;
+        randomize();
+        drawIdle();
+        statusEl.innerHTML = 'Click <strong>Correlate with PSS</strong> to begin cell search, or try <strong>Cell Edge Challenge</strong>.';
+      }
+
+      btnReset.addEventListener('click', reset);
+
+      function noiseFactor() {
+        const linear = Math.pow(10, -snr / 20);
+        return Math.min(linear * 3, 4);
+      }
+
+      function drawIdle() {
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--elevated').trim();
+        ctx.fillRect(0, 0, W, H);
+        // Draw noisy received signal
+        drawLabel(W / 2, 16, 'Received Signal (Time Domain)', 'var(--text-secondary)');
+        const nf = noiseFactor();
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = 0; x < W; x++) {
+          const y = H / 2 + noiseData[x % noiseData.length] * (H * 0.35) * Math.min(nf, 1.5);
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        // Draw text
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '14px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('No visible structure — the SSB is hidden in noise', W / 2, H - 20);
+      }
+
+      function drawLabel(x, y, text, color) {
+        ctx.fillStyle = color || '#94a3b8';
+        ctx.font = '13px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(text, x, y);
+      }
+
+      function drawPSSCorrelation(highlight) {
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--elevated').trim();
+        ctx.fillRect(0, 0, W, H);
+
+        const nf = noiseFactor();
+        const panelH = H / 2 - 20;
+
+        // Top: noisy signal
+        drawLabel(W / 2, 16, 'Received Signal (Time Domain)', '#94a3b8');
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = 0; x < W; x++) {
+          const y = 30 + panelH / 2 + noiseData[x % noiseData.length] * panelH * 0.4 * Math.min(nf, 1.5);
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Bottom: PSS correlation output
+        const baseY = H / 2 + 20;
+        drawLabel(W / 2, baseY - 4, 'PSS Correlation Output — 3 candidate N_ID(2) values', '#94a3b8');
+
+        // Draw baseline
+        ctx.strokeStyle = '#4a4a6a';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(20, baseY + panelH - 30);
+        ctx.lineTo(W - 20, baseY + panelH - 30);
+        ctx.stroke();
+
+        pssClickable = [];
+        const peakPositions = [W * 0.25, W * 0.5, W * 0.75];
+        const labels = ['N_ID(2)=0', 'N_ID(2)=1', 'N_ID(2)=2'];
+        const baseLine = baseY + panelH - 30;
+
+        for (let i = 0; i < 3; i++) {
+          const px = peakPositions[i];
+          const isTrue = (i === trueNID2);
+          const peakHeight = isTrue ? panelH * 0.7 : panelH * (0.15 + Math.random() * 0.2);
+          const noiseH = nf * panelH * 0.18;
+
+          // Draw noise floor
+          ctx.strokeStyle = '#4a5568';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let dx = -80; dx <= 80; dx++) {
+            const nx = px + dx;
+            if (nx < 20 || nx > W - 20) continue;
+            const ny = baseLine - Math.abs(Math.random() * noiseH);
+            if (dx === -80) ctx.moveTo(nx, ny); else ctx.lineTo(nx, ny);
+          }
+          ctx.stroke();
+
+          // Draw peak
+          const finalHeight = peakHeight - (isTrue ? nf * panelH * 0.15 : 0) + (isTrue ? 0 : nf * panelH * 0.12);
+          const clampedHeight = Math.max(finalHeight, panelH * 0.08);
+          const peakTop = baseLine - clampedHeight;
+
+          const grad = ctx.createLinearGradient(px, peakTop, px, baseLine);
+          if (isTrue) {
+            if (highlight === i) {
+              grad.addColorStop(0, '#22c55e');
+              grad.addColorStop(1, '#22c55e20');
+            } else {
+              grad.addColorStop(0, '#8b5cf6');
+              grad.addColorStop(1, '#8b5cf620');
+            }
+          } else {
+            grad.addColorStop(0, '#64748b');
+            grad.addColorStop(1, '#64748b20');
+          }
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(px - 15, baseLine);
+          ctx.quadraticCurveTo(px - 5, peakTop, px, peakTop);
+          ctx.quadraticCurveTo(px + 5, peakTop, px + 15, baseLine);
+          ctx.closePath();
+          ctx.fill();
+
+          // Add false peaks at low SNR
+          if (nf > 0.8) {
+            const fpCount = Math.floor(nf * 2);
+            for (let f = 0; f < fpCount; f++) {
+              const fpx = px + (Math.random() - 0.5) * 120;
+              const fph = Math.random() * nf * panelH * 0.25;
+              ctx.fillStyle = '#64748b40';
+              ctx.beginPath();
+              ctx.moveTo(fpx - 6, baseLine);
+              ctx.quadraticCurveTo(fpx, baseLine - fph, fpx + 6, baseLine);
+              ctx.closePath();
+              ctx.fill();
+            }
+          }
+
+          // Label
+          ctx.fillStyle = highlight === i ? '#22c55e' : '#94a3b8';
+          ctx.font = '12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(labels[i], px, baseLine + 18);
+
+          pssClickable.push({ x: px - 30, y: peakTop - 10, w: 60, h: baseLine - peakTop + 10, idx: i });
+        }
+
+        if (state === 'pss' || state === 'challenge_pss') {
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Click the strongest peak to select N_ID(2)', W / 2, H - 8);
+        }
+      }
+
+      function drawSSSCorrelation() {
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--elevated').trim();
+        ctx.fillRect(0, 0, W, H);
+
+        const nf = noiseFactor();
+        const panelH = H - 50;
+
+        drawLabel(W / 2, 16, `SSS Correlation Output — 336 candidates for N_ID(2)=${trueNID2}`, '#94a3b8');
+
+        const baseLine = panelH;
+        const barW = Math.max((W - 40) / 336, 1.5);
+
+        ctx.strokeStyle = '#4a4a6a';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(20, baseLine);
+        ctx.lineTo(W - 20, baseLine);
+        ctx.stroke();
+
+        sssClickable = [];
+        const trueX = 20 + trueNID1 * barW;
+
+        for (let i = 0; i < 336; i++) {
+          const x = 20 + i * barW;
+          const isTrue = (i === trueNID1);
+          let peakH;
+          if (isTrue) {
+            peakH = panelH * (0.75 - nf * 0.12);
+          } else {
+            peakH = panelH * (0.05 + Math.random() * 0.1 + nf * 0.08 * Math.random());
+          }
+          peakH = Math.max(peakH, 3);
+
+          ctx.fillStyle = isTrue ? (challengeRevealed || !challengeMode ? '#22c55e' : '#8b5cf6') : '#4a5568';
+          ctx.fillRect(x, baseLine - peakH, Math.max(barW - 0.5, 1), peakH);
+
+          if (isTrue) {
+            sssClickable.push({ x: x - 5, y: baseLine - peakH, w: Math.max(barW, 10) + 10, h: peakH, idx: i });
+          }
+        }
+
+        // PCI label
+        if (!challengeMode || challengeRevealed) {
+          ctx.fillStyle = '#22c55e';
+          ctx.font = 'bold 13px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          const labelX = Math.min(Math.max(trueX, 60), W - 60);
+          ctx.fillText(`N_ID(1)=${trueNID1}`, labelX, baseLine - panelH * 0.75 - 15);
+          ctx.fillText(`PCI = 3×${trueNID1} + ${trueNID2} = ${truePCI}`, W / 2, H - 8);
+        } else {
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Can you identify the strongest peak? Click it!', W / 2, H - 8);
+        }
+      }
+
+      canvas.addEventListener('click', function(e) {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = W / rect.width;
+        const scaleY = H / rect.height;
+        const mx = (e.clientX - rect.left) * scaleX;
+        const my = (e.clientY - rect.top) * scaleY;
+
+        if (state === 'pss' || state === 'challenge_pss') {
+          for (const p of pssClickable) {
+            if (mx >= p.x && mx <= p.x + p.w && my >= p.y && my <= p.y + p.h) {
+              if (p.idx === trueNID2) {
+                pssDetectTime = Date.now() - detectionStartTime;
+                drawPSSCorrelation(p.idx);
+                btnSSS.disabled = false;
+                state = challengeMode ? 'challenge_sss' : 'sss_wait';
+                statusEl.innerHTML = `✓ Correct! N<sub>ID</sub><sup>(2)</sup> = ${trueNID2} detected in ${pssDetectTime} ms. Click <strong>Correlate with SSS</strong> to continue.`;
+              } else {
+                statusEl.innerHTML = `✗ That peak (N<sub>ID</sub><sup>(2)</sup>=${p.idx}) is a weaker candidate. Try the tallest peak!`;
+              }
+              break;
+            }
+          }
+        } else if (state === 'challenge_sss' && !challengeRevealed) {
+          // Check if click is near the true peak
+          for (const s of sssClickable) {
+            if (mx >= s.x && mx <= s.x + s.w && my >= s.y && my <= s.y + s.h) {
+              challengeRevealed = true;
+              const totalTime = Date.now() - detectionStartTime;
+              drawSSSCorrelation();
+              statusEl.innerHTML = `🎯 Correct! PCI = ${truePCI}. Total detection time: ${totalTime} ms. At SNR = ${snr} dB, ` +
+                (snr < 0 ? 'this is a very challenging cell-edge scenario!' : snr < 6 ? 'this represents moderate signal conditions.' : 'this is a strong signal — easy pickings!');
+              return;
+            }
+          }
+          statusEl.innerHTML = 'Not quite — look for the tallest bar in the correlation output. Try again!';
+        }
+      });
+
+      btnPSS.addEventListener('click', function() {
+        detectionStartTime = Date.now();
+        state = 'pss';
+        challengeMode = false;
+        btnPSS.disabled = true;
+        drawPSSCorrelation(-1);
+        statusEl.innerHTML = 'PSS correlation complete. Three peaks found — each corresponds to a candidate N<sub>ID</sub><sup>(2)</sup>. <strong>Click the strongest peak</strong> to select it.';
+      });
+
+      btnSSS.addEventListener('click', function() {
+        state = challengeMode ? 'challenge_sss' : 'sss';
+        btnSSS.disabled = true;
+        drawSSSCorrelation();
+        if (!challengeMode) {
+          const totalTime = Date.now() - detectionStartTime;
+          statusEl.innerHTML = `SSS correlation complete. PCI = <strong>${truePCI}</strong> (N<sub>ID</sub><sup>(1)</sup>=${trueNID1}, N<sub>ID</sub><sup>(2)</sup>=${trueNID2}). Total detection time: <strong>${totalTime} ms</strong>.`;
+        } else {
+          statusEl.innerHTML = 'Challenge mode! 336 SSS correlation outputs shown. Can you find the correct cell? <strong>Click the tallest peak</strong>.';
+        }
+      });
+
+      btnChallenge.addEventListener('click', function() {
+        snr = -4;
+        snrSlider.value = -4;
+        snrValue.textContent = '-4';
+        randomize();
+        challengeMode = true;
+        challengeRevealed = false;
+        detectionStartTime = Date.now();
+        state = 'challenge_pss';
+        btnPSS.disabled = true;
+        btnSSS.disabled = true;
+        drawPSSCorrelation(-1);
+        statusEl.innerHTML = '📡 <strong>Cell Edge Challenge!</strong> SNR = −4 dB. The signal is buried in noise. Can you identify the correct N<sub>ID</sub><sup>(2)</sup>? Click the strongest PSS peak.';
+      });
+
+      // Initial draw
+      drawIdle();
+      statusEl.innerHTML = 'Click <strong>Correlate with PSS</strong> to begin cell search, or try <strong>Cell Edge Challenge</strong>.';
+
+    } catch(e) {
+      document.getElementById('widget-correlator').innerHTML = '<p style="color: var(--text-secondary); padding: 1rem;">Interactive widget could not load. The PSS/SSS correlator demonstrates how the UE detects cell identity by correlating received signals against known sequences — first 3 PSS candidates to find N_ID(2), then 336 SSS candidates to find N_ID(1), yielding the full PCI.</p>';
+    }
+  })();
+  </script>
+
+  <script>
+  (function() {
+    try {
+      const container = document.getElementById('widget-beam');
+      const canvas = document.getElementById('canvas-beam');
+      const ctx = canvas.getContext('2d');
+      const frSelect = document.getElementById('fr-select');
+      const periodSlider = document.getElementById('period-slider');
+      const periodValue = document.getElementById('period-value');
+      const btnPlay = document.getElementById('btn-play-beam');
+      const btnResetBeam = document.getElementById('btn-reset-beam');
+      const activeSSBEl = document.getElementById('active-ssb');
+      const ueBeamEl = document.getElementById('ue-beam');
+      const ueRsrpEl = document.getElementById('ue-rsrp');
+      const overheadEl = document.getElementById('ssb-overhead');
+
+      const W = canvas.width;
+      const H = canvas.height;
+      const cx = W / 2;
+      const cy = H / 2;
+      const cellRadius = Math.min(W, H) * 0.4;
+
+      const periodicities = [5, 10, 20, 40, 80, 160];
+
+      let fr = 'fr1';
+      let lmax = 8;
+      let periodicity = 20;
+      let ueX = cx + cellRadius * 0.6;
+      let ueY = cy - cellRadius * 0.3;
+      let activeBeam = -1;
+      let animating = false;
+      let animFrame = null;
+      let sweepIdx = 0;
+      let sweepTimer = null;
+      let bestBeam = -1;
+      let bestRSRP = -999;
+      let detectedBeams = {};
+      let dragging = false;
+
+      periodSlider.addEventListener('input', function() {
+        const idx = parseInt(this.value);
+        periodicity = periodicities[idx];
+        periodValue.textContent = periodicity;
+        updateOverhead();
+        if (!animating) draw();
+      });
+
+      frSelect.addEventListener('change', function() {
+        fr = this.value;
+        lmax = fr === 'fr1' ? 8 : 64;
+        stopSweep();
+        detectedBeams = {};
+        bestBeam = -1;
+        bestRSRP = -999;
+        ueBeamEl.textContent = '—';
+        ueRsrpEl.textContent = '—';
+        updateOverhead();
+        draw();
+      });
+
+      function updateOverhead() {
+        // Each SSB: 4 symbols × 20 RBs. In a 20ms period with 30kHz SCS:
+        // Total symbols per 20ms ≈ 560 (28 symbols per slot × 2 slots per ms × 10ms per half-frame × 2 ... simplified)
+        // For FR1 30kHz: 1 slot = 14 symbols, 1 subframe (1ms) = 2 slots = 28 symbols. 
+        // In periodicity ms: total symbols = 28 * periodicity (approx at 30kHz)
+        // SSB symbols = lmax * 4
+        // Frequency: assume 100MHz BW ≈ 273 RBs, SSB = 20 RBs
+        const scs = fr === 'fr1' ? 30 : 120;
+        const slotsPerMs = scs / 15;
+        const symbolsPerPeriod = 14 * slotsPerMs * periodicity;
+        const ssbSymbols = lmax * 4;
+        const bwRBs = fr === 'fr1' ? 273 : 66;
+        const ssbRBs = 20;
+        const overhead = (ssbSymbols / symbolsPerPeriod) * (ssbRBs / bwRBs) * 100;
+        overheadEl.textContent = overhead.toFixed(2) + '%';
+      }
+
+      function getBeamAngle(idx) {
+        return (idx / lmax) * Math.PI * 2 - Math.PI / 2;
+      }
+
+      function getBeamWidth() {
+        return (Math.PI * 2) / lmax;
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--elevated').trim();
+        ctx.fillRect(0, 0, W, H);
+
+        // Draw cell boundary
+        ctx.strokeStyle = '#4a4a6a';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, cellRadius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Draw beam lobes
+        const bw = getBeamWidth();
+        for (let i = 0; i < lmax; i++) {
+          const angle = getBeamAngle(i);
+          const isActive = (i === activeBeam);
+          const isDetected = detectedBeams[i] !== undefined;
+          const beamLen = cellRadius * (fr === 'fr1' ? 0.85 : 0.95);
+
+          ctx.globalAlpha = isActive ? 0.45 : (isDetected ? 0.15 : 0.05);
+          ctx.fillStyle = isActive ? '#8b5cf6' : (isDetected ? '#22c55e' : '#4a5568');
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, beamLen, angle - bw / 2, angle + bw / 2);
+          ctx.closePath();
+          ctx.fill();
+
+          // Beam edge lines
+          ctx.globalAlpha = isActive ? 0.6 : 0.15;
+          ctx.strokeStyle = isActive ? '#a78bfa' : '#4a5568';
+          ctx.lineWidth = isActive ? 1.5 : 0.5;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(angle - bw / 2) * beamLen, cy + Math.sin(angle - bw / 2) * beamLen);
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(angle + bw / 2) * beamLen, cy + Math.sin(angle + bw / 2) * beamLen);
+          ctx.stroke();
+
+          // Beam index label (only show subset for FR2 to avoid clutter)
+          if (lmax <= 16 || i % 8 === 0 || isActive) {
+            ctx.globalAlpha = isActive ? 1 : 0.5;
+            ctx.fillStyle = isActive ? '#a78bfa' : '#64748b';
+            ctx.font = (lmax > 16 ? '9' : '11') + 'px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            const labelR = beamLen + 14;
+            ctx.fillText(i, cx + Math.cos(angle) * labelR, cy + Math.sin(angle) * labelR + 4);
+          }
+        }
+        ctx.globalAlpha = 1;
+
+        // Draw gNB at center
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - 10);
+        ctx.lineTo(cx - 8, cy + 6);
+        ctx.lineTo(cx + 8, cy + 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#f59e0b';
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('gNB', cx, cy + 20);
+
+        // Draw UE
+        ctx.fillStyle = '#a78bfa';
+        ctx.beginPath();
+        ctx.arc(ueX, ueY, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 9px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('UE', ueX, ueY + 3);
+
+        // Draw line from gNB to UE
+        ctx.strokeStyle = '#8b5cf640';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(ueX, ueY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Title
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '12px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(fr === 'fr1' ? `FR1: ${lmax} beams, wide coverage per beam` : `FR2: ${lmax} narrow beams, high gain`, 10, 18);
+      }
+
+      function checkUEInBeam(beamIdx) {
+        const angle = getBeamAngle(beamIdx);
+        const bw = getBeamWidth();
+        const ueAngle = Math.atan2(ueY - cy, ueX - cx);
+        let diff = ueAngle - angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        const dist = Math.sqrt((ueX - cx) ** 2 + (ueY - cy) ** 2);
+        if (Math.abs(diff) < bw / 2 && dist < cellRadius) {
+          const centeredness = 1 - Math.abs(diff) / (bw / 2);
+          const distFactor = 1 - (dist / cellRadius) * 0.6;
+          const beamGain = fr === 'fr2' ? 12 : 5;
+          const rsrp = -60 - (dist / cellRadius) * 40 + centeredness * beamGain;
+          return Math.round(rsrp);
+        }
+        return null;
+      }
+
+      function stopSweep() {
+        animating = false;
+        if (sweepTimer) clearTimeout(sweepTimer);
+        sweepTimer = null;
+        activeBeam = -1;
+        btnPlay.textContent = 'Play Sweep';
+      }
+
+      function startSweep() {
+        animating = true;
+        sweepIdx = 0;
+        detectedBeams = {};
+        bestBeam = -1;
+        bestRSRP = -999;
+        ueBeamEl.textContent = '—';
+        ueRsrpEl.textContent = '—';
+        btnPlay.textContent = 'Stop';
+
+        function stepBeam() {
+          if (!animating) return;
+          activeBeam = sweepIdx;
+          activeSSBEl.textContent = sweepIdx;
+
+          const rsrp = checkUEInBeam(sweepIdx);
+          if (rsrp !== null) {
+            detectedBeams[sweepIdx] = rsrp;
+            if (rsrp > bestRSRP) {
+              bestRSRP = rsrp;
+              bestBeam = sweepIdx;
+              ueBeamEl.textContent = 'SSB #' + bestBeam;
+              ueRsrpEl.textContent = bestRSRP + ' dBm';
+            }
+          }
+
+          draw();
+          sweepIdx++;
+          if (sweepIdx >= lmax) {
+            sweepIdx = 0;
+            // Pause between sweeps proportional to periodicity
+            sweepTimer = setTimeout(stepBeam, Math.max(periodicity * 3, 150));
+          } else {
+            const delay = fr === 'fr2' ? 40 : 120;
+            sweepTimer = setTimeout(stepBeam, delay);
+          }
+        }
+        stepBeam();
+      }
+
+      btnPlay.addEventListener('click', function() {
+        if (animating) {
+          stopSweep();
+          draw();
+        } else {
+          startSweep();
+        }
+      });
+
+      btnResetBeam.addEventListener('click', function() {
+        stopSweep();
+        detectedBeams = {};
+        bestBeam = -1;
+        bestRSRP = -999;
+        activeSSBEl.textContent = '—';
+        ueBeamEl.textContent = '—';
+        ueRsrpEl.textContent = '—';
+        ueX = cx + cellRadius * 0.6;
+        ueY = cy - cellRadius * 0.3;
+        draw();
+      });
+
+      // Drag UE
+      canvas.addEventListener('mousedown', function(e) {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = W / rect.width;
+        const scaleY = H / rect.height;
+        const mx = (e.clientX - rect.left) * scaleX;
+        const my = (e.clientY - rect.top) * scaleY;
+        if (Math.sqrt((mx - ueX) ** 2 + (my - ueY) ** 2) < 20) {
+          dragging = true;
+          canvas.style.cursor = 'grabbing';
+        }
+      });
+
+      canvas.addEventListener('mousemove', function(e) {
+        if (!dragging) return;
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = W / rect.width;
+        const scaleY = H / rect.height;
+        ueX = (e.clientX - rect.left) * scaleX;
+        ueY = (e.clientY - rect.top) * scaleY;
+        // Recheck all detected beams
+        if (!animating) {
+          detectedBeams = {};
+          bestBeam = -1;
+          bestRSRP = -999;
+          for (let i = 0; i < lmax; i++) {
+            const r = checkUEInBeam(i);
+            if (r !== null) {
+              detectedBeams[i] = r;
+              if (r > bestRSRP) { bestRSRP = r; bestBeam = i; }
+            }
+          }
+          if (bestBeam >= 0) {
+            ueBeamEl.textContent = 'SSB #' + bestBeam;
+            ueRsrpEl.textContent = bestRSRP + ' dBm';
+          } else {
+            ueBeamEl.textContent = '—';
+            ueRsrpEl.textContent = '—';
+          }
+        }
+        draw();
+      });
+
+      canvas.addEventListener('mouseup', function() {
+        dragging = false;
+        canvas.style.cursor = 'grab';
+      });
+
+      canvas.addEventListener('mouseleave', function() {
+        dragging = false;
+        canvas.style.cursor = 'grab';
+      });
+
+      // Touch support
+      canvas.addEventListener('touchstart', function(e) {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = W / rect.width;
+        const scaleY = H / rect.height;
+        const t = e.touches[0];
+        const mx = (t.clientX - rect.left) * scaleX;
+        const my = (t.clientY - rect.top) * scaleY;
+        if (Math.sqrt((mx - ueX) ** 2 + (my - ueY) ** 2) < 30) {
+          dragging = true;
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      canvas.addEventListener('touchmove', function(e) {
+        if (!dragging) return;
+        e.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = W / rect.width;
+        const scaleY = H / rect.height;
+        const t = e.touches[0];
+        ueX = (t.clientX - rect.left) * scaleX;
+        ueY = (t.clientY - rect.top) * scaleY;
+        if (!animating) {
+          detectedBeams = {};
+          bestBeam = -1;
+          bestRSRP = -999;
+          for (let i = 0; i < lmax; i++) {
+            const r = checkUEInBeam(i);
+            if (r !== null) {
+              detectedBeams[i] = r;
+              if (r > bestRSRP) { bestRSRP = r; bestBeam = i; }
+            }
+          }
+          if (bestBeam >= 0) {
+            ueBeamEl.textContent = 'SSB #' + bestBeam;
+            ueRsrpEl.textContent = bestRSRP + ' dBm';
+          } else {
+            ueBeamEl.textContent = '—';
+            ueRsrpEl.textContent = '—';
+          }
+        }
+        draw();
+      }, { passive: false });
+
+      canvas.addEventListener('touchend', function() { dragging = false; });
+
+      updateOverhead();
+      draw();
+
+    } catch(e) {
+      document.getElementById('widget-beam').innerHTML = '<p style="color: var(--text-secondary); padding: 1rem;">Interactive widget could not load. The beam sweep visualizer demonstrates how a gNB transmits SSBs sequentially in different beam directions — 8 wide beams in FR1 or 64 narrow beams in FR2 — and how UE position determines which SSB index provides the strongest received signal.</p>';
+    }
+  })();
+  </script>
+</body>
+</html>

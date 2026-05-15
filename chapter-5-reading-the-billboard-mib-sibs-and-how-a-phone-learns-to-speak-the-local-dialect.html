@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reading the Billboard — MIB, SIBs, and How a Phone Learns to Speak the Local Dialect</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=system-ui,+-apple-system,+sans-serif:wght@400;600;700&family='Georgia',+'Times+New+Roman',+serif:ital,wght@0,400;0,600;1,400&display=swap');
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --page-bg: #0f0f1a;
+    --card-bg: #1a1a2e;
+    --elevated: #252540;
+    --accent: #8b5cf6;
+    --accent-light: #a78bfa;
+    --warm: #f59e0b;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --success: #22c55e;
+    --heading-font: 'system-ui, -apple-system, sans-serif', Georgia, serif;
+    --body-font: ''Georgia', 'Times New Roman', serif', system-ui, sans-serif;
+  }
+
+  body {
+    background: var(--page-bg);
+    color: var(--text-primary);
+    font-family: var(--body-font);
+    line-height: 1.8;
+    font-size: 1.05rem;
+  }
+
+  #progress-bar {
+    position: fixed; top: 0; left: 0; height: 3px; z-index: 100;
+    background: linear-gradient(90deg, var(--accent), var(--accent-light));
+    width: 0%; transition: width 0.2s ease;
+  }
+
+  .container {
+    max-width: 800px; margin: 0 auto; padding: 3rem 1.5rem 4rem;
+  }
+
+  .chapter-header {
+    text-align: center; margin-bottom: 3rem; padding-bottom: 2rem;
+    border-bottom: 1px solid #8b5cf620;
+  }
+  .chapter-label {
+    display: inline-block; font-family: var(--heading-font);
+    font-size: 0.8rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 0.75rem;
+  }
+  .chapter-title {
+    font-family: var(--heading-font); font-size: 2.4rem; font-weight: 700;
+    color: var(--text-primary); line-height: 1.2; margin-bottom: 0.75rem;
+  }
+  .chapter-subtitle {
+    font-size: 1.05rem; color: var(--text-secondary); font-style: italic; max-width: 600px; margin: 0 auto;
+  }
+
+  .hook-box {
+    background: var(--card-bg); border-radius: 12px; padding: 1.75rem;
+    border-left: 3px solid var(--accent); margin-bottom: 2.5rem;
+    box-shadow: 0 4px 24px #8b5cf60d;
+  }
+
+  h2 {
+    font-family: var(--heading-font); font-size: 1.6rem; font-weight: 700;
+    color: var(--text-primary); margin: 2.5rem 0 1rem;
+    padding-bottom: 0.5rem; border-bottom: 2px solid #8b5cf630;
+  }
+  h3 {
+    font-family: var(--heading-font); font-size: 1.25rem; font-weight: 600;
+    color: var(--accent-light); margin: 2rem 0 0.75rem;
+  }
+
+  p { margin-bottom: 1.25rem; color: var(--text-primary); }
+
+  .key-term {
+    background: #f59e0b1a; padding: 2px 6px; border-radius: 4px;
+    color: var(--warm); font-weight: 600;
+  }
+
+  .callout {
+    background: var(--elevated); border-radius: 8px; padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0; border-left: 3px solid var(--accent);
+  }
+  .callout-label {
+    font-size: 0.8rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--accent); margin-bottom: 0.5rem;
+  }
+  .callout p { margin-bottom: 0; color: var(--text-secondary); }
+
+  blockquote {
+    border-left: 3px solid var(--accent); padding: 0.75rem 1.25rem;
+    margin: 1.5rem 0; background: var(--card-bg); border-radius: 0 8px 8px 0;
+  }
+  blockquote p { color: var(--text-secondary); margin-bottom: 0; }
+
+  ul, ol { padding-left: 1.5rem; margin-bottom: 1.25rem; }
+  li { margin-bottom: 0.5rem; color: var(--text-primary); }
+
+  .widget-container {
+    background: var(--card-bg); border: 1px solid #8b5cf620;
+    border-radius: 12px; padding: 1.5rem; margin: 2rem 0;
+    box-shadow: 0 4px 24px #8b5cf60d;
+  }
+
+  .widget-container input[type="range"] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+    border-radius: 3px; background: var(--elevated); outline: none; cursor: pointer;
+  }
+  .widget-container input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 18px; height: 18px;
+    border-radius: 50%; background: var(--accent); cursor: pointer;
+    border: 2px solid var(--accent-light); box-shadow: 0 2px 6px #8b5cf640;
+  }
+  .widget-container input[type="range"]::-moz-range-thumb {
+    width: 18px; height: 18px; border-radius: 50%; background: var(--accent);
+    cursor: pointer; border: 2px solid var(--accent-light); box-shadow: 0 2px 6px #8b5cf640;
+  }
+  .widget-container input[type="range"]::-moz-range-track {
+    height: 6px; border-radius: 3px; background: var(--elevated);
+  }
+  .widget-container button {
+    background: var(--accent); color: #fff; border: none; border-radius: 6px;
+    padding: 0.5rem 1rem; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    font-family: var(--body-font); transition: opacity 0.15s;
+  }
+  .widget-container button:hover { opacity: 0.85; }
+  .widget-container select,
+  .widget-container input[type="text"],
+  .widget-container input[type="number"] {
+    background: var(--elevated); color: var(--text-primary); border: 1px solid #8b5cf630;
+    border-radius: 6px; padding: 0.4rem 0.75rem; font-size: 0.9rem;
+    font-family: var(--body-font); outline: none;
+  }
+  .widget-container select:focus,
+  .widget-container input[type="text"]:focus,
+  .widget-container input[type="number"]:focus { border-color: var(--accent); }
+  .widget-container label {
+    color: var(--text-secondary); font-size: 0.9rem; display: block; margin-bottom: 0.35rem;
+  }
+
+  .widget-container ::-webkit-scrollbar { width: 8px; height: 8px; }
+  .widget-container ::-webkit-scrollbar-track { background: var(--elevated); border-radius: 4px; }
+  .widget-container ::-webkit-scrollbar-thumb { background: #8b5cf650; border-radius: 4px; }
+  .widget-container ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  .takeaways {
+    background: var(--card-bg); border-radius: 12px; padding: 1.75rem;
+    margin: 2.5rem 0; border: 1px solid #8b5cf630;
+    box-shadow: 0 4px 24px #8b5cf60d;
+  }
+  .takeaways h2 { border-bottom: none; margin-top: 0; padding-bottom: 0; }
+  .takeaways ul { list-style: none; padding-left: 0; }
+  .takeaways li { padding-left: 1.5rem; position: relative; margin-bottom: 0.75rem; }
+  .takeaways li::before {
+    content: '✓'; position: absolute; left: 0; color: var(--success); font-weight: 700;
+  }
+
+  .looking-ahead {
+    background: linear-gradient(135deg, #8b5cf610, #a78bfa10);
+    border-radius: 12px; padding: 1.5rem; margin: 2rem 0;
+    border: 1px solid #8b5cf620;
+  }
+
+  .references {
+    border-top: 2px solid #8b5cf630; margin-top: 3rem; padding-top: 1.5rem;
+  }
+  .references h2 { font-size: 1.2rem; margin-top: 0; border-bottom: none; }
+  .references p {
+    font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6;
+    padding-left: 2em; text-indent: -2em; margin-bottom: 0.5rem;
+  }
+  .references a { color: var(--accent-light); text-decoration: none; }
+  .references a:hover { text-decoration: underline; }
+
+  .section-divider {
+    height: 1px; border: none; margin: 2.5rem auto;
+    background: linear-gradient(90deg, transparent, #8b5cf640, transparent);
+  }
+
+  @media (max-width: 640px) {
+    .container { padding: 2rem 1rem; }
+    .chapter-title { font-size: 1.8rem; }
+    h2 { font-size: 1.35rem; }
+  }
+</style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <div class="container">
+    <header class="chapter-header">
+      <div class="chapter-label">Class 5</div>
+      <h1 class="chapter-title">Reading the Billboard — MIB, SIBs, and How a Phone Learns to Speak the Local Dialect</h1>
+      <p class="chapter-subtitle">From synchronized stranger to informed participant: how system information transforms a phone's raw radio awareness into actionable knowledge</p>
+    </header>
+
+    <div class="hook-box">
+      <p>Imagine you have just arrived in a foreign country. You step off the plane and, after some effort, you manage to identify which airport you are in and what time it is locally. That is no small feat — but it is not enough to get you to your hotel. You need to know how the local transit works, what currency to use, where the taxi stand is, what number to call in an emergency, and a hundred other practical details. You can see a giant information board on the wall, but you cannot read it until you learn one more thing: which language it is written in.</p>
+      <p>This is precisely the situation your phone finds itself in after cell search. It has detected the PSS and SSS, identified the cell's Physical Cell ID, achieved frame timing, and decoded the PBCH. It knows <em>where</em> it is — but not <em>how things work here</em>. The cell's complete operating manual is being broadcast continuously, like that airport billboard, but reading it requires a carefully orchestrated chain of decoding steps. Each step reveals just enough to unlock the next. This chapter traces that chain from beginning to end.</p>
+    </div>
+
+    <h2>Where We Left Off: What the UE Already Knows</h2>
+
+    <p>Let us take stock. After completing the cell search procedure described in Chapters 3 and 4, the UE possesses a small but crucial set of information. From the <span class="key-term">PSS</span> (Primary Synchronization Signal), it determined half-frame timing and narrowed down the cell identity to one of 336 cell identity groups. From the <span class="key-term">SSS</span> (Secondary Synchronization Signal), it resolved the full Physical Cell ID — one of 1008 possibilities. And from the <span class="key-term">PBCH</span> (Physical Broadcast Channel), it obtained symbol-level timing, the remaining bits of the System Frame Number (SFN), and the SSB index within the burst (Tuninato et al., 2023).</p>
+
+    <p>But here is the critical gap: the UE has no idea what the cell's operating bandwidth is, which frequency resources are allocated for control channels, what the random access configuration looks like, whether it is even <em>allowed</em> to access this cell, or how to request a connection. All of this information must come from the cell's <span class="key-term">system information</span> broadcast — and the gateway to that broadcast is a tiny, densely packed message called the Master Information Block.</p>
+
+    <hr class="section-divider">
+
+    <h2>The Master Information Block: Unlocking the First Door</h2>
+
+    <p>The <span class="key-term">MIB</span> (Master Information Block) is, by design, the most minimal broadcast message in 5G NR. Carried on the BCCH-BCH transport channel and physically transmitted within the PBCH, the MIB is just 24 bits of payload — a remarkably tiny message that must serve as the master key to everything else (3GPP, 2020a, §5.2.2.4.1). Those 24 bits are chosen with surgical precision. Every single one earns its place by solving a specific bootstrap problem.</p>
+
+    <h3>What the MIB Contains</h3>
+
+    <p>The MIB carries exactly four fields plus a small reserved block:</p>
+
+    <ul>
+      <li><strong>systemFrameNumber (6 bits):</strong> The 6 most significant bits of the 10-bit SFN. Combined with the 4 bits already embedded in the PBCH transport block, this gives the UE the complete system frame number — essential for knowing <em>when</em> it is within the cell's timing structure.</li>
+      <li><strong>subCarrierSpacingCommon (1 bit):</strong> Indicates the subcarrier spacing used for SIB1 and the initial downlink BWP. For FR1 (sub-6 GHz), this bit selects between 15 kHz and 30 kHz; for FR2 (mmWave), between 60 kHz and 120 kHz. This single bit tells the UE the <em>numerology</em> of the control channel it needs to decode next.</li>
+      <li><strong>ssb-SubcarrierOffset (4 bits):</strong> The frequency offset between the SSB and the overall resource grid, measured in subcarriers. This lets the UE align the SSB's known position to the broader carrier grid — a prerequisite for locating any other channel.</li>
+      <li><strong>pdcch-ConfigSIB1 (8 bits):</strong> This is the crown jewel of the MIB — eight bits that encode how to find SIB1. These bits are split into two 4-bit indices: <span class="key-term">controlResourceSetZero</span> and <span class="key-term">searchSpaceZero</span>. Together, they tell the UE exactly where in the time-frequency grid to look for the PDCCH that schedules SIB1.</li>
+    </ul>
+
+    <p>Notice what is <em>not</em> in the MIB: no cell bandwidth, no ARFCN, no access barring flags, no RACH parameters. The MIB exists for one purpose and one purpose only — to get the UE to SIB1. Every field either establishes timing, establishes numerology, or points to the control channel. This minimalism is intentional: because the PBCH has extremely limited capacity (its coding rate must be low enough for reception at the cell edge), the MIB cannot afford a single wasted bit (Dahlman et al., 2021, Ch. 16).</p>
+
+    <div class="callout">
+      <div class="callout-label">Think About It</div>
+      <p>The MIB is only 24 bits, yet it must be the very first message every phone in the cell can decode. Why would the 3GPP designers pack so little information into this message, rather than including more of SIB1's content? Consider the relationship between payload size, coding rate, and reliability at the cell edge.</p>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>The Bootstrap Chain: From MIB to CORESET#0 to SIB1</h2>
+
+    <p>Here we encounter the most elegant dependency chain in the NR initial access procedure — and your first real encounter with the <span class="key-term">control channel architecture</span> that dominates Chapter 9. The chain works as follows:</p>
+
+    <ol>
+      <li>The UE decodes the <strong>SSB</strong> and obtains the PCI, frame timing, and the MIB payload from PBCH.</li>
+      <li>The MIB's <em>pdcch-ConfigSIB1</em> field provides the <strong>controlResourceSetZero</strong> index and the <strong>searchSpaceZero</strong> index.</li>
+      <li>These indices are looked up in tables defined in 3GPP TS 38.213 (Clause 13) to determine the exact time-frequency location and size of <span class="key-term">CORESET#0</span> — the control resource set where SIB1 scheduling information will appear.</li>
+      <li>The UE monitors CORESET#0 for a <strong>PDCCH</strong> (Physical Downlink Control Channel) message addressed to the SI-RNTI (System Information RNTI, a well-known identifier: 0xFFFF).</li>
+      <li>That PDCCH carries a DCI (Downlink Control Information) message that tells the UE exactly which PDSCH resources carry <strong>SIB1</strong>.</li>
+      <li>The UE decodes the PDSCH and obtains SIB1 — the comprehensive operating manual of the cell.</li>
+    </ol>
+
+    <p>This is a <em>chain</em>, not a parallel process. You cannot skip a step. You cannot read SIB1 without finding the PDCCH. You cannot find the PDCCH without knowing where CORESET#0 is. You cannot know where CORESET#0 is without the MIB. And you cannot read the MIB without first detecting the SSB. Each link unlocks the next (Li, 2021).</p>
+
+    <h3>CORESET#0: Your First Control Resource Set</h3>
+
+    <p>A <span class="key-term">CORESET</span> (Control Resource Set) is a defined region of the time-frequency resource grid where the UE should search for PDCCH transmissions. Think of it as a designated bulletin board area — the UE knows it only needs to check this specific region for control messages, rather than scanning the entire grid. CORESET#0 is the very first CORESET the UE learns about, and it is special because its configuration is derived entirely from the MIB, before the UE has received any RRC signaling (3GPP, 2020b, Clause 13).</p>
+
+    <p>The <em>controlResourceSetZero</em> index (4 bits, values 0–15) maps to a table that specifies three parameters: the number of resource blocks (RBs) allocated to CORESET#0, the number of OFDM symbols it spans (1, 2, or 3), and an RB offset from the SSB. For example, with 15 kHz subcarrier spacing and a minimum channel bandwidth of 5 MHz, index 0 might give a CORESET that is 24 RBs wide and 2 symbols tall, starting at a specific offset relative to the SSB's position in the grid.</p>
+
+    <p>The <em>searchSpaceZero</em> index (4 bits) determines the <span class="key-term">search space</span> — which tells the UE <em>when</em> (in which slots and monitoring occasions) to look for PDCCH within that CORESET. Not every slot contains SIB1 scheduling; the search space defines the periodicity and pattern.</p>
+
+    <p>Together, these two lookups transform eight abstract bits in the MIB into a precise, concrete set of resource elements that the UE can monitor. It is a remarkable compression: just one byte encodes what could otherwise require dozens of parameters to specify.</p>
+
+    <div class="callout">
+      <div class="callout-label">Think About It</div>
+      <p>Why does NR use a table-lookup approach (an index into predefined configurations) rather than directly signaling the CORESET parameters in the MIB? Think about the payload constraints of the PBCH and how many bits each approach would require.</p>
+    </div>
+
+    <div class="widget-container" id="widget-bootstrap">
+      <h3 style="color: var(--accent-light); margin-top: 0;">Interactive: Information Bootstrap Chain Simulator</h3>
+      <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">Step through the SSB → MIB → CORESET#0 → SIB1 chain. Watch the resource grid light up and the UE's knowledge grow at each stage. Use "What If" mode to change the CORESET#0 config index and see how the control region shifts.</p>
+      <div id="bootstrap-content"><p style="color: var(--text-muted);">Loading simulator...</p></div>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>SIB1: The Cell's Complete Operating Manual</h2>
+
+    <p>If the MIB is the key that opens the front door, <span class="key-term">SIB1</span> (System Information Block 1) is the comprehensive welcome packet you find inside. SIB1 is a large RRC message — potentially hundreds of bytes — carried on PDSCH and delivered via the PDCCH scheduling chain we just described. It is always broadcast, in every cell, at all times. Together, the MIB and SIB1 constitute the <span class="key-term">minimum system information</span> (minimum SI) that every NR cell must provide (3GPP, 2020a, §5.2.1).</p>
+
+    <p>A key evolutionary step from LTE to NR is the consolidation of system information. In LTE, a UE needed MIB, SIB1, <em>and</em> SIB2 before it could attempt random access — SIB2 carried the RACH parameters. In NR, the designers folded the RACH configuration directly into SIB1, reducing the bootstrap from three mandatory messages to two (Jeon et al., 2023). This is not merely a convenience; it measurably reduces the time and energy a phone spends before it can initiate a connection.</p>
+
+    <h3>What SIB1 Contains</h3>
+
+    <p>SIB1 is organized into several major information elements, each addressing a different aspect of cell operation:</p>
+
+    <ul>
+      <li><strong>cellAccessRelatedInfo:</strong> The cell's PLMN identity (which operator owns it), cell identity, whether the cell is barred or reserved, and access category information. This is the first thing the UE checks — if the cell is barred, it must look elsewhere.</li>
+      <li><strong>cellSelectionInfo:</strong> Parameters for the cell selection and reselection algorithms, including the minimum required received signal level (q-RxLevMin). A UE with signal below this threshold should not attempt to camp on the cell.</li>
+      <li><strong>connEstFailureControl:</strong> Controls for connection establishment failure handling, including timers and counters.</li>
+      <li><strong>si-SchedulingInfo:</strong> A schedule telling the UE when and how to find other SIBs (SIB2 through SIB9). This includes the <span class="key-term">SI-window</span> length and the mapping of SIBs to SI messages and their periodicity. We will explore this in detail shortly.</li>
+      <li><strong>servingCellConfigCommon:</strong> The cell's downlink and uplink configuration — bandwidth, frequency location (the ARFCN the UE has been searching for!), the TDD pattern if applicable, and the initial BWP (Bandwidth Part) configuration. This is where the UE finally learns the full picture of the cell's radio resources.</li>
+      <li><strong>ims-EmergencySupport:</strong> Whether the cell supports IMS emergency calls.</li>
+    </ul>
+
+    <p>And critically, nested within <em>servingCellConfigCommon</em>, the UE finds:</p>
+
+    <ul>
+      <li><strong>uplinkConfigCommon → initialUplinkBWP → rach-ConfigCommon:</strong> The complete <span class="key-term">RACH configuration</span> — preamble formats, the number of available preambles, the msg1-FrequencyStart (which frequency resources carry PRACH), the power ramping step size, the response window, and more. This is the entire foundation for Chapter 6's random access procedure.</li>
+      <li><strong>pagingSearchSpace and firstPDCCH-MonitoringOccasionOfPO:</strong> The paging configuration that Chapter 7 will depend upon.</li>
+    </ul>
+
+    <p>After decoding SIB1, the UE's state transforms dramatically. It goes from knowing almost nothing about the cell to possessing enough information to initiate random access, evaluate cell quality, and begin the connection process. Dahlman et al. (2021) describe this as the transition from "radio awareness" to "system awareness" — the phone now speaks the local dialect.</p>
+
+    <div class="widget-container" id="widget-sib1">
+      <h3 style="color: var(--accent-light); margin-top: 0;">Interactive: SIB1 Parameter Field Guide</h3>
+      <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">Explore SIB1's contents as an expandable tree. Click categories to expand. Use Quiz Mode to test your knowledge, or search for specific parameters.</p>
+      <div id="sib1-content"><p style="color: var(--text-muted);">Loading field guide...</p></div>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>Beyond Minimum SI: On-Demand System Information</h2>
+
+    <p>MIB and SIB1 are the <em>minimum</em> system information — always broadcast, unconditionally. But NR defines additional SIBs (SIB2 through SIB9 in Release 16) that carry supplementary information. A fundamental design decision in NR, and a significant departure from LTE, is that these additional SIBs may be delivered <span class="key-term">on demand</span> rather than being periodically broadcast (Parkvall et al., 2017).</p>
+
+    <p>Why does this matter? In LTE, the network continuously broadcast all SIBs, consuming downlink resources even when no UE needed them. Consider a SIB that carries inter-frequency neighbor cell lists for handover preparation — in a lightly loaded cell at 3 AM, broadcasting this information every 80 ms is pure waste. NR's on-demand framework allows the network to transmit these SIBs only when a UE explicitly requests them, saving both power and spectrum (Yang et al., 2019).</p>
+
+    <h3>How On-Demand SI Works</h3>
+
+    <p>The process begins with SIB1's <em>si-SchedulingInfo</em> field, which lists each available SIB and marks it as either <em>broadcast</em> (the network sends it periodically in defined SI-windows) or <em>not broadcast</em> (the UE must request it). If a SIB is broadcast, SIB1 tells the UE which <span class="key-term">SI-window</span> to monitor — a defined time interval during which the SIB's SI message will be transmitted. Multiple SIBs may be grouped into a single SI message and share a window.</p>
+
+    <p>If a SIB is not broadcast, the UE must send an <span class="key-term">RRCSystemInfoRequest</span> — essentially a message saying "please transmit SIB <em>x</em>." This request is triggered via a dedicated RACH preamble (MSG1-based) or via an RRC message in MSG3 of the random access procedure. Upon receiving the request, the network temporarily broadcasts the requested SIB so the UE (and any other UEs that might need it) can receive it (3GPP, 2020a, §5.2.2.3.4).</p>
+
+    <p>Yang et al. (2019) evaluated ten different design options for on-demand delivery, analyzing the trade-offs between acquisition delay (how long the UE waits), signaling overhead, and UE power consumption. Their analysis shows that on-demand delivery achieves significant energy savings in cells with few idle-mode UEs, but that broadcast delivery remains more efficient when many UEs simultaneously need the same SIB — the network avoids being flooded with individual requests.</p>
+
+    <h3>The Other SIBs at a Glance</h3>
+
+    <ul>
+      <li><strong>SIB2:</strong> Cell reselection parameters for intra-frequency neighbors</li>
+      <li><strong>SIB3:</strong> Cell reselection parameters for inter-frequency neighbors</li>
+      <li><strong>SIB4:</strong> Neighbor cell list for inter-frequency reselection</li>
+      <li><strong>SIB5:</strong> Inter-RAT (e.g., LTE) cell reselection information</li>
+      <li><strong>SIB6–SIB8:</strong> ETWS and CMAS warning messages (earthquake, tsunami, public alerts)</li>
+      <li><strong>SIB9:</strong> GPS and timing assistance information</li>
+    </ul>
+
+    <p>Notice the pattern: SIBs 2–5 are primarily needed for mobility decisions (moving between cells), while SIBs 6–8 handle emergency broadcasts. SIB9 supports positioning. None of these are required for the UE's initial access — which is why they can safely be deferred to on-demand delivery.</p>
+
+    <div class="callout">
+      <div class="callout-label">Think About It</div>
+      <p>Consider a dense urban deployment with thousands of idle UEs camped on a single cell. Would on-demand delivery of SIB2 (cell reselection parameters) still be efficient here? What factors would influence whether the network operator configures SIB2 as broadcast or on-demand?</p>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>System Information Change Notification</h2>
+
+    <p>System information is not static. The network may update RACH parameters, modify cell barring status, add new neighbors to the cell list, or change the TDD pattern. When this happens, UEs that have already camped on the cell — and cached the old system information — need to be told that their cached data is stale.</p>
+
+    <p>NR handles this through a <span class="key-term">system information change notification</span> mechanism that piggybacks on the paging framework. The process works as follows:</p>
+
+    <ol>
+      <li>The network decides to update system information and sets a <em>systemInfoModification</em> flag.</li>
+      <li>On the next paging occasion, the network includes a <span class="key-term">short message</span> on the PDCCH (using the P-RNTI, the paging RNTI) that indicates system information has changed.</li>
+      <li>All UEs monitoring that paging occasion detect the short message and know to re-acquire the affected SIBs.</li>
+      <li>The new system information takes effect at a defined <span class="key-term">modification period boundary</span> — a predefined time boundary that ensures all UEs transition to the new configuration simultaneously.</li>
+    </ol>
+
+    <p>This design has an important subtlety: the notification is sent via paging, but the actual updated SIBs are not included in the paging message. The UE must re-read the SIBs from their scheduled transmission windows. The modification period boundary ensures that the network does not switch to new parameters while some UEs are still reading the old ones — everyone transitions together at the boundary (3GPP, 2020a, §5.2.2.6).</p>
+
+    <p>There is also a validity timer for system information. Once acquired, SIBs have a limited validity period (typically 3 hours, configurable by the network). If a UE has been idle longer than the validity period without re-acquiring system information, it must re-read everything before attempting access. This prevents a phone that has been in deep sleep from operating on hopelessly outdated parameters.</p>
+
+    <hr class="section-divider">
+
+    <h2>The Complete Picture: Knowledge at Each Stage</h2>
+
+    <p>Let us now map the UE's knowledge state across the entire initial access bootstrap. This progression is worth internalizing, as it provides the conceptual framework for everything in the chapters ahead.</p>
+
+    <p><strong>After PSS detection:</strong> Half-frame timing. One of 3 possible N_ID^(2) values. No cell identity yet.</p>
+
+    <p><strong>After SSS detection:</strong> Full Physical Cell ID (one of 1008). OFDM symbol timing within the SSB.</p>
+
+    <p><strong>After PBCH/MIB decode:</strong> Complete SFN. SSB index. Subcarrier spacing for initial access. SSB-to-carrier offset. CORESET#0 configuration index and search space index. The UE now knows <em>where and when</em> to listen for the SIB1 scheduling PDCCH.</p>
+
+    <p><strong>After SIB1 decode:</strong> Cell identity and PLMN. Cell access/barring status. Full carrier bandwidth and ARFCN. TDD configuration. RACH parameters. Paging configuration. Scheduling info for other SIBs. All initial BWP parameters. The UE is now <em>ready to initiate random access</em>.</p>
+
+    <p>This four-stage progression — PSS → SSS → MIB → SIB1 — takes a phone from complete radio silence to being fully equipped for its first transmission. In good conditions, the entire process can complete in tens of milliseconds. The elegance lies in how each stage reveals exactly what is needed for the next, and nothing more.</p>
+
+    <blockquote>
+      <p>"The NR system information framework is designed around a principle of progressive revelation: each message contains the minimum necessary to unlock the next step in the acquisition chain, minimizing broadcast overhead while guaranteeing that any UE, anywhere in the cell, can bootstrap from zero."<br>— Adapted from Dahlman et al. (2021)</p>
+    </blockquote>
+
+    <hr class="section-divider">
+
+    <h2>Design Philosophy: Why NR Does It This Way</h2>
+
+    <p>It is worth pausing to appreciate the engineering rationale behind this design. Three principles shaped NR's system information architecture:</p>
+
+    <p><strong>Principle 1: Lean broadcast.</strong> In LTE, the system regularly broadcast a dozen SIBs whether anyone needed them or not. This consumed resources, especially in small cells or cells with few users. NR's philosophy is to broadcast the absolute minimum (MIB + SIB1) and deliver everything else on demand. Parkvall et al. (2017) identify this as a key enabler for the dense small-cell deployments that 5G targets.</p>
+
+    <p><strong>Principle 2: Beam-compatible design.</strong> In mmWave deployments, the SSB is beam-swept — transmitted sequentially in different beam directions. The MIB is embedded in the PBCH alongside the SSB, so it automatically benefits from beam sweeping. SIB1 scheduling is also tied to SSB beam indices, so a UE that detected a particular SSB beam knows which PDCCH monitoring occasion corresponds to that beam (Li, 2021). The entire chain is beam-aware from the ground up.</p>
+
+    <p><strong>Principle 3: Forward compatibility.</strong> By keeping the MIB extremely small and stable, and putting everything variable into SIB1 and beyond, NR can evolve its system information in future releases without changing the PBCH structure. The MIB is a fixed contract; SIB1 is a living document.</p>
+
+    <div class="takeaways">
+      <h2>Key Takeaways</h2>
+      <ul>
+        <li>The MIB is a 24-bit message carried on PBCH that provides the SFN, subcarrier spacing, SSB offset, and — most critically — the pdcch-ConfigSIB1 field that points the UE to CORESET#0.</li>
+        <li>CORESET#0 is the UE's first control resource set, configured entirely from MIB lookup tables. It defines where in the resource grid the UE monitors for the PDCCH that schedules SIB1.</li>
+        <li>The bootstrap chain SSB → MIB → CORESET#0 → PDCCH → SIB1 is a strict dependency sequence — each step reveals only enough to unlock the next.</li>
+        <li>SIB1 is the cell's comprehensive operating manual: cell identity, access barring, RACH configuration, bandwidth, TDD pattern, paging setup, and scheduling info for additional SIBs.</li>
+        <li>NR consolidates LTE's MIB+SIB1+SIB2 into just MIB+SIB1 for minimum system information, reducing initial access latency.</li>
+        <li>Additional SIBs (SIB2–SIB9) can be delivered on demand rather than periodically broadcast, saving resources in the network.</li>
+        <li>System information changes are notified via short messages on paging occasions, with coordinated transitions at modification period boundaries.</li>
+        <li>After decoding SIB1, the UE possesses all information necessary to initiate random access — the subject of the next chapter.</li>
+      </ul>
+    </div>
+
+    <div class="looking-ahead">
+      <h3>Looking Ahead</h3>
+      <p>With SIB1 decoded, your phone now knows the RACH configuration: which preambles to use, what frequency resources carry the PRACH, how much power to transmit with, and how long to wait for a response. In Chapter 6, we put this knowledge to use. The UE will select a random access preamble and transmit it into the void — its very first uplink transmission. The four-step RACH procedure (MSG1 through MSG4) transforms an anonymous listener into a recognized participant with a temporary identity. The conversation is about to begin.</p>
+    </div>
+
+    <div class="references">
+      <h2>References</h2>
+      <p>3rd Generation Partnership Project (3GPP). (2020a). <em>3GPP TS 38.331: NR; Radio Resource Control (RRC) protocol specification</em> (Release 16). <a href="https://www.etsi.org/deliver/etsi_ts/138300_138399/138331/16.01.00_60/ts_138331v160100p.pdf">https://www.etsi.org/deliver/etsi_ts/138300_138399/138331/16.01.00_60/ts_138331v160100p.pdf</a></p>
+      <p>3rd Generation Partnership Project (3GPP). (2020b). <em>3GPP TS 38.213: NR; Physical layer procedures for control</em>. <a href="https://www.etsi.org/deliver/etsi_ts/138200_138299/138213/">https://www.etsi.org/deliver/etsi_ts/138200_138299/138213/</a></p>
+      <p>Dahlman, E., Parkvall, S., &amp; Sköld, J. (2021). <em>5G NR: The next generation wireless access technology</em> (2nd ed.). Academic Press. <a href="https://www.sciencedirect.com/book/9780128223208/5g-nr">https://www.sciencedirect.com/book/9780128223208/5g-nr</a></p>
+      <p>Jeon, Y., Park, H., Choi, E., et al. (2023). 5G NR initial access procedure simulation environment implementation including system information using ns-3 simulator. In <em>Proceedings of the IEEE International Conference</em>. <a href="https://ieeexplore.ieee.org/document/10079674">https://ieeexplore.ieee.org/document/10079674</a></p>
+      <p>Li, J. (2021). 5G NR cell search and random access. In X. Lin &amp; N. Lee (Eds.), <em>5G and beyond</em> (pp. 295–328). Springer. <a href="https://doi.org/10.1007/978-3-030-58197-8_11">https://doi.org/10.1007/978-3-030-58197-8_11</a></p>
+      <p>Parkvall, S., Dahlman, E., Furuskär, A., &amp; Frenne, M. (2017). NR: The new 5G radio access technology. <em>IEEE Communications Standards Magazine, 1</em>(4), 24–30. <a href="https://doi.org/10.1109/MCOMSTD.2017.1700042">https://doi.org/10.1109/MCOMSTD.2017.1700042</a></p>
+      <p>Tuninato, R., Novara, C., &amp; Garello, R. (2023). A comprehensive study on the synchronization procedure in 5G NR with 3GPP-compliant link-level simulator. <em>EURASIP Journal on Wireless Communications and Networking, 2023</em>, Article 115. <a href="https://doi.org/10.1186/s13638-023-02317-5">https://doi.org/10.1186/s13638-023-02317-5</a></p>
+      <p>Yang, W.-Y., Liu, C.-H., Wang, C.-L., &amp; Chen, W.-E. (2019). 5G on-demand SI acquisition framework and performance evaluation. <em>IEEE Access, 7</em>, 170805–170821. <a href="https://doi.org/10.1109/ACCESS.2019.2953175">https://doi.org/10.1109/ACCESS.2019.2953175</a></p>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById('progress-bar').style.width = pct + '%';
+    });
+  </script>
+
+  <!-- Widget 1: Information Bootstrap Chain Simulator -->
+  <script>
+  (function() {
+    try {
+      var container = document.getElementById('widget-bootstrap');
+      var content = document.getElementById('bootstrap-content');
+
+      var coresetConfigs = [
+        { rbs: 24, syms: 2, offset: 0, label: 'Index 0: 24 RBs, 2 sym, offset 0' },
+        { rbs: 24, syms: 2, offset: 2, label: 'Index 1: 24 RBs, 2 sym, offset 2' },
+        { rbs: 24, syms: 3, offset: 0, label: 'Index 2: 24 RBs, 3 sym, offset 0' },
+        { rbs: 24, syms: 3, offset: 2, label: 'Index 3: 24 RBs, 3 sym, offset 2' },
+        { rbs: 48, syms: 1, offset: 4, label: 'Index 4: 48 RBs, 1 sym, offset 4' },
+        { rbs: 48, syms: 2, offset: 4, label: 'Index 5: 48 RBs, 2 sym, offset 4' },
+        { rbs: 48, syms: 2, offset: 6, label: 'Index 6: 48 RBs, 2 sym, offset 6' },
+        { rbs: 48, syms: 3, offset: 4, label: 'Index 7: 48 RBs, 3 sym, offset 4' },
+        { rbs: 96, syms: 1, offset: 8, label: 'Index 8: 96 RBs, 1 sym, offset 8' },
+        { rbs: 96, syms: 2, offset: 8, label: 'Index 9: 96 RBs, 2 sym, offset 8' }
+      ];
+
+      var step = 0;
+      var configIdx = 0;
+      var whatIfMode = false;
+
+      function render() {
+        var cfg = coresetConfigs[configIdx];
+        var gridCols = 52;
+        var gridRows = 14;
+
+        var html = '<div style="display:flex; gap:1rem; flex-wrap:wrap;">';
+
+        // Left: resource grid
+        html += '<div style="flex:1; min-width:280px;">';
+        html += '<div style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:0.5rem;"><strong>Resource Grid</strong> (simplified: 52 RBs × 14 symbols)</div>';
+        html += '<div style="position:relative; overflow-x:auto; padding-bottom:0.5rem;">';
+        html += '<canvas id="bootstrap-canvas" width="416" height="224" style="border-radius:6px; background:var(--elevated); display:block; max-width:100%;"></canvas>';
+        html += '</div>';
+
+        // Legend
+        html += '<div style="display:flex; flex-wrap:wrap; gap:0.75rem; margin-top:0.5rem; font-size:0.75rem; color:var(--text-secondary);">';
+        html += '<span>■ <span style="color:#6366f1;">SSB</span></span>';
+        if (step >= 2) html += '<span>■ <span style="color:#f59e0b;">CORESET#0</span></span>';
+        if (step >= 3) html += '<span>■ <span style="color:#22c55e;">SIB1 PDSCH</span></span>';
+        html += '</div>';
+        html += '</div>';
+
+        // Right: knowledge panel
+        html += '<div style="flex:1; min-width:240px;">';
+        html += '<div style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:0.5rem;"><strong>UE Knowledge State</strong></div>';
+        html += '<div style="background:var(--elevated); border-radius:8px; padding:1rem; font-size:0.82rem; min-height:180px;">';
+
+        if (step === 0) {
+          html += '<p style="color:var(--text-muted); margin:0; font-style:italic;">UE has not decoded anything yet. The resource grid is completely unknown.</p>';
+        }
+        if (step >= 1) {
+          html += '<div style="margin-bottom:0.75rem;"><span style="color:#6366f1; font-weight:600;">✓ SSB Decoded</span>';
+          html += '<ul style="margin:0.25rem 0 0 1rem; padding:0; list-style:disc;">';
+          html += '<li style="margin-bottom:0.15rem; color:var(--text-primary); font-size:0.8rem;">PCI = 247 (N_ID^(1)=82, N_ID^(2)=1)</li>';
+          html += '<li style="margin-bottom:0.15rem; color:var(--text-primary); font-size:0.8rem;">Half-frame timing ✓</li>';
+          html += '<li style="margin-bottom:0.15rem; color:var(--text-primary); font-size:0.8rem;">SFN (4 LSBs from PBCH) = ···0110</li>';
+          html += '</ul></div>';
+        }
+        if (step >= 2) {
+          html += '<div style="margin-bottom:0.75rem;"><span style="color:var(--warm); font-weight:600;">✓ MIB Read</span>';
+          html += '<ul style="margin:0.25rem 0 0 1rem; padding:0; list-style:disc;">';
+          html += '<li style="margin-bottom:0.15rem; color:var(--text-primary); font-size:0.8rem;">SFN = 0100 0110 (= 70)</li>';
+          html += '<li style="margin-bottom:0.15rem; color:var(--text-primary); font-size:0.8rem;">SCS Common = 30 kHz</li>';
+          html += '<li style="margin-bottom:0.15rem; color:var(--text-primary); font-size:0.8rem;">controlResourceSetZero = ' + configIdx + '</li>';
+          html += '<li style="margin-bottom:0.15rem; color:var(--text-primary); font-size:0.8rem;">searchSpaceZero = 2</li>';
+          html += '<li style="margin-bottom:0.15rem; color:var(--text-primary); font-size:0.8rem;">ssb-SubcarrierOffset = 6</li>';
+          html += '</ul></div>';
+        }
+        if (step >= 3 && step < 4) {
+          html += '<div style="margin-bottom:0.75rem;"><span style="color:var(--warm); font-weight:600;">✓ CORESET#0 Located</span>';
+          html += '<ul style="margin:0.25rem 0 0 1rem; padding:0; list-style:disc;">';
+          html += '<li style="margin-bottom:0.15rem; color:var(--text-primary); font-size:0.8rem;">' + cfg.rbs + ' RBs wide, ' + cfg.syms + ' symbols</li>';
+          html += '<li style="margin-bottom:0.15rem; color:var(--text-primary); font-size:0.8rem;">RB offset from SSB = ' + cfg.offset + '</li>';
+          html += '<li style="margin-bottom:0.15rem; color:var(--text-primary); font-size:0.8rem;">Monitoring for SI-RNTI = 0xFFFF</li>';
+          html += '</ul></div>';
+          html += '<p style="color:var(--text-muted); margin:0; font-style:italic; font-size:0.78rem;">Still missing: RACH config, bandwidth, cell barring, TDD pattern, paging…</p>';
+        }
+        if (step >= 4) {
+          html += '<div style="margin-bottom:0.75rem;"><span style="color:var(--warm); font-weight:600;">✓ CORESET#0 Located</span> <span style="font-size:0.75rem; color:var(--text-muted);">(' + cfg.rbs + ' RBs, ' + cfg.syms + ' sym)</span></div>';
+          html += '<div style="margin-bottom:0.5rem;"><span style="color:#22c55e; font-weight:600;">✓ SIB1 Decoded</span></div>';
+          html += '<div style="max-height:130px; overflow-y:auto; font-size:0.78rem; color:var(--text-primary);">';
+          var params = ['PLMN ID: 310-260', 'Cell ID: 0x1A2F', 'Cell barred: No', 'Carrier bandwidth: 106 RBs', 'DL ARFCN: 627840', 'TDD pattern: DDDSU', 'SCS: 30 kHz', 'RACH preamble format: A1', 'msg1-FrequencyStart: RB 24', 'Total preambles: 64', 'SSB-per-RACH: 1', 'Power ramping step: 2 dB', 'RA response window: 10 sl', 'Paging cycle: 128 frames', 'q-RxLevMin: -130 dBm', 'SI-window length: 20 ms', 'SIB2: broadcast, period 16', 'SIB3: on-demand'];
+          params.forEach(function(p) {
+            html += '<div style="padding:2px 0; border-bottom:1px solid #8b5cf615;">● ' + p + '</div>';
+          });
+          html += '</div>';
+        }
+
+        html += '</div></div>';
+        html += '</div>';
+
+        // Controls
+        html += '<div style="display:flex; align-items:center; gap:0.5rem; margin-top:1rem; flex-wrap:wrap;">';
+        var steps = ['Decode SSB', 'Read MIB', 'Locate CORESET#0', 'Decode PDCCH→SIB1'];
+        if (step < 4) {
+          html += '<button id="bs-next">' + steps[step] + '</button>';
+        }
+        if (step > 0) {
+          html += '<button id="bs-reset" style="background:var(--elevated); color:var(--text-secondary);">Reset</button>';
+        }
+
+        if (step >= 2) {
+          html += '<span style="margin-left:auto; font-size:0.8rem; color:var(--text-secondary);">What-If: CORESET#0 index </span>';
+          html += '<select id="bs-config-sel" style="width:auto;">';
+          for (var i = 0; i < coresetConfigs.length; i++) {
+            html += '<option value="' + i + '"' + (i === configIdx ? ' selected' : '') + '>' + i + '</option>';
+          }
+          html += '</select>';
+        }
+
+        html += '</div>';
+
+        content.innerHTML = html;
+
+        // Draw canvas
+        var canvas = document.getElementById('bootstrap-canvas');
+        if (canvas) {
+          var ctx = canvas.getContext('2d');
+          var cw = canvas.width;
+          var ch = canvas.height;
+          var cellW = cw / gridCols;
+          var cellH = ch / gridRows;
+
+          // Background grid
+          ctx.clearRect(0, 0, cw, ch);
+          for (var r = 0; r < gridRows; r++) {
+            for (var c = 0; c < gridCols; c++) {
+              ctx.fillStyle = (step === 0) ? '#2a2a45' : '#1e1e35';
+              ctx.fillRect(c * cellW + 0.5, r * cellH + 0.5, cellW - 1, cellH - 1);
+            }
+          }
+
+          // SSB: symbols 2-5, RBs 20-39 (20 RBs)
+          if (step >= 1) {
+            var ssbStartRB = 20;
+            var ssbEndRB = 40;
+            var ssbSymStart = 2;
+            for (var sym = ssbSymStart; sym < ssbSymStart + 4; sym++) {
+              for (var rb = ssbStartRB; rb < ssbEndRB; rb++) {
+                if (sym === ssbSymStart || sym === ssbSymStart + 2) {
+                  ctx.fillStyle = (sym === ssbSymStart) ? '#4f46e5' : '#6366f1';
+                } else {
+                  ctx.fillStyle = '#818cf8';
+                }
+                ctx.fillRect(rb * cellW + 0.5, sym * cellH + 0.5, cellW - 1, cellH - 1);
+              }
+            }
+            // label
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.fillText('PSS', (ssbStartRB + 2) * cellW, (ssbSymStart + 0.7) * cellH);
+            ctx.fillText('PBCH', (ssbStartRB + 2) * cellW, (ssbSymStart + 1.7) * cellH);
+            ctx.fillText('SSS', (ssbStartRB + 2) * cellW, (ssbSymStart + 2.7) * cellH);
+            ctx.fillText('PBCH', (ssbStartRB + 2) * cellW, (ssbSymStart + 3.7) * cellH);
+          }
+
+          // CORESET#0
+          if (step >= 3) {
+            var coreRBs = Math.min(cfg.rbs / 2, gridCols);
+            var coreStart = cfg.offset;
+            var coreSyms = cfg.syms;
+            for (var s = 0; s < coreSyms; s++) {
+              for (var rb2 = coreStart; rb2 < coreStart + coreRBs && rb2 < gridCols; rb2++) {
+                ctx.fillStyle = 'rgba(245, 158, 11, 0.7)';
+                ctx.fillRect(rb2 * cellW + 0.5, s * cellH + 0.5, cellW - 1, cellH - 1);
+              }
+            }
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.fillText('CORESET#0', (coreStart + 1) * cellW, (coreSyms - 0.3) * cellH);
+          }
+
+          // SIB1 PDSCH
+          if (step >= 4) {
+            var pdschStart = 8;
+            var pdschRBs = 30;
+            var pdschSymStart = cfg.syms;
+            var pdschSymEnd = Math.min(pdschSymStart + 10, gridRows);
+            for (var s2 = pdschSymStart; s2 < pdschSymEnd; s2++) {
+              for (var rb3 = pdschStart; rb3 < pdschStart + pdschRBs && rb3 < gridCols; rb3++) {
+                ctx.fillStyle = 'rgba(34, 197, 94, 0.5)';
+                ctx.fillRect(rb3 * cellW + 0.5, s2 * cellH + 0.5, cellW - 1, cellH - 1);
+              }
+            }
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.fillText('SIB1 (PDSCH)', (pdschStart + 3) * cellW, (pdschSymStart + 4.5) * cellH);
+          }
+
+          // Axes labels
+          ctx.fillStyle = '#64748b';
+          ctx.font = '9px sans-serif';
+          ctx.fillText('Frequency (RBs) →', cw - 100, ch - 3);
+          ctx.save();
+          ctx.translate(8, ch - 20);
+          ctx.rotate(-Math.PI / 2);
+          ctx.fillText('Time (symbols) →', 0, 0);
+          ctx.restore();
+        }
+
+        // Event handlers
+        var nextBtn = document.getElementById('bs-next');
+        if (nextBtn) {
+          nextBtn.addEventListener('click', function() {
+            if (step < 4) { step++; render(); }
+          });
+        }
+        var resetBtn = document.getElementById('bs-reset');
+        if (resetBtn) {
+          resetBtn.addEventListener('click', function() {
+            step = 0; render();
+          });
+        }
+        var sel = document.getElementById('bs-config-sel');
+        if (sel) {
+          sel.addEventListener('change', function() {
+            configIdx = parseInt(this.value);
+            if (step < 3) step = 3;
+            render();
+          });
+        }
+      }
+
+      render();
+    } catch(e) {
+      document.getElementById('bootstrap-content').innerHTML = '<p style="color:var(--text-muted);">Interactive widget could not load. The bootstrap chain proceeds: SSB → MIB → CORESET#0 → PDCCH → SIB1, with each step revealing the information needed for the next.</p>';
+    }
+  })();
+  </script>
+
+  <!-- Widget 2: SIB1 Parameter Field Guide -->
+  <script>
+  (function() {
+    try {
+      var container = document.getElementById('widget-sib1');
+      var content = document.getElementById('sib1-content');
+
+      var categories = [
+        {
+          name: 'Cell Access Related Info',
+          icon: '🔐',
+          fields: [
+            { name: 'plmn-IdentityInfoList', desc: 'List of PLMNs (operators) served by this cell. Each entry includes MCC+MNC and tracking area code.', chapter: 'Ch12' },
+            { name: 'cellIdentity', desc: 'A 36-bit globally unique NR Cell Identity combining gNB ID and cell ID within the gNB.', chapter: 'Ch12' },
+            { name: 'cellBarred', desc: 'Indicates whether the cell is barred for access. Barred cells cannot be used for normal service.', chapter: 'Ch7' },
+            { name: 'intraFreqReselection', desc: 'Whether intra-frequency cell reselection is allowed when this cell is barred.', chapter: 'Ch12' },
+            { name: 'cellReservedForOperatorUse', desc: 'If set, only certain UE categories may access the cell.', chapter: 'Ch7' }
+          ]
+        },
+        {
+          name: 'Cell Selection Info',
+          icon: '📶',
+          fields: [
+            { name: 'q-RxLevMin', desc: 'Minimum required RX level (dBm) for cell selection. UEs below this must look elsewhere.', chapter: 'Ch12' },
+            { name: 'q-RxLevMinSUL', desc: 'Minimum RX level for supplementary uplink, if configured.', chapter: 'Ch12' },
+            { name: 'q-QualMin', desc: 'Minimum required quality level (dB) for cell selection, based on SINR.', chapter: 'Ch12' }
+          ]
+        },
+        {
+          name: 'RACH Config Common',
+          icon: '📡',
+          fields: [
+            { name: 'rach-ConfigGeneric', desc: 'Contains prach-ConfigurationIndex, msg1-FDM, msg1-FrequencyStart, preambleReceivedTargetPower, and more.', chapter: 'Ch6' },
+            { name: 'msg1-FrequencyStart', desc: 'Starting RB position for PRACH (MSG1) in the frequency domain. Tells UE where to transmit preamble.', chapter: 'Ch6' },
+            { name: 'totalNumberOfRA-Preambles', desc: 'Total number of preambles available in the cell (1–64). Determines contention collision probability.', chapter: 'Ch6' },
+            { name: 'ssb-perRACH-OccasionAndCB-PreamblesPerSSB', desc: 'Maps SSB beams to RACH occasions and contention-based preambles per SSB.', chapter: 'Ch6' },
+            { name: 'ra-ResponseWindow', desc: 'Time window in slots during which the UE waits for a Random Access Response (MSG2).', chapter: 'Ch6' },
+            { name: 'prach-RootSequenceIndex', desc: 'Root Zadoff-Chu sequence index for generating PRACH preambles.', chapter: 'Ch6' },
+            { name: 'preambleTransMax', desc: 'Maximum number of preamble transmissions before declaring RA failure.', chapter: 'Ch6' },
+            { name: 'powerRampingStep', desc: 'Power increase (dB) for each preamble retransmission. Typical: 2 dB.', chapter: 'Ch6' }
+          ]
+        },
+        {
+          name: 'Scheduling Info (Other SIBs)',
+          icon: '📋',
+          fields: [
+            { name: 'si-SchedulingInfo', desc: 'Master schedule: maps each SIB to an SI message index, its periodicity, and broadcast/on-demand flag.', chapter: 'Ch5' },
+            { name: 'si-WindowLength', desc: 'Duration (in ms) of the SI-window within which an SI message is transmitted. Values: 5, 10, 20, 40, 80.', chapter: 'Ch5' },
+            { name: 'si-RequestConfig', desc: 'Configuration for on-demand SI requests: RACH resources or RRC message triggers.', chapter: 'Ch5' },
+            { name: 'systemInformationAreaID', desc: 'Optional area ID enabling shared SI across multiple cells in the same area.', chapter: 'Ch12' }
+          ]
+        },
+        {
+          name: 'Serving Cell Config Common',
+          icon: '⚙️',
+          fields: [
+            { name: 'downlinkConfigCommon', desc: 'Frequency info (ARFCN, bandwidth), SCS-specific carrier config, and initial DL BWP parameters.', chapter: 'Ch9' },
+            { name: 'uplinkConfigCommon', desc: 'Uplink frequency info, initial UL BWP configuration, and the rach-ConfigCommon nested within.', chapter: 'Ch9' },
+            { name: 'tdd-UL-DL-ConfigurationCommon', desc: 'TDD slot pattern: period, number of DL slots, DL symbols, UL slots, UL symbols. E.g., DDDSU.', chapter: 'Ch9' },
+            { name: 'ss-PBCH-BlockPower', desc: 'Transmit power of the SSB. Used by UE to estimate path loss for uplink power control.', chapter: 'Ch6' },
+            { name: 'n-TimingAdvanceOffset', desc: 'Timing advance offset for the cell, used to account for propagation delay in uplink timing.', chapter: 'Ch8' }
+          ]
+        },
+        {
+          name: 'Connection Related Info',
+          icon: '🔗',
+          fields: [
+            { name: 'ue-TimersAndConstants', desc: 'Defines T300, T301, T311, T319 and other timers/constants governing connection procedures.', chapter: 'Ch8' },
+            { name: 'connEstFailureControl', desc: 'Parameters for connection establishment failure handling and barring timers.', chapter: 'Ch8' },
+            { name: 'ims-EmergencySupport', desc: 'Indicates whether the cell supports IMS-based emergency calls.', chapter: 'Ch7' },
+            { name: 'eCallOverIMS-Support', desc: 'Whether the cell supports automotive emergency calls (eCall) over IMS.', chapter: 'Ch7' }
+          ]
+        }
+      ];
+
+      var expanded = {};
+      var quizMode = false;
+      var quizField = null;
+      var quizAnswer = null;
+      var quizFeedback = '';
+      var searchTerm = '';
+
+      function getAllFields() {
+        var all = [];
+        categories.forEach(function(cat) {
+          cat.fields.forEach(function(f) {
+            all.push({ field: f, category: cat.name });
+          });
+        });
+        return all;
+      }
+
+      function pickQuiz() {
+        var all = getAllFields();
+        var idx = Math.floor(Math.random() * all.length);
+        quizField = all[idx];
+        quizAnswer = null;
+        quizFeedback = '';
+      }
+
+      function render() {
+        var html = '';
+
+        // Controls
+        html += '<div style="display:flex; gap:0.5rem; margin-bottom:1rem; flex-wrap:wrap; align-items:center;">';
+        html += '<input type="text" id="sib1-search" placeholder="Search parameters…" value="' + searchTerm.replace(/"/g, '&quot;') + '" style="flex:1; min-width:150px;">';
+        html += '<button id="sib1-quiz-toggle" style="' + (quizMode ? 'background:var(--warm);' : '') + '">' + (quizMode ? 'Exit Quiz' : 'Quiz Mode') + '</button>';
+        html += '</div>';
+
+        if (quizMode && quizField) {
+          // Quiz UI
+          html += '<div style="background:var(--elevated); border-radius:8px; padding:1.25rem; margin-bottom:1rem;">';
+          html += '<div style="font-size:0.8rem; color:var(--accent); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:0.5rem;">Categorize This Parameter</div>';
+          html += '<div style="font-size:1.05rem; font-weight:600; color:var(--text-primary); margin-bottom:0.25rem;font-family:monospace;">' + quizField.field.name + '</div>';
+          html += '<div style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:1rem;">' + quizField.field.desc + '</div>';
+          html += '<div style="display:flex; flex-wrap:wrap; gap:0.5rem;">';
+          categories.forEach(function(cat) {
+            var isCorrect = cat.name === quizField.category;
+            var btnStyle = '';
+            if (quizAnswer !== null) {
+              if (quizAnswer === cat.name && isCorrect) btnStyle = 'background:var(--success);';
+              else if (quizAnswer === cat.name && !isCorrect) btnStyle = 'background:#ef4444;';
+              else if (isCorrect) btnStyle = 'background:var(--success); opacity:0.6;';
+              else btnStyle = 'opacity:0.4;';
+            }
+            html += '<button class="sib1-quiz-ans" data-cat="' + cat.name + '" style="font-size:0.78rem; padding:0.35rem 0.7rem; ' + btnStyle + '">' + cat.icon + ' ' + cat.name + '</button>';
+          });
+          html += '</div>';
+          if (quizFeedback) {
+            html += '<div style="margin-top:0.75rem; font-size:0.85rem; color:' + (quizAnswer === quizField.category ? 'var(--success)' : '#ef4444') + ';">' + quizFeedback + '</div>';
+            html += '<button id="sib1-quiz-next" style="margin-top:0.5rem; font-size:0.8rem;">Next Question →</button>';
+          }
+          html += '</div>';
+        }
+
+        // Tree
+        var searchLower = searchTerm.toLowerCase();
+        categories.forEach(function(cat, ci) {
+          var matchingFields = cat.fields.filter(function(f) {
+            return !searchTerm || f.name.toLowerCase().indexOf(searchLower) >= 0 || f.desc.toLowerCase().indexOf(searchLower) >= 0 || cat.name.toLowerCase().indexOf(searchLower) >= 0;
+          });
+          if (searchTerm && matchingFields.length === 0) return;
+
+          var isOpen = expanded[ci] || (searchTerm && matchingFields.length > 0);
+          html += '<div style="margin-bottom:0.5rem;">';
+          html += '<div class="sib1-cat-toggle" data-idx="' + ci + '" style="display:flex; align-items:center; gap:0.5rem; padding:0.6rem 0.75rem; background:var(--elevated); border-radius:6px; cursor:pointer; user-select:none; transition:background 0.15s;" onmouseover="this.style.background=\'#2f2f50\'" onmouseout="this.style.background=\'var(--elevated)\'">';
+          html += '<span style="font-size:1rem;">' + cat.icon + '</span>';
+          html += '<span style="flex:1; font-weight:600; font-size:0.9rem; color:var(--text-primary);">' + cat.name + '</span>';
+          html += '<span style="font-size:0.8rem; color:var(--text-muted);">' + cat.fields.length + ' fields</span>';
+          html += '<span style="color:var(--accent); font-size:0.85rem;">' + (isOpen ? '▼' : '▶') + '</span>';
+          html += '</div>';
+
+          if (isOpen) {
+            html += '<div style="padding:0.5rem 0 0 1.5rem;">';
+            matchingFields.forEach(function(f) {
+              var highlighted = searchTerm ? f.name.replace(new RegExp('(' + searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'), '<mark style="background:var(--warm); color:#000; border-radius:2px; padding:0 2px;">$1</mark>') : f.name;
+              html += '<div style="margin-bottom:0.6rem; padding:0.5rem 0.75rem; background:var(--page-bg); border-radius:6px; border-left:2px solid #8b5cf630;">';
+              html += '<div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">';
+              html += '<span style="font-family:monospace; font-size:0.85rem; color:var(--accent-light); font-weight:600;">' + highlighted + '</span>';
+              html += '<span style="font-size:0.65rem; background:#8b5cf625; color:var(--accent); padding:1px 6px; border-radius:10px; font-weight:600;">→ ' + f.chapter + '</span>';
+              html += '</div>';
+              html += '<div style="font-size:0.8rem; color:var(--text-secondary); margin-top:0.25rem;">' + f.desc + '</div>';
+              html += '</div>';
+            });
+            html += '</div>';
+          }
+          html += '</div>';
+        });
+
+        content.innerHTML = html;
+
+        // Bind events
+        var searchInput = document.getElementById('sib1-search');
+        if (searchInput) {
+          searchInput.addEventListener('input', function() {
+            searchTerm = this.value;
+            render();
+            // Refocus
+            var si = document.getElementById('sib1-search');
+            if (si) { si.focus(); si.setSelectionRange(si.value.length, si.value.length); }
+          });
+        }
+
+        var quizToggle = document.getElementById('sib1-quiz-toggle');
+        if (quizToggle) {
+          quizToggle.addEventListener('click', function() {
+            quizMode = !quizMode;
+            if (quizMode) pickQuiz();
+            render();
+          });
+        }
+
+        document.querySelectorAll('.sib1-cat-toggle').forEach(function(el) {
+          el.addEventListener('click', function() {
+            var idx = parseInt(this.getAttribute('data-idx'));
+            expanded[idx] = !expanded[idx];
+            render();
+          });
+        });
+
+        document.querySelectorAll('.sib1-quiz-ans').forEach(function(el) {
+          el.addEventListener('click', function() {
+            if (quizAnswer !== null) return;
+            quizAnswer = this.getAttribute('data-cat');
+            if (quizAnswer === quizField.category) {
+              quizFeedback = '✓ Correct! ' + quizField.field.name + ' belongs in ' + quizField.category + '.';
+            } else {
+              quizFeedback = '✗ Not quite. ' + quizField.field.name + ' belongs in ' + quizField.category + '.';
+            }
+            render();
+          });
+        });
+
+        var nextQ = document.getElementById('sib1-quiz-next');
+        if (nextQ) {
+          nextQ.addEventListener('click', function() {
+            pickQuiz();
+            render();
+          });
+        }
+      }
+
+      render();
+    } catch(e) {
+      document.getElementById('sib1-content').innerHTML = '<p style="color:var(--text-muted);">Interactive widget could not load. SIB1 contains six major categories: Cell Access Related Info, Cell Selection Info, RACH Config Common, Scheduling Info, Serving Cell Config Common, and Connection Related Info.</p>';
+    }
+  })();
+  </script>
+</body>
+</html>

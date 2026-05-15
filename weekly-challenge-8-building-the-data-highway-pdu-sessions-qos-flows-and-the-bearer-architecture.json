@@ -1,0 +1,458 @@
+{
+  "metadata": {
+    "chapterTitle": "Building the Data Highway — PDU Sessions, QoS Flows, and the Bearer Architecture",
+    "weekNumber": 8,
+    "estimatedMinutes": 8
+  },
+  "questions": [
+    {
+      "type": "mcq",
+      "tier": "warmup",
+      "stem": "During PDU session establishment, which network function is responsible for selecting the UPF and allocating an IP address to the UE?",
+      "options": [
+        "SMF (Session Management Function)",
+        "AMF (Access and Mobility Management Function)",
+        "gNB (Next Generation Node B)",
+        "UDM (Unified Data Management)"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "The SMF handles all session management duties, including selecting the appropriate UPF for the data path and allocating an IP address to the UE. The AMF forwards the NAS request but delegates session management to the SMF.",
+        "incorrect": "The AMF handles mobility and access management but does not manage sessions directly. Session-related tasks like UPF selection and IP address allocation are the responsibility of the SMF, which is the dedicated session management function in the 5G Core."
+      },
+      "difficulty": 1,
+      "variants": [
+        {
+          "stem": "Which 5G Core network function establishes N4 session rules with the UPF during PDU session setup?",
+          "options": [
+            "SMF (Session Management Function)",
+            "AMF (Access and Mobility Management Function)",
+            "PCF (Policy Control Function)",
+            "AUSF (Authentication Server Function)"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "The SMF communicates directly with the UPF over the N4 reference point to install packet forwarding rules, QoS enforcement rules, and usage reporting rules. This is a core part of the SMF's session management responsibility.",
+            "incorrect": "The N4 interface specifically connects the SMF to the UPF. While the PCF provides policy input and the AMF relays NAS messages, only the SMF directly programs the UPF's forwarding behavior through N4 session rules."
+          }
+        }
+      ]
+    },
+    {
+      "type": "mcq",
+      "tier": "warmup",
+      "stem": "In 5G NR, what identifier is used to uniquely identify a QoS flow within a PDU session?",
+      "options": [
+        "QFI (QoS Flow Identifier)",
+        "5QI (5G QoS Identifier)",
+        "DRB ID (Data Radio Bearer Identifier)",
+        "S-NSSAI (Single Network Slice Selection Assistance Information)"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "The QFI (QoS Flow Identifier) uniquely identifies each QoS flow within a PDU session. The 5QI, by contrast, defines the QoS characteristics (delay, error rate, priority) associated with that flow, but multiple flows could share the same 5QI value.",
+        "incorrect": "The 5QI defines the QoS profile (priority, delay budget, error rate) but does not identify individual flows. The QFI is the per-flow identifier used within a PDU session. DRB IDs identify radio bearers, not QoS flows, and S-NSSAI identifies network slices."
+      },
+      "difficulty": 1,
+      "variants": [
+        {
+          "stem": "Which parameter defines the specific QoS characteristics — such as packet delay budget, packet error rate, and scheduling priority — for a QoS flow in 5G NR?",
+          "options": [
+            "5QI (5G QoS Identifier)",
+            "QFI (QoS Flow Identifier)",
+            "DRB ID (Data Radio Bearer Identifier)",
+            "RNTI (Radio Network Temporary Identifier)"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "The 5QI is a standardized scalar that maps to a predefined set of QoS characteristics including packet delay budget, packet error rate, and scheduling priority level. Each QoS flow is associated with a 5QI that tells the network how to treat its packets.",
+            "incorrect": "The QFI identifies which flow a packet belongs to, but it does not define the QoS treatment. The 5QI is the parameter that maps to specific QoS characteristics. DRB IDs and RNTIs serve radio-layer identification purposes and do not define QoS profiles."
+          }
+        }
+      ]
+    },
+    {
+      "type": "two-stage",
+      "tier": "core",
+      "stem": "Which protocol layer in the 5G NR user plane is responsible for mapping QoS flows to Data Radio Bearers (DRBs)?",
+      "options": [
+        "SDAP (Service Data Adaptation Protocol)",
+        "PDCP (Packet Data Convergence Protocol)",
+        "RLC (Radio Link Control)",
+        "MAC (Medium Access Control)"
+      ],
+      "correctIndex": 0,
+      "justifications": [
+        "SDAP is a new layer introduced in 5G NR specifically to handle QoS flow-to-DRB mapping, sitting above PDCP in the user plane stack",
+        "SDAP replaces PDCP's role from LTE and handles both ciphering and QoS mapping in a single layer",
+        "SDAP performs the mapping because it operates at the NAS layer and has visibility into end-to-end QoS requirements",
+        "SDAP handles QoS mapping because it is the lowest layer in the protocol stack and closest to the physical channel"
+      ],
+      "correctJustificationIndex": 0,
+      "feedback": {
+        "correct": "SDAP is indeed a new protocol layer introduced specifically in 5G NR (not present in LTE) that sits above PDCP. Its primary function is mapping QoS flows identified by QFI to the appropriate DRBs, enabling the flexible QoS architecture where multiple flows can share or be separated across bearers.",
+        "incorrect": "PDCP handles ciphering, header compression, and reordering — not QoS flow mapping. RLC handles segmentation and ARQ, while MAC handles multiplexing and HARQ. The QoS flow-to-DRB mapping function is handled by SDAP, which is a new layer added in 5G NR above PDCP.",
+        "wrongReason": "While SDAP is correct, be careful about its exact position and role. SDAP does not replace PDCP — it is a separate layer above PDCP. It also does not operate at the NAS layer; it is an Access Stratum protocol. Its role is specifically QoS flow-to-DRB mapping, not ciphering or other PDCP functions."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "A 5G NR UE has a PDU session with three QoS flows (voice, video, and best-effort data). Which protocol layer decides which DRB each flow's packets are sent on?",
+          "options": [
+            "SDAP (Service Data Adaptation Protocol)",
+            "MAC (Medium Access Control)",
+            "PDCP (Packet Data Convergence Protocol)",
+            "RLC (Radio Link Control)"
+          ],
+          "correctIndex": 0,
+          "justifications": [
+            "SDAP was introduced in 5G NR to perform QoS flow-to-DRB mapping based on the QFI marking on each packet, and it sits at the top of the Access Stratum user plane stack",
+            "SDAP performs this mapping because it is responsible for scheduling decisions and knows which radio resources are available",
+            "SDAP handles this because it encrypts each flow differently and must separate them before ciphering occurs at PDCP",
+            "SDAP maps flows to DRBs because it performs header compression and needs to know the QoS class for compression efficiency"
+          ],
+          "correctJustificationIndex": 0,
+          "feedback": {
+            "correct": "SDAP examines the QFI marking on each downlink/uplink packet and routes it to the correct DRB. This is a pure mapping function — it does not schedule, cipher, or compress. It sits at the top of the AS user plane, receiving packets from the IP layer and directing them to the appropriate PDCP entity for the chosen DRB.",
+            "incorrect": "Scheduling is a MAC function, ciphering is a PDCP function, and header compression is also PDCP. None of these layers perform QoS flow-to-DRB mapping. That responsibility belongs exclusively to SDAP in 5G NR.",
+            "wrongReason": "SDAP performs the mapping correctly, but the reason matters: SDAP does not make scheduling decisions (that's MAC), does not handle ciphering (that's PDCP), and does not do header compression (also PDCP). Its role is narrowly defined as QoS flow-to-DRB mapping."
+          }
+        }
+      ]
+    },
+    {
+      "type": "assertion-reason",
+      "tier": "core",
+      "stem": "Evaluate the relationship between these two statements:",
+      "assertion": "In 5G NR, multiple QoS flows within a single PDU session can be mapped to the same Data Radio Bearer (DRB).",
+      "reason": "The SDAP layer enables flexible QoS flow-to-DRB mapping, allowing the network to aggregate flows with similar QoS requirements onto shared bearers to conserve radio resources.",
+      "correctRelationship": "both-true-reason-explains",
+      "feedback": {
+        "correct": "Both statements are true, and the reason correctly explains the assertion. The SDAP layer's flexible mapping capability is precisely what allows multiple QoS flows to share a DRB. This is a key architectural difference from LTE, where there was a rigid one-to-one mapping between EPS bearers and radio bearers. In 5G, SDAP can aggregate similar flows onto one DRB to reduce signaling and resource overhead.",
+        "incorrect": "A common error is thinking that each QoS flow must have its own dedicated DRB. In fact, 5G NR's architecture specifically allows many-to-one mapping of QoS flows to DRBs through SDAP. Another error is thinking the statements are both true but unrelated — the SDAP layer's mapping function is directly what enables this aggregation."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "Evaluate the relationship between these two statements:",
+          "assertion": "A single PDU session in 5G can only contain QoS flows that all share the same 5QI value.",
+          "reason": "The QoS Flow Identifier (QFI) is derived directly from the 5QI, so each unique 5QI automatically creates a unique QoS flow.",
+          "correctRelationship": "both-false",
+          "feedback": {
+            "correct": "Both statements are false. A single PDU session can contain QoS flows with different 5QI values — for example, one GBR flow for voice and one non-GBR flow for web browsing within the same session. The QFI is an independent identifier assigned to each flow; it is not derived from the 5QI. Multiple flows could theoretically have the same 5QI but different QFIs.",
+            "incorrect": "A PDU session is designed to carry multiple QoS flows with potentially different QoS requirements. The QFI and 5QI are separate identifiers serving different purposes: QFI identifies the flow, while 5QI defines its QoS characteristics. They are not derived from each other."
+          }
+        }
+      ]
+    },
+    {
+      "type": "confidence-weighted",
+      "tier": "core",
+      "stem": "During PDU session establishment, in what order do the following events occur? (1) UPF receives N4 session rules from the SMF, (2) UE sends NAS PDU Session Establishment Request, (3) gNB sets up the DRB with GTP-U tunnels, (4) SMF selects a UPF and allocates an IP address.",
+      "options": [
+        "2 → 4 → 1 → 3",
+        "2 → 1 → 4 → 3",
+        "4 → 2 → 3 → 1",
+        "2 → 4 → 3 → 1"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "The correct sequence is: the UE initiates by sending the NAS request (via AMF to SMF), then the SMF selects the UPF and allocates an IP address, then the SMF programs the UPF with N4 session rules, and finally the gNB sets up the DRB with GTP-U tunnels. This entire end-to-end chain must complete before the phone can actually send or receive IP packets.",
+        "incorrect": "The most common error is placing the DRB setup before the UPF is configured, or thinking the UPF is selected before the UE even requests a session. Remember the logical flow: the UE must request first, then the core network provisions the data path (SMF selects UPF, programs it via N4), and only then does the radio access network set up the bearer."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "Which of the following correctly describes the signaling path for a PDU Session Establishment Request from the UE to the SMF?",
+          "options": [
+            "UE → gNB (via RRC/SRB) → AMF (via N2) → SMF (via internal service-based interface)",
+            "UE → gNB (via RRC/SRB) → SMF (via N4) → UPF (via N6)",
+            "UE → gNB (via DRB) → UPF (via GTP-U) → SMF (via N4)",
+            "UE → AMF (direct NAS over Uu) → UPF (via N4) → SMF (via N11)"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "The PDU Session Establishment Request is a NAS message carried over an SRB from the UE to the gNB, which forwards it to the AMF over the N2 interface. The AMF then routes the session-related NAS message to the SMF. The UE never communicates directly with the SMF or UPF for signaling purposes.",
+            "incorrect": "A common misconception is that the UE communicates directly with the SMF or that the request goes through the user plane path (DRB/UPF). PDU session establishment is a control plane procedure: NAS messages travel UE → gNB → AMF → SMF. The UPF is only involved after the SMF decides to set up the data path."
+          }
+        }
+      ]
+    },
+    {
+      "type": "confidence-weighted",
+      "tier": "core",
+      "stem": "In 5G NR, what is the fundamental difference between the control plane and the user plane?",
+      "options": [
+        "The control plane carries signaling messages for connection management and mobility, while the user plane carries actual application data such as IP packets",
+        "The control plane operates only on FR2 (mmWave) frequencies, while the user plane operates only on FR1 (sub-6 GHz)",
+        "The control plane handles uplink data and the user plane handles downlink data",
+        "The control plane is used during initial cell search and the user plane takes over permanently once connected"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "The control plane carries signaling (RRC, NAS messages for registration, security, session management), while the user plane carries application data (IP packets, streaming content, etc.). Both planes can use any frequency range and both exist in uplink and downlink directions simultaneously.",
+        "incorrect": "Control and user planes are not divided by frequency range or by uplink/downlink direction. They are functionally different: control plane handles signaling and management messages; user plane handles actual user data. Both planes operate continuously — the control plane does not hand off to the user plane."
+      },
+      "difficulty": 2,
+      "isSpacedReview": true,
+      "sourceChapter": 1,
+      "variants": [
+        {
+          "stem": "A 5G NR UE is simultaneously browsing the web and performing a handover to a neighboring cell. Which plane carries the handover signaling and which carries the web traffic?",
+          "options": [
+            "Handover signaling uses the control plane; web browsing data uses the user plane",
+            "Both handover signaling and web data use the user plane since data is actively flowing",
+            "Handover signaling uses the user plane because it is urgent; web data uses the control plane",
+            "Both use the control plane until the handover completes, then both switch to user plane"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "Handover signaling (RRC Reconfiguration messages) is a control plane procedure, while web browsing data (IP packets) flows through the user plane. These two planes operate independently and simultaneously — a handover can proceed while user data continues to flow.",
+            "incorrect": "The distinction is about the type of information, not urgency or timing. Signaling messages (RRC, NAS) always travel on the control plane regardless of urgency. User data (IP packets) always travels on the user plane. Both planes can be active at the same time."
+          }
+        }
+      ]
+    },
+    {
+      "type": "two-stage",
+      "tier": "core",
+      "stem": "In 5G Standalone (SA) architecture, which core network function serves as the equivalent of the LTE SGW+PGW combined user plane function?",
+      "options": [
+        "UPF (User Plane Function)",
+        "AMF (Access and Mobility Management Function)",
+        "SMF (Session Management Function)",
+        "gNB (Next Generation Node B)"
+      ],
+      "correctIndex": 0,
+      "justifications": [
+        "The 5G Core separated user plane forwarding into the UPF, which handles packet routing, forwarding, and anchoring — functions that were split between the SGW and PGW in LTE's EPC",
+        "The UPF replaced the SGW and PGW because 5G eliminated the distinction between control plane and user plane in the core network",
+        "The UPF combines SGW and PGW functionality because 5G consolidated all core network functions into a single entity",
+        "The UPF is equivalent to the SGW+PGW because it handles both authentication and packet forwarding in 5G"
+      ],
+      "correctJustificationIndex": 0,
+      "feedback": {
+        "correct": "In LTE, user plane packet forwarding was handled by both the SGW (local anchor) and PGW (external anchor). The 5G Core's CUPS-inspired architecture consolidated these user plane forwarding functions into the UPF, while separating out the control plane functions into AMF and SMF. This separation enables flexible UPF placement for edge computing scenarios.",
+        "incorrect": "The AMF handles access and mobility management (control plane), and the SMF handles session management (control plane). Neither processes user data packets. The UPF is the only core network function that touches user plane data, replacing the SGW and PGW's forwarding roles.",
+        "wrongReason": "Students may correctly identify UPF but misunderstand why. 5G did not eliminate the control/user plane distinction — it actually strengthened it by cleanly separating them. The SMF handles the control plane aspects of what the PGW used to do, while the UPF handles only user plane forwarding. Authentication is handled by AUSF, not the UPF."
+      },
+      "difficulty": 2,
+      "isSpacedReview": true,
+      "sourceChapter": 3,
+      "variants": [
+        {
+          "stem": "In an EN-DC (NSA Option 3x) deployment, which node acts as the user plane anchor in the core network for NR traffic?",
+          "options": [
+            "SGW/PGW in the EPC (since EN-DC uses the 4G core)",
+            "UPF in the 5G Core",
+            "The MeNB (Master eNB) serves as the core user plane anchor",
+            "AMF in the 5G Core"
+          ],
+          "correctIndex": 0,
+          "justifications": [
+            "EN-DC (Option 3x) uses the LTE eNB as master node connected to the EPC, so user plane data is anchored at the SGW/PGW even though the secondary NR node provides additional radio capacity",
+            "The SGW/PGW is used because 5G NR cannot connect to the 5G Core under any deployment option",
+            "The EPC handles EN-DC traffic because the UPF had not been standardized when NSA was first deployed",
+            "The SGW/PGW anchors the user plane because EN-DC does not support dual connectivity — only one path is active at a time"
+          ],
+          "correctJustificationIndex": 0,
+          "feedback": {
+            "correct": "In EN-DC, the LTE eNB is the master node connected to the EPC (MME on control plane, SGW/PGW on user plane). The NR gNB acts as a secondary node providing additional radio capacity, but the user plane is ultimately anchored at the SGW/PGW. This is fundamentally different from SA where the UPF anchors the user plane.",
+            "incorrect": "EN-DC specifically uses the 4G core (EPC), not the 5G Core. The AMF/SMF/UPF belong to the 5G Core and are not used in EN-DC. The MeNB is a radio access node, not a core network anchor. EN-DC absolutely supports dual connectivity — that is literally what 'DC' stands for.",
+            "wrongReason": "The correct answer is that the EPC handles it, but the reason must be specific: it is because EN-DC uses the LTE master node architecture connected to EPC, not because the UPF did not exist or because dual connectivity is not supported."
+          }
+        }
+      ]
+    },
+    {
+      "type": "agreement-matrix",
+      "tier": "challenge",
+      "stem": "Classify each statement about the 5G NR user plane protocol stack layers:",
+      "statements": [
+        {
+          "text": "SDAP performs ciphering and integrity protection of user plane data",
+          "correct": "never"
+        },
+        {
+          "text": "PDCP performs header compression (ROHC) for IP packet headers",
+          "correct": "always"
+        },
+        {
+          "text": "RLC in Acknowledged Mode (AM) performs segmentation and ARQ retransmission",
+          "correct": "always"
+        },
+        {
+          "text": "MAC is responsible for multiplexing data from multiple logical channels and performing HARQ",
+          "correct": "always"
+        },
+        {
+          "text": "A single DRB carries packets from multiple QoS flows",
+          "correct": "sometimes"
+        },
+        {
+          "text": "RLC segmentation is needed for every user plane packet transmitted over the air interface",
+          "correct": "sometimes"
+        },
+        {
+          "text": "GTP-U tunnels are used on the Uu air interface between UE and gNB",
+          "correct": "never"
+        }
+      ],
+      "feedback": {
+        "correct": "Key distinctions: SDAP only maps QoS flows to DRBs — ciphering is PDCP's job. A DRB can carry multiple flows (when they have similar QoS requirements) or just one (for critical GBR flows), hence 'sometimes.' RLC segmentation only occurs when PDUs exceed the transport block size, not for every packet. GTP-U tunnels exist between gNB and UPF on the N3 backhaul interface, not on the radio air interface.",
+        "incorrect": "The most common confusions: (1) attributing ciphering to SDAP instead of PDCP, (2) assuming every DRB always carries multiple flows (it depends on network configuration and flow criticality), (3) thinking RLC always segments (small packets may fit without segmentation), and (4) confusing where GTP-U tunnels terminate — they are on the N3 backhaul, not the Uu air interface."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "Classify each statement about QoS flows and PDU sessions in 5G NR:",
+          "statements": [
+            {
+              "text": "A GBR QoS flow provides a guaranteed minimum bit rate from the network",
+              "correct": "always"
+            },
+            {
+              "text": "A non-GBR QoS flow receives zero bandwidth during network congestion",
+              "correct": "sometimes"
+            },
+            {
+              "text": "Each PDU session is associated with exactly one network slice (S-NSSAI)",
+              "correct": "always"
+            },
+            {
+              "text": "A UE can have multiple PDU sessions active simultaneously",
+              "correct": "sometimes"
+            },
+            {
+              "text": "The 5QI value determines the IP address assigned to the UE",
+              "correct": "never"
+            },
+            {
+              "text": "Reflective QoS allows the UE to derive uplink QoS rules from observed downlink traffic",
+              "correct": "always"
+            },
+            {
+              "text": "A PDU session can exist without any QoS flows",
+              "correct": "never"
+            }
+          ],
+          "feedback": {
+            "correct": "Key distinctions: GBR flows always have guaranteed bandwidth by definition. Non-GBR flows may get reduced bandwidth during congestion but are not guaranteed to get zero — it depends on load, hence 'sometimes.' Each PDU session maps to one S-NSSAI, but a UE can have multiple sessions to different slices or DNNs. The 5QI defines QoS treatment, not addressing. Every PDU session must have at least one default QoS flow.",
+            "incorrect": "Common errors include thinking non-GBR flows are always completely starved during congestion (they still compete for available resources), or that the 5QI has anything to do with IP addressing (IP allocation is the SMF's job, independent of QoS parameters)."
+          }
+        }
+      ]
+    },
+    {
+      "type": "slider-estimation",
+      "tier": "challenge",
+      "stem": "The standardized 5QI value 1 (used for conversational voice, a GBR flow) specifies a packet delay budget. Estimate this one-way packet delay budget in milliseconds.",
+      "unit": "ms",
+      "correctValue": 100,
+      "acceptableRange": [
+        80,
+        120
+      ],
+      "sliderMin": 0,
+      "sliderMax": 500,
+      "feedback": {
+        "correct": "The standardized packet delay budget for 5QI 1 (conversational voice) is 100 ms. This budget represents the maximum acceptable one-way delay from the UE to the UPF egress point, ensuring voice quality remains acceptable for real-time conversation.",
+        "incorrect": "Students often overestimate this value, thinking voice can tolerate several hundred milliseconds of delay. In practice, conversational voice requires tight latency bounds — the 100 ms budget is already the upper limit for acceptable quality. Conversely, some underestimate it by confusing it with the much tighter budgets (e.g., 5–20 ms) designed for URLLC services."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "The QoS Flow Identifier (QFI) is encoded as a fixed-width bit field in 5G NR packet headers. Estimate the maximum number of distinct QoS flows that can exist within a single PDU session based on this bit width.",
+          "unit": "flows",
+          "correctValue": 64,
+          "acceptableRange": [
+            56,
+            72
+          ],
+          "sliderMin": 1,
+          "sliderMax": 256,
+          "feedback": {
+            "correct": "The QFI is encoded as a 6-bit field, yielding 2^6 = 64 possible values. This means a single PDU session can theoretically contain up to 64 distinct QoS flows, though in practice most sessions use far fewer.",
+            "incorrect": "Students often guess 128 or 256, mentally assuming a 7- or 8-bit field. The QFI is actually 6 bits, giving exactly 64 possible values. Others guess too low (8 or 16), underestimating the flexibility designed into the 5G QoS architecture."
+          }
+        }
+      ]
+    },
+    {
+      "type": "assertion-reason",
+      "tier": "core",
+      "stem": "Evaluate the relationship between these two statements:",
+      "assertion": "A UE must be in RRC CONNECTED state before it can initiate PDU session establishment.",
+      "reason": "PDU session establishment requires NAS signaling, and NAS messages can only be transported when a Signaling Radio Bearer (SRB) exists, which requires an active RRC connection.",
+      "correctRelationship": "both-true-reason-explains",
+      "feedback": {
+        "correct": "Both statements are true, and the reason correctly explains the assertion. PDU session establishment is a NAS procedure — the UE sends a NAS PDU Session Establishment Request that must travel through the RRC layer via SRBs to reach the gNB and then the AMF/SMF. Without an RRC connection and its established SRBs, there is no transport path for these NAS messages. This is why RRC connection establishment must precede PDU session setup.",
+        "incorrect": "Some students think NAS messages can be sent in RRC IDLE state. While the UE retains its NAS registration context in IDLE, it cannot exchange new NAS signaling without first transitioning to RRC CONNECTED to establish SRBs. Others may think PDU sessions are purely a user plane concept, but PDU session establishment is fundamentally a control plane (NAS) procedure requiring signaling transport."
+      },
+      "difficulty": 2,
+      "isSpacedReview": true,
+      "sourceChapter": 7,
+      "variants": [
+        {
+          "stem": "Evaluate the relationship between these two statements:",
+          "assertion": "A UE in RRC INACTIVE state can send user plane data immediately without any state transition.",
+          "reason": "RRC INACTIVE state preserves the UE's AS security context, so no new security setup is needed before data transmission.",
+          "correctRelationship": "a-false-b-true",
+          "feedback": {
+            "correct": "The assertion is false because a UE in RRC INACTIVE must transition to RRC CONNECTED via an RRC Resume procedure before sending user plane data. However, the reason is true: INACTIVE state does preserve the AS security context and UE context at the last serving gNB, which is precisely why the resume procedure is faster than establishing a new connection from IDLE. The preserved context is a true fact, but it does not enable immediate data transmission without a state transition.",
+            "incorrect": "The key error is assuming that preserving security context means no state transition is needed. While RRC INACTIVE saves context to enable fast resumption, the UE still must perform an RRC Resume procedure to re-establish DRBs and move to CONNECTED before sending data. INACTIVE is an optimization for fast return to CONNECTED, not a state that supports active data transfer."
+          }
+        }
+      ]
+    },
+    {
+      "type": "boss",
+      "tier": "boss",
+      "stem": "A hospital deploys a 5G SA network for a mobile medical device (UE) that runs three simultaneous applications within a single PDU session: (1) real-time remote surgery video requiring guaranteed 20 Mbps with ultra-low latency, (2) high-resolution medical image uploads that are delay-tolerant but need reliable delivery, and (3) routine software update downloads. How does the 5G NR architecture handle the end-to-end data path for these three traffic types?",
+      "options": [
+        "Three QoS flows are created with different 5QI values; SDAP maps the surgery video to a dedicated GBR DRB while potentially aggregating the image uploads and software updates onto a shared non-GBR DRB",
+        "Three separate PDU sessions are required because each application has different QoS requirements and cannot share a single session",
+        "A single QoS flow with the highest-priority 5QI is created for all three applications, and the MAC scheduler differentiates their treatment at the physical layer",
+        "Three DRBs are always created with a mandatory one-to-one mapping to QoS flows, because 5G NR does not allow multiple flows on one bearer"
+      ],
+      "correctIndex": 0,
+      "justifications": [
+        "The 5G QoS architecture allows multiple QoS flows with different 5QI values within one PDU session, and SDAP's flexible mapping enables critical GBR flows to receive dedicated DRBs while less critical non-GBR flows share bearers to conserve radio resources",
+        "Each application requires a separate PDU session because the SMF allocates one IP address per session, and different QoS treatments require different IP addresses for routing",
+        "5G NR mandates a one-to-one mapping between QoS flows and DRBs because SDAP cannot multiplex multiple flows onto a shared bearer",
+        "The correct answer works because the MAC layer alone handles all QoS differentiation through scheduling priority, making the SDAP layer and DRB mapping architecture irrelevant to QoS treatment"
+      ],
+      "correctJustificationIndex": 0,
+      "feedback": {
+        "correct": "This scenario demonstrates three key concepts working together: (1) a single PDU session can contain multiple QoS flows with different 5QI values — the surgery video gets a GBR 5QI with stringent delay and rate guarantees, while the others get non-GBR 5QIs; (2) SDAP performs flexible flow-to-DRB mapping, giving the critical surgery flow its own dedicated DRB while potentially aggregating the less critical flows onto a shared bearer; (3) the full protocol stack contributes — PDCP ciphers all flows, RLC in AM mode provides reliable ARQ delivery for the image uploads, MAC handles HARQ and scheduling according to each bearer's priority, and GTP-U tunnels carry all flows to the UPF with QFI markings.",
+        "incorrect": "The key misconception is that different QoS requirements demand separate PDU sessions. A PDU session is designed to carry multiple QoS flows with different characteristics — that is the entire purpose of the QFI/5QI/SDAP architecture. Another error is assuming a rigid one-to-one flow-to-DRB mapping; 5G NR's architecture is specifically more flexible than LTE's bearer model, allowing many-to-one mapping through SDAP.",
+        "wrongReason": "Students who correctly identify the multi-flow answer may still misunderstand WHY it works. The flexibility comes from SDAP's explicit flow-to-DRB mapping capability, not from MAC scheduling alone (MAC operates at the DRB/transport block level, not the QoS flow level) and not from IP addressing (all flows in a PDU session share the same UE IP address). The end-to-end architecture — from 5QI definitions through SDAP mapping to DRB-level scheduling to GTP-U tunneling at the UPF — must work as an integrated system."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "An autonomous vehicle manufacturer uses a 5G SA-connected car with a single PDU session supporting three applications: (1) V2X safety messages requiring ultra-reliable low-latency GBR delivery, (2) HD map updates that are large but delay-tolerant (non-GBR), and (3) passenger entertainment streaming (non-GBR). Trace how the 5G NR data plane architecture handles these different traffic types from the application layer through the air interface.",
+          "options": [
+            "Three QoS flows with distinct 5QI values are established; SDAP maps the V2X safety flow to a dedicated GBR DRB and may aggregate map updates and entertainment onto a shared non-GBR DRB, with each layer (PDCP, RLC, MAC) processing traffic per-DRB",
+            "The gNB automatically creates three separate PDU sessions when it detects three different application types through deep packet inspection at the IP layer",
+            "All traffic shares one QoS flow and one DRB, with prioritization handled entirely by the application layer on the UE before packets enter the protocol stack",
+            "Three GTP-U tunnels are established directly between the UE and UPF, one per application, bypassing the gNB's radio bearer architecture entirely"
+          ],
+          "correctIndex": 0,
+          "justifications": [
+            "5G NR's layered QoS architecture allows one PDU session to carry multiple flows with different 5QI profiles, and SDAP's configurable mapping gives the network flexibility to dedicate bearers to safety-critical flows while sharing bearers for less demanding traffic, with PDCP/RLC/MAC processing each DRB according to its configured parameters",
+            "The three flows require three separate PDU sessions because GTP-U tunnels can only carry packets from a single QoS flow per tunnel",
+            "SDAP always maps each QoS flow to a unique DRB, so three flows always produce exactly three DRBs with no sharing possible under any configuration",
+            "QoS differentiation in 5G is handled entirely at the PHY layer through different modulation and coding schemes per flow, making upper-layer mapping mechanisms irrelevant"
+          ],
+          "correctJustificationIndex": 0,
+          "feedback": {
+            "correct": "The vehicle scenario follows the same multi-flow architecture: three QoS flows with different 5QI values share one PDU session. SDAP maps the critical V2X flow to its own GBR DRB for guaranteed treatment, while the two non-GBR flows can share a bearer. The full protocol stack participates: SDAP maps flows to DRBs, PDCP ciphers and compresses headers, RLC segments and provides ARQ where configured, MAC multiplexes and performs HARQ, and GTP-U carries QFI-marked packets between gNB and UPF on the N3 interface.",
+            "incorrect": "GTP-U tunnels carry QFI-marked packets for multiple flows — they do not require separate tunnels per flow. The gNB does not create PDU sessions (the SMF does via NAS signaling), and QoS is not handled purely at the PHY layer. The multi-layer architecture from 5QI definitions through SDAP mapping to DRB-level scheduling is fundamental to 5G's QoS differentiation.",
+            "wrongReason": "Identifying the multi-flow approach is correct, but the justification must recognize the full chain. QoS differentiation involves multiple protocol layers working together — SDAP for flow-to-DRB mapping, PDCP/RLC/MAC for per-DRB processing with different configurations, and GTP-U for backhaul transport with QFI marking. It is not just PHY modulation or just GTP-U tunneling."
+          }
+        }
+      ]
+    }
+  ]
+}

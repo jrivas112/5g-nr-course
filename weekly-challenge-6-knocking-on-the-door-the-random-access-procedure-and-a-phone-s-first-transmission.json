@@ -1,0 +1,443 @@
+{
+  "metadata": {
+    "chapterTitle": "Knocking on the Door — The Random Access Procedure and a Phone's First Transmission",
+    "weekNumber": 6,
+    "estimatedMinutes": 12
+  },
+  "questions": [
+    {
+      "type": "mcq",
+      "tier": "warmup",
+      "stem": "Before the RACH procedure, the UE has been performing receive-only operations. What is the fundamental problem that RACH must solve for the UE's first uplink transmission?",
+      "options": [
+        "The gNB does not know the UE's distance, so the UE's uplink transmission timing is unknown and could collide with other transmissions",
+        "The UE does not know which frequency to transmit on because the downlink and uplink use different bands",
+        "The gNB must first authenticate the UE's SIM card before any uplink transmission is allowed",
+        "The UE has not yet decoded the MIB and therefore lacks basic system parameters"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "The core problem is uplink timing. The UE knows downlink timing from the SSB, but the gNB has no knowledge of the UE's round-trip propagation delay. Without this, the UE's signal could arrive at the wrong time and interfere with other UEs' scheduled uplink slots.",
+        "incorrect": "While frequency and authentication are relevant to cellular access, the fundamental engineering challenge RACH addresses is timing. The gNB cannot schedule an uplink transmission from a UE whose distance — and therefore propagation delay — is completely unknown."
+      },
+      "difficulty": 1,
+      "variants": [
+        {
+          "stem": "A UE has successfully decoded SSB, MIB, and SIB1. It now needs to transmit for the first time. Why can't the gNB simply schedule a normal uplink grant for this UE?",
+          "options": [
+            "The gNB doesn't know the UE exists yet, so it cannot assign uplink timing or resources to it",
+            "The UE's radio hardware must be calibrated by a special downlink signal before it can transmit",
+            "Normal uplink grants require the UE to have already completed authentication with the core network",
+            "The UE must first transmit its device capabilities before the gNB can generate a valid grant"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "This is the chicken-and-egg problem of initial access: the gNB cannot schedule a UE it doesn't know about. The RACH procedure is the mechanism by which a UE announces its existence and receives its first timing correction and uplink grant.",
+            "incorrect": "The key insight is that before RACH, the gNB is completely unaware of the UE. All prior steps (SSB, MIB, SIB1) were receive-only operations. The UE must use a contention-based channel (PRACH) specifically because no dedicated resources have been assigned to it yet."
+          }
+        }
+      ]
+    },
+    {
+      "type": "mcq",
+      "tier": "warmup",
+      "stem": "What is the correct sequence of messages in the 4-step RACH procedure?",
+      "options": [
+        "Msg1: PRACH preamble → Msg2: Random Access Response → Msg3: RRC connection request → Msg4: Contention resolution",
+        "Msg1: RRC connection request → Msg2: Random Access Response → Msg3: PRACH preamble → Msg4: Contention resolution",
+        "Msg1: PRACH preamble → Msg2: Contention resolution → Msg3: RRC connection request → Msg4: Random Access Response",
+        "Msg1: Random Access Response → Msg2: PRACH preamble → Msg3: Contention resolution → Msg4: RRC connection request"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "The 4-step RACH flows logically: the UE sends a preamble (Msg1), the gNB responds with timing advance and an uplink grant (Msg2/RAR), the UE uses that grant to send its identity and connection request (Msg3), and the gNB confirms which UE won if a collision occurred (Msg4).",
+        "incorrect": "Think of the logical order: the UE must first announce itself with something simple (a preamble), then receive timing correction before it can send anything more complex. Only after the gNB provides an uplink grant in the RAR can the UE transmit its actual connection request."
+      },
+      "difficulty": 1,
+      "variants": [
+        {
+          "stem": "In the 2-step RACH procedure, what do MsgA and MsgB correspond to from the 4-step procedure?",
+          "options": [
+            "MsgA combines Msg1 and Msg3 (preamble + payload); MsgB combines Msg2 and Msg4 (RAR + contention resolution)",
+            "MsgA is identical to Msg1; MsgB combines Msg2, Msg3, and Msg4",
+            "MsgA combines Msg1 and Msg2; MsgB combines Msg3 and Msg4",
+            "MsgA is a completely new message type unrelated to the 4-step messages; MsgB is identical to Msg4"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "The 2-step RACH achieves its latency reduction by bundling: the UE sends the preamble and its data payload together in MsgA (combining Msg1+Msg3), and the gNB responds with the RAR and contention resolution combined in MsgB (combining Msg2+Msg4). This halves the number of round trips.",
+            "incorrect": "The 2-step RACH doesn't eliminate any of the 4-step procedure's functions — it combines them. The UE still sends a preamble and a data payload, and the gNB still provides timing advance and contention resolution. The key is which messages are bundled together to reduce latency."
+          }
+        }
+      ]
+    },
+    {
+      "type": "two-stage",
+      "tier": "core",
+      "stem": "A UE transmits a PRACH preamble (Msg1) and receives a Random Access Response (Msg2) containing a Timing Advance value of 30. What does this Timing Advance value primarily represent?",
+      "options": [
+        "A correction the UE must apply to shift its uplink transmissions earlier to compensate for propagation delay",
+        "The number of subframes the UE must wait before transmitting Msg3",
+        "The signal strength threshold the UE must exceed for future PRACH attempts",
+        "The frequency offset the UE must apply to align its uplink carrier with the gNB"
+      ],
+      "correctIndex": 0,
+      "justifications": [
+        "The gNB estimates the round-trip propagation delay from the Zadoff-Chu preamble's arrival time and encodes it as a TA value, telling the UE to transmit earlier so its signal arrives aligned with the gNB's uplink slot boundary",
+        "The gNB measures the preamble's received power level and converts it to a timing offset that compensates for signal attenuation over distance",
+        "The TA value is a pre-configured constant based on the cell radius defined in SIB1, not derived from the actual preamble measurement",
+        "The Zadoff-Chu sequence encodes the UE's distance directly in its cyclic shift, so the TA is read from the sequence rather than measured by the gNB"
+      ],
+      "correctJustificationIndex": 0,
+      "feedback": {
+        "correct": "The PRACH preamble's Zadoff-Chu sequence has correlation properties that allow the gNB to measure exactly when the preamble arrived relative to when it was expected. This time difference equals the round-trip propagation delay. The TA value instructs the UE to advance (shift earlier) its future uplink transmissions by this amount so they arrive at the gNB perfectly time-aligned.",
+        "incorrect": "The Timing Advance is not about power, frequency, or scheduling — it is fundamentally a time correction. The gNB measures when the preamble arrives relative to the expected slot boundary, determines the round-trip delay, and tells the UE to compensate by transmitting earlier.",
+        "wrongReason": "Students often correctly identify TA as a timing correction but misunderstand the mechanism. The TA is actively measured by the gNB from each individual preamble's arrival time — it is not a fixed value from SIB1, not derived from power measurements, and not encoded within the Zadoff-Chu sequence itself. The gNB performs correlation-based detection to extract the delay."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "A network engineer observes that UEs in a particular cell consistently receive very large Timing Advance values in their Random Access Responses (Msg2). What does this indicate about these UEs?",
+          "options": [
+            "They are located far from the gNB, resulting in large round-trip propagation delays",
+            "They are transmitting their preambles at excessively high power levels",
+            "They are using the wrong preamble format for the cell's numerology",
+            "They are experiencing high levels of multipath interference near the gNB"
+          ],
+          "correctIndex": 0,
+          "justifications": [
+            "The TA value is derived from the gNB's measurement of the preamble's round-trip delay, which is directly proportional to the UE's distance — larger TA means greater distance and therefore greater propagation delay to compensate",
+            "Large TA values indicate the gNB is applying extra timing correction to compensate for processing delays caused by high preamble power saturating the receiver",
+            "The TA value is determined by the preamble format selected by the UE, not by the actual propagation delay measurement",
+            "Large TA values are caused by the gNB misinterpreting multipath reflections as direct path signals arriving late"
+          ],
+          "correctJustificationIndex": 0,
+          "feedback": {
+            "correct": "Timing Advance is a direct proxy for distance. Radio signals travel at the speed of light, so a larger round-trip delay measured from the preamble means the UE is physically farther from the gNB. Network engineers routinely use TA distributions as a diagnostic tool to understand the coverage footprint of their cells.",
+            "incorrect": "TA values directly reflect measured propagation delay, not power levels or preamble format. Since radio waves travel at a constant speed, larger TA values straightforwardly indicate greater physical distance between the UE and gNB.",
+            "wrongReason": "Recognising that large TA means far-away UEs is correct, but the reasoning must be precise: it is the measured round-trip delay from the preamble correlation that determines the TA, not some indirect inference. The gNB's receiver correlates the incoming signal with known Zadoff-Chu sequences and measures the time offset."
+          }
+        }
+      ]
+    },
+    {
+      "type": "assertion-reason",
+      "tier": "core",
+      "stem": "Evaluate the relationship between these two statements:",
+      "assertion": "Contention-free RACH (CFRA) is used for handover and beam recovery scenarios instead of contention-based RACH (CBRA).",
+      "reason": "In CFRA, the gNB pre-assigns a dedicated preamble to the UE, guaranteeing that no other UE will select the same preamble and eliminating the risk of collision.",
+      "correctRelationship": "both-true-reason-explains",
+      "feedback": {
+        "correct": "Both statements are true, and the reason correctly explains the assertion. Handover and beam recovery are time-critical operations that cannot tolerate the delays of contention resolution. By pre-assigning a unique preamble, CFRA guarantees collision-free access, making it the appropriate choice for these latency-sensitive scenarios.",
+        "incorrect": "Consider whether each statement is independently true, then whether the reason logically explains the assertion. CFRA does involve dedicated preamble assignment — this is its defining feature. And handover/beam recovery genuinely require faster, guaranteed access. The question is whether the dedicated preamble mechanism is what makes CFRA suitable for those scenarios."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "Evaluate the relationship between these two statements:",
+          "assertion": "In contention-based RACH (CBRA), two UEs may select the same preamble in the same RACH occasion, causing a collision.",
+          "reason": "CBRA uses a pool of 64 preambles that UEs select from randomly, so the probability of collision is non-zero whenever multiple UEs access simultaneously.",
+          "correctRelationship": "both-true-reason-explains",
+          "feedback": {
+            "correct": "Both statements are true, and the reason explains the assertion. With 64 preambles per RACH occasion selected randomly, collisions follow birthday-problem statistics — increasingly likely as more UEs attempt access simultaneously. This is an inherent design trade-off of contention-based access: it avoids the overhead of pre-coordination but accepts collision risk.",
+            "incorrect": "Evaluate each statement's truth independently first. In CBRA, UEs do randomly select preambles, and collisions are possible. The finite preamble pool (64 per occasion) combined with random selection directly creates the collision probability described in the assertion."
+          }
+        },
+        {
+          "stem": "Evaluate the relationship between these two statements:",
+          "assertion": "A UE performing initial access to a cell it has never connected to must use contention-based RACH (CBRA).",
+          "reason": "The gNB cannot pre-assign a dedicated preamble to a UE it does not yet know exists.",
+          "correctRelationship": "both-true-reason-explains",
+          "feedback": {
+            "correct": "Both statements are true and the reason perfectly explains the assertion. CFRA requires the gNB to signal a specific preamble to the UE in advance (e.g., via RRC signalling during handover preparation). For a brand-new UE that has never communicated with the gNB, no such signalling channel exists, making CBRA the only option.",
+            "incorrect": "Think about the prerequisite for CFRA: the gNB must already have a communication channel with the UE to assign a dedicated preamble. For initial access, no such channel exists — this is precisely the problem RACH is designed to solve. Both statements address this fundamental chicken-and-egg constraint."
+          }
+        }
+      ]
+    },
+    {
+      "type": "confidence-weighted",
+      "tier": "core",
+      "stem": "In the 4-step RACH procedure, two UEs accidentally select the same preamble in the same RACH occasion. Both receive Msg2 (RAR) and transmit Msg3. How is the collision ultimately resolved?",
+      "options": [
+        "Msg4 carries a contention resolution identity that matches only one UE's Msg3 — that UE succeeds, the other must retry RACH",
+        "The gNB detects the collision when two different Msg3s arrive and instructs both UEs to select new preambles",
+        "Both UEs are assigned the same C-RNTI and share uplink resources until one disconnects",
+        "The gNB compares the signal strengths of the two Msg3 transmissions and drops the weaker one silently"
+      ],
+      "correctIndex": 0,
+      "feedback": {
+        "correct": "Contention resolution in Msg4 is the elegant solution: the gNB echoes back the contention resolution identity (from the UE's Msg3 content) in Msg4. Only the UE whose identity matches considers the RACH procedure successful. The other UE detects a mismatch and restarts RACH from Msg1. This is why it's called 'contention resolution' — it resolves the ambiguity created by the preamble collision.",
+        "incorrect": "The gNB cannot explicitly detect a preamble collision in Msg1 — identical Zadoff-Chu sequences from similar distances look the same. The collision only becomes apparent when the gNB processes Msg3. Msg4 is specifically designed to resolve this: it carries an identity that only the winning UE can match, while the losing UE recognises the mismatch and retries."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "During a contention-based RACH procedure, UE-A and UE-B both select preamble #37 on the same RACH occasion. The gNB sends a single RAR (Msg2) for preamble #37. What happens next?",
+          "options": [
+            "Both UEs respond with Msg3 containing their unique identities; the gNB's Msg4 will match only one UE, and the other must restart RACH",
+            "Only the UE that transmitted the preamble with higher power receives the RAR — the other UE's preamble is suppressed",
+            "The gNB assigns both UEs the same temporary identity and separates them later using different uplink frequency allocations",
+            "Both UEs detect the collision upon receiving the shared RAR and immediately select new preambles without sending Msg3"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "Since both UEs selected the same preamble, the RAR addresses both of them (they both match on the preamble index). Both proceed to Msg3, each sending their unique contention resolution identity. The gNB processes whichever Msg3 it successfully decodes and echoes that identity in Msg4. The 'losing' UE sees a mismatched identity in Msg4 and restarts the RACH procedure.",
+            "incorrect": "UEs cannot detect a collision just from receiving the RAR — the RAR is addressed to a preamble index, not a specific UE. Both UEs see 'their' preamble acknowledged and both proceed with Msg3. The collision is only resolved at the Msg4 stage through identity matching."
+          }
+        }
+      ]
+    },
+    {
+      "type": "agreement-matrix",
+      "tier": "challenge",
+      "stem": "Classify each statement about the Random Access procedure as 'Always true', 'Sometimes true', or 'Never true':",
+      "statements": [
+        {
+          "text": "The gNB can estimate the UE's round-trip propagation delay from the PRACH preamble",
+          "correct": "always"
+        },
+        {
+          "text": "A RACH preamble collision results in both colliding UEs failing to complete the procedure",
+          "correct": "sometimes"
+        },
+        {
+          "text": "Contention-free RACH (CFRA) is used for a UE's very first access to a previously unknown cell",
+          "correct": "never"
+        },
+        {
+          "text": "The UE applies preamble power ramping across successive failed RACH attempts",
+          "correct": "always"
+        },
+        {
+          "text": "The PRACH preamble carries user data payload alongside the Zadoff-Chu sequence",
+          "correct": "never"
+        },
+        {
+          "text": "The UE selects a RACH occasion associated with its strongest measured SSB beam",
+          "correct": "always"
+        }
+      ],
+      "feedback": {
+        "correct": "The key distinctions here involve understanding what the preamble does and doesn't carry (timing information but never user data), when CFRA can and cannot apply (requires prior gNB contact), and the probabilistic nature of collisions (one UE may succeed through Msg4 contention resolution, so both failing is possible but not guaranteed).",
+        "incorrect": "The most common errors involve the collision statement and the CFRA statement. A preamble collision doesn't necessarily doom both UEs — Msg4 contention resolution allows one to succeed. And CFRA requires the gNB to pre-assign a preamble, which is impossible for an unknown UE performing initial access for the first time."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "statements": [
+            {
+              "text": "The gNB can estimate the UE's round-trip propagation delay from the PRACH preamble",
+              "correct": "always"
+            },
+            {
+              "text": "A UE must have decoded SIB1 before it can attempt the RACH procedure",
+              "correct": "always"
+            },
+            {
+              "text": "The 2-step RACH procedure is always preferred over 4-step RACH because it is faster",
+              "correct": "never"
+            },
+            {
+              "text": "The UE applies preamble power ramping across successive failed RACH attempts",
+              "correct": "always"
+            },
+            {
+              "text": "Each RACH occasion is mapped to exactly one SSB beam index",
+              "correct": "sometimes"
+            },
+            {
+              "text": "The UE selects a RACH occasion associated with its strongest measured SSB beam",
+              "correct": "always"
+            }
+          ],
+          "feedback": {
+            "correct": "Key distinctions: SIB1 is always required because it contains the RACH configuration (preamble format, occasion periodicity, SSB-RACH mapping). The 2-step RACH is not universally preferred — it's suited to specific scenarios like small cells or low-latency requirements. And the RACH-SSB mapping is configurable: one RACH occasion might serve multiple SSB beams, or one SSB might map across multiple occasions.",
+            "incorrect": "Common errors: Students often assume 2-step RACH universally replaces 4-step, but the 4-step procedure is more robust and widely used. The RACH-to-SSB mapping is flexible by design — the ssb-perRACH-Occasion parameter controls this relationship, so assuming a fixed one-to-one mapping is incorrect."
+          }
+        }
+      ]
+    },
+    {
+      "type": "slider-estimation",
+      "tier": "challenge",
+      "stem": "In 5G NR, how many PRACH preamble sequences are available per RACH occasion?",
+      "unit": "preambles",
+      "correctValue": 64,
+      "acceptableRange": [
+        58,
+        70
+      ],
+      "sliderMin": 0,
+      "sliderMax": 128,
+      "feedback": {
+        "correct": "There are exactly 64 preamble sequences available per RACH occasion in 5G NR. These are derived from Zadoff-Chu root sequences with different cyclic shifts. In CBRA, these 64 preambles may be partitioned between contention-based and contention-free groups, so not all 64 are necessarily available for initial access.",
+        "incorrect": "Students commonly overestimate (thinking of larger code spaces) or underestimate (confusing with the number of SSB beams). The number 64 is a fundamental constant of the NR RACH design, providing a balance between collision probability and preamble detection complexity at the gNB."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "If a cell has 8 SSB beams and the RACH configuration maps each beam to an equal share of the 64 preambles within a single shared RACH occasion, approximately how many preambles are available per beam for contention-based access?",
+          "unit": "preambles per beam",
+          "correctValue": 8,
+          "acceptableRange": [
+            6,
+            10
+          ],
+          "sliderMin": 0,
+          "sliderMax": 64,
+          "feedback": {
+            "correct": "With 64 preambles divided equally among 8 SSB beams, each beam gets 8 preambles (64 ÷ 8 = 8). This illustrates an important trade-off: more SSB beams mean better spatial coverage but fewer preambles per beam, increasing collision probability for UEs on each beam.",
+            "incorrect": "This requires knowing two facts: there are 64 total preambles per RACH occasion, and they are partitioned across SSB beams. With 8 beams sharing equally, each beam gets 64 ÷ 8 = 8 preambles. Students who don't recall the 64-preamble constant will struggle with this calculation."
+          }
+        }
+      ]
+    },
+    {
+      "type": "boss",
+      "tier": "boss",
+      "stem": "A network engineer is analysing traces from a 5G NR cell with 4 SSB beams. UE logs reveal the following pattern: UEs that select SSB beam #3 as their strongest beam consistently require multiple RACH attempts with progressive preamble power ramping before succeeding. Their successful Random Access Responses show the largest Timing Advance values in the cell. Meanwhile, UEs on SSB beams #0-#2 complete RACH on the first attempt with small TA values. What is the most likely explanation, and what does this reveal about the cell?",
+      "options": [
+        "SSB beam #3 serves cell-edge users at large distances — their uplink PRACH transmissions suffer from path loss, requiring power ramping, and the large TA values confirm the distance",
+        "SSB beam #3 has a misconfigured RACH occasion mapping in SIB1, causing preamble collisions with beams #0-#2",
+        "SSB beam #3's preamble pool has been entirely reserved for CFRA, so CBRA UEs cannot find available preambles",
+        "The gNB's receiver has a hardware fault on the antenna panel serving beam #3, causing it to miss preamble detections"
+      ],
+      "correctIndex": 0,
+      "justifications": [
+        "The combination of high TA values (indicating large round-trip delay = great distance) and power ramping (indicating the gNB initially fails to detect the preamble due to uplink path loss) is consistent with cell-edge UEs. SSB beam #3 likely points toward a coverage-limited direction where UEs can receive the strong downlink SSB but struggle to transmit the uplink preamble back — a classic uplink-downlink coverage asymmetry",
+        "Preamble collisions would cause failures distributed across all beams roughly equally, and would not correlate with consistently large TA values — collisions are random, not distance-dependent",
+        "If CFRA consumed all preambles on beam #3, UEs would receive no valid CBRA preamble allocation from SIB1 and would not attempt RACH at all, rather than failing after multiple attempts with power ramping",
+        "A hardware fault would prevent any successful detection regardless of power ramping, and would not explain why successful attempts show larger TA values than other beams"
+      ],
+      "correctJustificationIndex": 0,
+      "feedback": {
+        "correct": "This scenario synthesises three key concepts: (1) RACH-SSB beam association — beam #3 serves a specific spatial direction (connecting to Ch4 beam sweeping); (2) Timing Advance interpretation — large TA values are a direct proxy for UE distance from the gNB; (3) Power ramping behaviour — the UE increases preamble power on each retry, a diagnostic signature of path-loss-limited access. Together, they paint a picture of uplink-downlink coverage asymmetry at the cell edge.",
+        "incorrect": "This question requires connecting three separate concepts. The TA values tell you about distance. The power ramping tells you about uplink signal strength difficulty. The beam-specific pattern tells you about spatial coverage. Only the cell-edge explanation consistently accounts for all three observations simultaneously.",
+        "wrongReason": "A student might correctly identify cell-edge distance as the answer but choose a justification focusing only on TA values or only on power ramping. The complete reasoning must connect all three observations: beam-specific spatial coverage (from SSB beam association), large TA (from PRACH delay measurement indicating distance), and power ramping (from uplink path loss at that distance). Partial reasoning that ignores one observation is insufficient."
+      },
+      "difficulty": 3,
+      "variants": [
+        {
+          "stem": "A 5G NR cell with 8 SSB beams uses contention-based RACH. During a large public event, the network engineer observes a sudden spike in RACH failures across all beams, with UE logs showing successful preamble transmission (Msg1) and RAR reception (Msg2), but repeated failure at Msg4 contention resolution. Timing Advance values and power levels are all normal. What is the most likely explanation?",
+          "options": [
+            "Massive simultaneous access is causing frequent preamble collisions — multiple UEs select the same preamble, and most lose contention at Msg4",
+            "The large crowd is causing severe uplink interference that corrupts all Msg3 transmissions",
+            "The gNB has run out of C-RNTIs to allocate and is rejecting all new connections at Msg4",
+            "SSB beam sweeping has become misaligned due to the dense crowd absorbing beam signals"
+          ],
+          "correctIndex": 0,
+          "justifications": [
+            "Normal TA and power values rule out distance and path loss issues. Successful Msg1 and Msg2 but failure at Msg4 is the classic signature of preamble collisions: multiple UEs share a preamble, all receive the same RAR, but contention resolution in Msg4 can only select one winner per collided preamble. With 64 preambles and many simultaneous UEs, collision probability rises sharply — a birthday-problem effect",
+            "The Msg4 failures are caused by the gNB misinterpreting crowd noise as preamble transmissions, leading to phantom RAR responses that real UEs cannot complete",
+            "The gNB's scheduling algorithm becomes overloaded with too many Msg3 transmissions and drops them at random before reaching Msg4",
+            "Dense crowds cause rapid beam index changes, so UEs are sending Msg3 on a beam that has already swept away by the time the gNB processes it"
+          ],
+          "correctJustificationIndex": 0,
+          "feedback": {
+            "correct": "This scenario requires understanding contention resolution mechanics combined with RACH capacity planning. The key diagnostic clue is where the failure occurs: Msg4. When TA and power are normal, the problem isn't coverage — it's contention. With 64 preambles and a massive influx of UEs, the birthday problem guarantees frequent collisions, and Msg4 contention resolution means most colliding UEs lose and must retry.",
+            "incorrect": "The failure pattern is the crucial diagnostic: Msg1 and Msg2 succeed (preamble detection works fine), but Msg4 fails (contention resolution rejects the UE). This specific failure point, combined with normal radio conditions, points directly to preamble collisions from simultaneous access overload.",
+            "wrongReason": "Students may correctly identify high user density as the cause but misattribute the mechanism to interference or scheduling overload. The key is that the failure specifically occurs at contention resolution (Msg4), which is the step that resolves preamble collisions — this is the diagnostic fingerprint of collision, not general overload."
+          }
+        }
+      ]
+    },
+    {
+      "type": "confidence-weighted",
+      "tier": "core",
+      "stem": "During SSB beam sweeping, a gNB transmits 8 SSB beams across a burst set. A UE measures SSB index #5 as having the strongest reference signal. What has the UE primarily determined?",
+      "options": [
+        "The best spatial direction (beam) from which it receives the strongest downlink signal from the gNB",
+        "That beam #5 is pointing directly at the UE's geographic coordinates",
+        "The exact distance between the UE and the gNB in meters",
+        "That the gNB has 8 active antenna panels with beam #5 assigned to a dedicated panel"
+      ],
+      "correctIndex": 0,
+      "isSpacedReview": true,
+      "sourceChapter": 4,
+      "feedback": {
+        "correct": "By measuring each SSB beam's signal strength, the UE determines which beam direction provides the best downlink coverage. This is critical for the RACH procedure in Chapter 6: the UE will select the RACH occasion associated with this SSB beam index, ensuring its preamble is transmitted in alignment with the gNB's best receive beam direction.",
+        "incorrect": "SSB beam measurement tells the UE about relative signal quality across different beam directions, not about geographic coordinates, absolute distance, or antenna hardware. Distance is determined later through the Timing Advance during RACH. The beam index simply identifies which spatial direction provides the best signal path."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "A UE performing cell search detects 4 SSB beams in a burst set. It measures SSB #0 at -95 dBm, SSB #1 at -88 dBm, SSB #2 at -102 dBm, and SSB #3 at -91 dBm. Which SSB index will the UE use for RACH occasion selection?",
+          "options": [
+            "SSB #1, because -88 dBm is the strongest received signal among the four beams",
+            "SSB #0, because it is always the primary beam in the burst set",
+            "SSB #3, because higher SSB indices are prioritised for RACH",
+            "SSB #2, because lower power indicates less interference on that beam's RACH occasion"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "The UE selects the strongest SSB beam — in this case SSB #1 at -88 dBm — and uses the RACH-SSB mapping from SIB1 to identify the corresponding RACH occasion. This ensures the UE's preamble is transmitted when the gNB's matching receive beam is active, maximising detection probability.",
+            "incorrect": "RACH occasion selection is based on the strongest measured SSB beam, not on beam index ordering or interference considerations. The UE measures all SSB beams, identifies the one with the best signal quality (highest power = least negative dBm value), and uses that beam's associated RACH occasion."
+          }
+        }
+      ]
+    },
+    {
+      "type": "assertion-reason",
+      "tier": "core",
+      "stem": "Evaluate the relationship between these two statements:",
+      "assertion": "Doubling the subcarrier spacing from 15 kHz (μ=0) to 30 kHz (μ=1) halves the OFDM symbol duration.",
+      "reason": "In 5G NR, each numerology doubles the subcarrier spacing and correspondingly halves the symbol duration, keeping the product of subcarrier spacing and symbol time constant to maintain orthogonality.",
+      "correctRelationship": "both-true-reason-explains",
+      "isSpacedReview": true,
+      "sourceChapter": 2,
+      "feedback": {
+        "correct": "Both statements are true and the reason explains the assertion. The fundamental relationship in OFDM is that subcarrier spacing × useful symbol duration = 1. Doubling SCS to 30 kHz halves the symbol time, which also halves the slot duration (from 1 ms to 0.5 ms at μ=1). This is the core scaling principle behind NR numerology.",
+        "incorrect": "Recall the fundamental OFDM relationship: subcarrier spacing and symbol duration are inversely related. This isn't coincidence — it's a mathematical requirement for subcarrier orthogonality. When SCS doubles, the symbol must be half as long to maintain the property that each subcarrier completes exactly one more cycle than its neighbour within the symbol window."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "Evaluate the relationship between these two statements:",
+          "assertion": "A 5G NR slot with numerology μ=1 (30 kHz SCS) has a duration of 0.5 ms.",
+          "reason": "Higher numerology values increase the cyclic prefix length, which compresses the data symbols into a shorter slot.",
+          "correctRelationship": "a-true-b-false",
+          "feedback": {
+            "correct": "The assertion is true: at μ=1, the slot duration is 0.5 ms (half of the 1 ms slot at μ=0). However, the reason is false. Higher numerology does NOT increase the cyclic prefix — it proportionally shortens both the useful symbol and the cyclic prefix. The shorter slot comes from shorter symbols, not from CP changes. The entire time-domain structure scales inversely with subcarrier spacing.",
+            "incorrect": "Check each statement independently. The slot duration at μ=1 is indeed 0.5 ms — this follows from the doubling of SCS halving all time-domain durations. But carefully evaluate the reason: does higher numerology really increase the cyclic prefix? In fact, it decreases it proportionally along with everything else."
+          }
+        }
+      ]
+    },
+    {
+      "type": "mcq",
+      "tier": "core",
+      "stem": "A UE has decoded the MIB from the PBCH and determined CORESET#0 configuration. What must the UE acquire next before it can attempt the RACH procedure, and why?",
+      "options": [
+        "SIB1, because it contains the RACH configuration parameters including PRACH occasion periodicity, preamble format, and SSB-RACH mapping",
+        "SIB2, because RACH configuration is carried in the dedicated SIB for radio resource parameters",
+        "The UE can attempt RACH immediately after MIB decoding, using default RACH parameters hardcoded in the 3GPP specification",
+        "A paging message, because the gNB must first notify the UE that RACH resources are available"
+      ],
+      "correctIndex": 0,
+      "isSpacedReview": true,
+      "sourceChapter": 5,
+      "feedback": {
+        "correct": "SIB1 is the critical bridge between cell search and initial access. It carries the RACH configuration that tells the UE exactly how to transmit its first preamble: which time-frequency resources constitute RACH occasions, which preamble format to use, and how RACH occasions map to SSB beams. Without SIB1, the UE literally does not know when or how to knock on the door.",
+        "incorrect": "While several SIBs carry radio configuration information, the RACH parameters essential for initial access are in SIB1 specifically — because SIB1 must be broadcast to all UEs and is available without any prior connection. There are no hardcoded default RACH parameters; every cell may configure RACH differently based on its coverage requirements."
+      },
+      "difficulty": 2,
+      "variants": [
+        {
+          "stem": "Why is the RACH configuration included in SIB1 rather than in a later SIB that is acquired on-demand?",
+          "options": [
+            "Because RACH is the mechanism for initial access — the UE must know the RACH configuration before it can request anything from the network, including on-demand SIBs",
+            "Because SIB1 is the largest SIB and has the most space for detailed configuration parameters",
+            "Because RACH configuration changes so frequently that it must be in the most commonly broadcast SIB",
+            "Because regulatory requirements mandate that RACH parameters be in the first system information block"
+          ],
+          "correctIndex": 0,
+          "feedback": {
+            "correct": "This is a logical necessity: on-demand SIBs require the UE to send a request to the network, which itself requires a RACH procedure. Placing RACH configuration in SIB1 — which is periodically broadcast and requires no uplink transmission to acquire — breaks this circular dependency. The UE can listen to SIB1 passively, learn the RACH parameters, and then perform RACH to request anything else it needs.",
+            "incorrect": "Think about the chicken-and-egg problem: to request an on-demand SIB, the UE needs to transmit uplink, which requires completing RACH, which requires knowing the RACH configuration. SIB1 is broadcast precisely so that no prior uplink connection is needed to acquire essential initial access parameters."
+          }
+        }
+      ]
+    }
+  ]
+}

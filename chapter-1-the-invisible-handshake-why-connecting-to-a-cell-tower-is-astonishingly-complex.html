@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Invisible Handshake — Why Connecting to a Cell Tower Is Astonishingly Complex</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=system-ui,+-apple-system,+sans-serif:wght@400;600;700&family='Georgia',+'Times+New+Roman',+serif:ital,wght@0,400;0,600;1,400&display=swap');
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --page-bg: #0f0f1a;
+    --card-bg: #1a1a2e;
+    --elevated: #252540;
+    --accent: #8b5cf6;
+    --accent-light: #a78bfa;
+    --warm: #f59e0b;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --success: #22c55e;
+    --heading-font: 'system-ui, -apple-system, sans-serif', Georgia, serif;
+    --body-font: ''Georgia', 'Times New Roman', serif', system-ui, sans-serif;
+  }
+
+  body {
+    background: var(--page-bg);
+    color: var(--text-primary);
+    font-family: var(--body-font);
+    line-height: 1.8;
+    font-size: 1.05rem;
+  }
+
+  #progress-bar {
+    position: fixed; top: 0; left: 0; height: 3px; z-index: 100;
+    background: linear-gradient(90deg, var(--accent), var(--accent-light));
+    width: 0%; transition: width 0.2s ease;
+  }
+
+  .container {
+    max-width: 800px; margin: 0 auto; padding: 3rem 1.5rem 4rem;
+  }
+
+  .chapter-header {
+    text-align: center; margin-bottom: 3rem; padding-bottom: 2rem;
+    border-bottom: 1px solid #8b5cf620;
+  }
+  .chapter-label {
+    display: inline-block; font-family: var(--heading-font);
+    font-size: 0.8rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 0.75rem;
+  }
+  .chapter-title {
+    font-family: var(--heading-font); font-size: 2.4rem; font-weight: 700;
+    color: var(--text-primary); line-height: 1.2; margin-bottom: 0.75rem;
+  }
+  .chapter-subtitle {
+    font-size: 1.05rem; color: var(--text-secondary); font-style: italic; max-width: 600px; margin: 0 auto;
+  }
+
+  .hook-box {
+    background: var(--card-bg); border-radius: 12px; padding: 1.75rem;
+    border-left: 3px solid var(--accent); margin-bottom: 2.5rem;
+    box-shadow: 0 4px 24px #8b5cf60d;
+  }
+
+  h2 {
+    font-family: var(--heading-font); font-size: 1.6rem; font-weight: 700;
+    color: var(--text-primary); margin: 2.5rem 0 1rem;
+    padding-bottom: 0.5rem; border-bottom: 2px solid #8b5cf630;
+  }
+  h3 {
+    font-family: var(--heading-font); font-size: 1.25rem; font-weight: 600;
+    color: var(--accent-light); margin: 2rem 0 0.75rem;
+  }
+
+  p { margin-bottom: 1.25rem; color: var(--text-primary); }
+
+  .key-term {
+    background: #f59e0b1a; padding: 2px 6px; border-radius: 4px;
+    color: var(--warm); font-weight: 600;
+  }
+
+  .callout {
+    background: var(--elevated); border-radius: 8px; padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0; border-left: 3px solid var(--accent);
+  }
+  .callout-label {
+    font-size: 0.8rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--accent); margin-bottom: 0.5rem;
+  }
+  .callout p { margin-bottom: 0; color: var(--text-secondary); }
+
+  blockquote {
+    border-left: 3px solid var(--accent); padding: 0.75rem 1.25rem;
+    margin: 1.5rem 0; background: var(--card-bg); border-radius: 0 8px 8px 0;
+  }
+  blockquote p { color: var(--text-secondary); margin-bottom: 0; }
+
+  ul, ol { padding-left: 1.5rem; margin-bottom: 1.25rem; }
+  li { margin-bottom: 0.5rem; color: var(--text-primary); }
+
+  .widget-container {
+    background: var(--card-bg); border: 1px solid #8b5cf620;
+    border-radius: 12px; padding: 1.5rem; margin: 2rem 0;
+    box-shadow: 0 4px 24px #8b5cf60d;
+  }
+
+  .widget-container input[type="range"] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+    border-radius: 3px; background: var(--elevated); outline: none; cursor: pointer;
+  }
+  .widget-container input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 18px; height: 18px;
+    border-radius: 50%; background: var(--accent); cursor: pointer;
+    border: 2px solid var(--accent-light); box-shadow: 0 2px 6px #8b5cf640;
+  }
+  .widget-container input[type="range"]::-moz-range-thumb {
+    width: 18px; height: 18px; border-radius: 50%; background: var(--accent);
+    cursor: pointer; border: 2px solid var(--accent-light); box-shadow: 0 2px 6px #8b5cf640;
+  }
+  .widget-container input[type="range"]::-moz-range-track {
+    height: 6px; border-radius: 3px; background: var(--elevated);
+  }
+  .widget-container button {
+    background: var(--accent); color: #fff; border: none; border-radius: 6px;
+    padding: 0.5rem 1rem; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    font-family: var(--body-font); transition: opacity 0.15s;
+  }
+  .widget-container button:hover { opacity: 0.85; }
+  .widget-container select,
+  .widget-container input[type="text"],
+  .widget-container input[type="number"] {
+    background: var(--elevated); color: var(--text-primary); border: 1px solid #8b5cf630;
+    border-radius: 6px; padding: 0.4rem 0.75rem; font-size: 0.9rem;
+    font-family: var(--body-font); outline: none;
+  }
+  .widget-container select:focus,
+  .widget-container input[type="text"]:focus,
+  .widget-container input[type="number"]:focus { border-color: var(--accent); }
+  .widget-container label {
+    color: var(--text-secondary); font-size: 0.9rem; display: block; margin-bottom: 0.35rem;
+  }
+
+  .widget-container ::-webkit-scrollbar { width: 8px; height: 8px; }
+  .widget-container ::-webkit-scrollbar-track { background: var(--elevated); border-radius: 4px; }
+  .widget-container ::-webkit-scrollbar-thumb { background: #8b5cf650; border-radius: 4px; }
+  .widget-container ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  .takeaways {
+    background: var(--card-bg); border-radius: 12px; padding: 1.75rem;
+    margin: 2.5rem 0; border: 1px solid #8b5cf630;
+    box-shadow: 0 4px 24px #8b5cf60d;
+  }
+  .takeaways h2 { border-bottom: none; margin-top: 0; padding-bottom: 0; }
+  .takeaways ul { list-style: none; padding-left: 0; }
+  .takeaways li { padding-left: 1.5rem; position: relative; margin-bottom: 0.75rem; }
+  .takeaways li::before {
+    content: '✓'; position: absolute; left: 0; color: var(--success); font-weight: 700;
+  }
+
+  .looking-ahead {
+    background: linear-gradient(135deg, #8b5cf610, #a78bfa10);
+    border-radius: 12px; padding: 1.5rem; margin: 2rem 0;
+    border: 1px solid #8b5cf620;
+  }
+
+  .references {
+    border-top: 2px solid #8b5cf630; margin-top: 3rem; padding-top: 1.5rem;
+  }
+  .references h2 { font-size: 1.2rem; margin-top: 0; border-bottom: none; }
+  .references p {
+    font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6;
+    padding-left: 2em; text-indent: -2em; margin-bottom: 0.5rem;
+  }
+  .references a { color: var(--accent-light); text-decoration: none; }
+  .references a:hover { text-decoration: underline; }
+
+  .section-divider {
+    height: 1px; border: none; margin: 2.5rem auto;
+    background: linear-gradient(90deg, transparent, #8b5cf640, transparent);
+  }
+
+  @media (max-width: 640px) {
+    .container { padding: 2rem 1rem; }
+    .chapter-title { font-size: 1.8rem; }
+    h2 { font-size: 1.35rem; }
+  }
+</style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <div class="container">
+    <header class="chapter-header">
+      <div class="chapter-label">Class 1</div>
+      <h1 class="chapter-title">The Invisible Handshake — Why Connecting to a Cell Tower Is Astonishingly Complex</h1>
+      <p class="chapter-subtitle">What really happens in the 200 milliseconds between pulling out your phone and the first byte of data arriving</p>
+    </header>
+
+    <div class="hook-box">
+      <p>You pull your phone from your pocket on a busy city street. You tap a link. A webpage begins to load. The entire experience feels instantaneous — so seamless that it barely registers as an event at all. And yet, in the roughly 200 milliseconds before that first byte of data reached your screen, your phone executed one of the most sophisticated engineering choreographies ever designed by humans.</p>
+      <p>It found a cell tower it had never spoken to before. It synchronized its clock to within a fraction of a microsecond. It decoded broadcast messages to learn the rules of engagement. It shouted into the void at precisely the right moment on precisely the right frequency and waited for a reply. It proved its identity through cryptographic challenge-response protocols. It negotiated quality-of-service parameters. If operating at millimeter-wave frequencies, it aligned invisible beams of energy through three-dimensional space. All of this happened beneath the threshold of human perception — and any single failure in the sequence would have meant no connection at all. This chapter is the story of that invisible handshake.</p>
+    </div>
+
+    <h2>The Deceptively Simple Question</h2>
+
+    <p>How does a phone connect to a cell tower? If you asked most people — even most software engineers — they would shrug. "It just does." And that answer, while understandable, conceals an engineering marvel comparable in complexity to an aircraft's takeoff sequence. The 5G New Radio (NR) standard, developed by the 3rd Generation Partnership Project (3GPP), specifies thousands of pages of procedures that govern every microsecond of this process (3GPP, 2023).</p>
+
+    <p>The reason for this complexity is not bureaucratic bloat. Every procedure exists because physics and mathematics demand it. Radio waves are a shared, finite resource. They fade with distance, bounce off buildings, and interfere with each other. A phone waking up in an unknown location has no idea what frequency to use, what timing to adopt, or who to talk to. The network, for its part, has no idea the phone exists until it announces itself. Bridging this mutual ignorance — reliably, securely, in milliseconds, for billions of devices simultaneously — is the central challenge of cellular engineering.</p>
+
+    <p>In this opening chapter, we will map the entire journey at a conceptual level. Think of it as studying a roadmap before driving through unfamiliar territory. You won't know every turn yet, but you'll understand the overall route and why each major waypoint exists. In the eleven chapters that follow, we will zoom into each waypoint with full engineering detail.</p>
+
+    <hr class="section-divider">
+
+    <h2>Why Wireless Communication Requires Coordination</h2>
+
+    <p>Imagine a crowded room where everyone is trying to have a private conversation simultaneously. If everyone shouts at once, nobody hears anything — the result is noise. This is precisely the problem that wireless communication faces. The electromagnetic spectrum is a shared medium: radio waves transmitted by one device propagate outward in all directions and can interfere with signals from other devices operating on the same frequency.</p>
+
+    <p>The solution, at its core, is <span class="key-term">coordination</span>. Cellular systems impose order on what would otherwise be chaos. They divide the available spectrum into channels, assign those channels to specific transmitters, and ensure that devices take turns using shared resources. This coordination requires an authority — a base station — and a set of agreed-upon rules — the <span class="key-term">air interface protocols</span> that define how devices communicate over the wireless link.</p>
+
+    <h3>Cells: Dividing Geography into Order</h3>
+
+    <p>The insight that launched the cellular revolution in the 1970s was deceptively simple: instead of building one enormously powerful transmitter to cover an entire city, divide the city into smaller geographic areas called <span class="key-term">cells</span>, each served by its own base station. Because radio signals weaken with distance, two cells that are far enough apart can reuse the same frequencies without interfering with each other. This <span class="key-term">frequency reuse</span> is what makes it possible for millions of people in a city to use their phones simultaneously (Dahlman et al., 2021).</p>
+
+    <p>In 5G NR, the base station is called a <span class="key-term">gNB</span> (next-generation Node B). Each gNB may serve one or more cells, and each cell has a unique identity — a <span class="key-term">Physical Cell ID (PCI)</span> — that a phone uses to distinguish it from its neighbors. The size of a cell depends on many factors, but the most fundamental is the frequency of the radio signals it uses. This brings us to the defining tradeoff of all wireless design.</p>
+
+    <hr class="section-divider">
+
+    <h2>The Great Tradeoff: Coverage vs. Capacity</h2>
+
+    <p>Every design decision in 5G NR can be traced back to a single, inescapable tension: <span class="key-term">coverage versus capacity</span>. Lower frequencies travel farther and penetrate buildings more easily, providing excellent coverage. But the radio spectrum at lower frequencies is crowded and scarce, limiting the bandwidth available and therefore the data throughput. Higher frequencies offer vast swaths of unused bandwidth — and therefore enormous capacity — but they travel shorter distances and are blocked by walls, trees, and even rain (Giordani et al., 2019).</p>
+
+    <p>5G NR addresses this tradeoff by operating across two distinct frequency ranges:</p>
+
+    <ul>
+      <li><span class="key-term">FR1 (Frequency Range 1)</span>: 410 MHz to 7.125 GHz. This is the "sub-6 GHz" band, often called the workhorse of 5G. It includes familiar cellular bands below 3 GHz as well as the new "C-band" around 3.5 GHz. Signals at these frequencies can travel several kilometers and penetrate building walls, providing reliable coverage. Channel bandwidths range up to 100 MHz.</li>
+      <li><span class="key-term">FR2 (Frequency Range 2)</span>: 24.25 GHz to 52.6 GHz. These are the <span class="key-term">millimeter-wave (mmWave)</span> frequencies — so called because their wavelengths are measured in millimeters. FR2 offers channel bandwidths up to 400 MHz, enabling multi-gigabit-per-second throughput. But coverage is limited to a few hundred meters, and signals are easily blocked by obstacles, requiring fundamentally new techniques for <span class="key-term">beam management</span> (Giordani et al., 2019).</li>
+    </ul>
+
+    <p>At FR1 frequencies, a base station's signal propagates outward in a broad pattern, bending around obstacles through diffraction. A single cell might cover a radius of several kilometers in suburban areas. At FR2 frequencies, the signal behaves more like a flashlight beam — it travels in a straight line and is blocked by anything solid. This is why mmWave deployments use <span class="key-term">beamforming</span>: the antenna focuses its energy into a narrow, high-gain beam pointed directly at the user, compensating for the higher path loss (Ghosh et al., 2019).</p>
+
+    <div class="callout">
+      <div class="callout-label">Think About It</div>
+      <p>If you were designing a 5G network for a dense urban area like Times Square, would you use FR1, FR2, or both? What about a rural highway? Consider the tradeoffs before reading on — capacity needs, user density, obstacle density, and cost of deploying base stations.</p>
+    </div>
+
+    <p>The answer, in practice, is that most real-world 5G deployments use a layered approach. A blanket of FR1 coverage provides reliable connectivity everywhere, while targeted FR2 cells are deployed in high-traffic locations — stadiums, transit hubs, downtown corridors — where the capacity demand justifies the additional infrastructure. This layered strategy will have profound implications for the connection procedures we study throughout this course, because a phone connecting to an FR2 cell must execute beam alignment procedures that simply don't exist in FR1 deployments.</p>
+
+    <div class="widget-container" id="freq-widget">
+      <h3 style="color: var(--accent-light); margin-top: 0;">Frequency-Coverage-Capacity Tradeoff Simulator</h3>
+      <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">Adjust frequency, bandwidth, and transmit power to see how coverage and capacity change. Click on the map to place buildings and observe how mmWave signals are blocked while sub-6 GHz signals propagate around them.</p>
+      <div id="freq-sim-content">
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem;">
+          <div style="flex: 1; min-width: 200px;">
+            <label id="freq-label">Carrier Frequency: 3500 MHz (FR1)</label>
+            <input type="range" id="freq-slider" min="0" max="100" value="35">
+            <label id="bw-label">Bandwidth: 100 MHz</label>
+            <input type="range" id="bw-slider" min="0" max="100" value="45">
+            <label id="pwr-label">Transmit Power: 43 dBm</label>
+            <input type="range" id="pwr-slider" min="0" max="100" value="70">
+            <div style="margin-top: 0.75rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <button id="clear-bldg-btn">Clear Buildings</button>
+              <button id="preset-fr1-btn">Preset: FR1</button>
+              <button id="preset-fr2-btn">Preset: FR2</button>
+            </div>
+          </div>
+          <div style="flex: 0 0 auto;">
+            <div id="freq-stats" style="background: var(--elevated); border-radius: 8px; padding: 0.75rem 1rem; font-size: 0.85rem; min-width: 180px;">
+              <div style="color: var(--text-muted); margin-bottom: 0.25rem; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.1em;">Cell Statistics</div>
+              <div id="stat-range" style="color: var(--text-primary); margin-bottom: 0.35rem;">Cell Radius: —</div>
+              <div id="stat-throughput" style="color: var(--text-primary); margin-bottom: 0.35rem;">Peak Throughput: —</div>
+              <div id="stat-band" style="color: var(--accent-light); margin-bottom: 0.35rem;">Band: —</div>
+              <div id="stat-note" style="color: var(--text-muted); font-size: 0.8rem; font-style: italic;"></div>
+            </div>
+          </div>
+        </div>
+        <canvas id="freq-canvas" style="width: 100%; border-radius: 8px; cursor: crosshair; display: block;"></canvas>
+        <p style="color: var(--text-muted); font-size: 0.8rem; margin-top: 0.5rem; margin-bottom: 0;">Click anywhere on the map to place a building. Observe how higher frequencies create shadow zones behind obstacles.</p>
+      </div>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>The Protocol Stack: Layers of Abstraction</h2>
+
+    <p>To manage the staggering complexity of a wireless connection, 5G NR organizes its procedures into a layered <span class="key-term">protocol stack</span>. Each layer handles a specific set of responsibilities and communicates with the layers above and below it through well-defined interfaces. This layered architecture means that engineers can modify one layer — say, the error-correction coding at the physical layer — without redesigning the entire system (Dahlman et al., 2021).</p>
+
+    <p>The 5G NR protocol stack consists of the following layers, from bottom to top:</p>
+
+    <ul>
+      <li><span class="key-term">Physical Layer (PHY)</span>: The foundation. This layer handles the actual transmission and reception of radio signals — modulation, coding, OFDM waveform generation, beam management, and synchronization. When your phone detects a cell's synchronization signals, that's the PHY layer at work (Omri & Shaqfeh, 2019).</li>
+      <li><span class="key-term">Medium Access Control (MAC)</span>: Sits atop PHY and manages how devices share the radio resources. It handles scheduling — deciding which device transmits when and on which frequency — multiplexing data from different logical channels, and the hybrid ARQ retransmission process.</li>
+      <li><span class="key-term">Radio Link Control (RLC)</span>: Provides segmentation and reassembly of data packets, and optional ARQ-based error correction. It ensures that data is delivered reliably (or with controlled unreliability, when latency matters more than completeness).</li>
+      <li><span class="key-term">Packet Data Convergence Protocol (PDCP)</span>: Handles header compression to reduce overhead, ciphering and integrity protection of data, duplicate detection, and in-sequence delivery. PDCP is the layer where your data first gets encrypted.</li>
+      <li><span class="key-term">Radio Resource Control (RRC)</span>: The "brain" of the radio interface. RRC manages the connection between the phone and the base station — establishing, maintaining, reconfiguring, and releasing radio connections. It also handles measurement reporting and mobility decisions (TechPlayon, 2023).</li>
+      <li><span class="key-term">Non-Access Stratum (NAS)</span>: Unlike the layers below, NAS messages travel end-to-end between the phone and the core network, passing transparently through the gNB. NAS handles authentication, registration, session management, and mobility management at the network level.</li>
+    </ul>
+
+    <p>Think of these layers like the departments in an airport. PHY is the runway — the physical infrastructure where planes touch down. MAC is air traffic control, deciding who lands when. RLC and PDCP handle baggage — making sure your suitcases arrive intact and in order. RRC is the gate agent managing your boarding process. And NAS is customs and immigration — verifying your identity and granting you entry to the country.</p>
+
+    <div class="callout">
+      <div class="callout-label">Think About It</div>
+      <p>Why do you think the protocol stack separates RRC (radio connection management) from NAS (core network registration)? What advantage does this provide when a phone moves between different base stations?</p>
+    </div>
+
+    <p>The answer reveals a crucial design principle: by separating radio-level concerns (RRC) from network-level concerns (NAS), the system can hand off a phone from one gNB to another without requiring re-authentication with the core network. The NAS context survives mobility — a concept we will explore deeply in our chapter on handover.</p>
+
+    <hr class="section-divider">
+
+    <h2>Control Plane vs. User Plane</h2>
+
+    <p>The protocol stack carries two fundamentally different types of information, and 5G NR keeps them logically separated. The <span class="key-term">control plane</span> carries signaling messages — the instructions, negotiations, and state changes that manage the connection. The <span class="key-term">user plane</span> carries the actual data — the web pages, video streams, and app content that the user cares about (3GPP, 2023).</p>
+
+    <p>This separation is not merely conceptual; it is architectural. In the 5G core network, control plane functions (like the AMF, which handles registration) and user plane functions (like the UPF, which forwards data packets) run on separate network entities, often on separate physical hardware. This <span class="key-term">Control and User Plane Separation (CUPS)</span> allows operators to scale them independently: a surge in video traffic requires more user plane capacity but no additional control plane resources, and vice versa.</p>
+
+    <p>During the connection lifecycle we are about to explore, virtually every step until the PDU session establishment is control plane activity. Only after the entire signaling choreography completes does user plane data begin to flow. Understanding which plane you are operating in at any given moment is essential for debugging and optimizing 5G systems.</p>
+
+    <hr class="section-divider">
+
+    <h2>The Cast of Network Elements</h2>
+
+    <p>Before we trace the connection lifecycle, let's meet the players. A 5G system involves a surprisingly small number of key network elements, each with a sharply defined role:</p>
+
+    <ul>
+      <li><span class="key-term">UE (User Equipment)</span>: Your phone, tablet, or any device that connects to the 5G network. The UE contains a SIM card (or eSIM) that stores its permanent identity and cryptographic keys.</li>
+      <li><span class="key-term">gNB (next-generation Node B)</span>: The 5G base station. It transmits and receives radio signals, manages radio resources, and serves as the gateway between the UE and the core network. A gNB can be split into a Central Unit (CU), a Distributed Unit (DU), and a Radio Unit (RU) for flexible deployment (Dahlman et al., 2021).</li>
+      <li><span class="key-term">AMF (Access and Mobility Management Function)</span>: The core network element that handles registration, connection management, and mobility. When your phone proves its identity, it's talking to the AMF.</li>
+      <li><span class="key-term">SMF (Session Management Function)</span>: Manages PDU sessions — the tunnels through which your data flows. The SMF decides how to route your traffic and assigns IP addresses.</li>
+      <li><span class="key-term">UPF (User Plane Function)</span>: The packet gateway. Once your data session is established, the UPF is the entity that actually forwards your IP packets between the gNB and the internet.</li>
+    </ul>
+
+    <p>Other important elements include the <span class="key-term">AUSF</span> (Authentication Server Function), the <span class="key-term">UDM</span> (Unified Data Management, which stores subscriber profiles), and the <span class="key-term">PCF</span> (Policy Control Function, which enforces quality-of-service policies). We will introduce these as needed in later chapters, but the five entities above — UE, gNB, AMF, SMF, UPF — form the essential cast for the connection story.</p>
+
+    <hr class="section-divider">
+
+    <h2>The UE Connection Lifecycle: A Roadmap</h2>
+
+    <p>Now we arrive at the heart of this chapter: the complete journey a UE takes from power-on to active data transfer. This lifecycle is the scaffold onto which every subsequent chapter in this course attaches. Each stage exists because a fundamental problem must be solved before the next stage can begin (Omri & Shaqfeh, 2019; Zarrinkoub & Mekkawy, 2023).</p>
+
+    <h3>Stage 1: Cell Search and Synchronization</h3>
+    <p>The UE wakes up knowing nothing — not even what time it is in network terms. It scans predefined frequency bands looking for <span class="key-term">Synchronization Signal Blocks (SSBs)</span> broadcast by nearby gNBs. From these signals, the UE achieves time and frequency synchronization with the cell and determines the cell's Physical Cell ID. This stage typically takes 20–100 ms (Omri & Shaqfeh, 2019).</p>
+
+    <h3>Stage 2: System Information Acquisition</h3>
+    <p>Once synchronized, the UE reads the <span class="key-term">Master Information Block (MIB)</span> and <span class="key-term">System Information Blocks (SIBs)</span> broadcast by the gNB. These carry essential configuration: the cell's bandwidth, random access parameters, paging configuration, and more. Without this information, the UE cannot attempt to contact the network.</p>
+
+    <h3>Stage 3: Random Access (RACH)</h3>
+    <p>This is the UE's first transmission — its "hello" to the network. Because the gNB doesn't yet know the UE exists, the UE must use a contention-based procedure: it selects a random <span class="key-term">preamble</span> and transmits it on the Physical Random Access Channel (PRACH). The gNB detects the preamble, estimates the UE's timing advance, and responds. This four-step handshake (or two-step in newer releases) establishes initial uplink timing alignment (TechPlayon, 2023b).</p>
+
+    <h3>Stage 4: RRC Connection Setup</h3>
+    <p>With basic timing established, the UE and gNB set up an <span class="key-term">RRC connection</span> — a signaling link over the radio interface. The UE transitions from <span class="key-term">RRC_IDLE</span> (no connection) to <span class="key-term">RRC_CONNECTED</span> (active connection). This involves the UE sending an RRC Setup Request and the gNB responding with an RRC Setup message that configures radio bearers.</p>
+
+    <h3>Stage 5: NAS Registration and Authentication</h3>
+    <p>Now the UE can send messages through the gNB to the core network. It initiates <span class="key-term">NAS Registration</span> with the AMF, proving its identity through a cryptographic authentication protocol (5G-AKA or EAP-AKA'). The AMF verifies the UE's credentials against the AUSF and UDM. This is the equivalent of showing your passport at the border.</p>
+
+    <h3>Stage 6: Security Activation</h3>
+    <p>After successful authentication, the network and UE activate <span class="key-term">NAS security</span> (ciphering and integrity protection for signaling) and <span class="key-term">AS security</span> (ciphering and integrity protection for the radio link). From this point forward, all communication is encrypted.</p>
+
+    <h3>Stage 7: PDU Session Establishment</h3>
+    <p>The UE requests a <span class="key-term">PDU (Protocol Data Unit) session</span> — a data tunnel through the network. The SMF allocates resources, the UPF is configured as the anchor point, and the gNB sets up Data Radio Bearers. Only when this stage completes does the UE have a path for user plane data (3GPP, 2023).</p>
+
+    <h3>Stage 8: Active Data Transfer and Mobility</h3>
+    <p>Finally, data flows. IP packets travel from the internet → UPF → gNB → over the air to the UE, and vice versa. As the user moves, the network manages <span class="key-term">mobility</span> — measuring signal quality, triggering handovers between cells, and potentially managing beam switching in FR2 deployments (Giordani et al., 2019).</p>
+
+    <div class="widget-container" id="timeline-widget">
+      <h3 style="color: var(--accent-light); margin-top: 0;">UE Lifecycle Timeline Explorer</h3>
+      <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">Click each stage to explore its details. Toggle between SA and NSA modes to see how the lifecycle differs. Try Quiz Mode to test your knowledge.</p>
+      <div id="timeline-content">
+        <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap;">
+          <button id="tl-sa-btn" style="opacity: 1;">SA Mode</button>
+          <button id="tl-nsa-btn" style="opacity: 0.6;">NSA Mode</button>
+          <button id="tl-quiz-btn" style="background: var(--warm);">Quiz Mode</button>
+          <button id="tl-reset-btn" style="background: var(--elevated); color: var(--text-secondary); display: none;">Reset Quiz</button>
+        </div>
+        <div id="tl-mode-note" style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 0.75rem; font-style: italic;">Standalone (SA): UE connects directly to the 5G core network via gNB.</div>
+        <div id="tl-timeline" style="overflow-x: auto; padding-bottom: 0.5rem;"></div>
+        <div id="tl-detail" style="background: var(--elevated); border-radius: 8px; padding: 1rem; margin-top: 0.75rem; min-height: 80px;">
+          <p style="color: var(--text-muted); margin-bottom: 0; font-style: italic;">Click a stage above to see its details.</p>
+        </div>
+        <div id="tl-quiz-area" style="display: none; margin-top: 1rem;"></div>
+      </div>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>Why Every Stage Exists</h2>
+
+    <p>It is tempting to look at this eight-stage lifecycle and wonder whether it could be simplified. The answer is that each stage solves a problem that must be resolved before the next can proceed. The UE cannot attempt random access without knowing the cell's PRACH configuration (acquired in Stage 2). The network cannot establish an encrypted session without first authenticating the UE (Stage 5 before Stage 6). The UE cannot send data without a PDU session that defines its path through the core network (Stage 7).</p>
+
+    <p>Every chapter that follows in this course will take one or two of these stages and explore them with full engineering rigor — the signal designs, the mathematical models, the protocol state machines, and the failure modes. By the end of the course, you will be able to not only describe what happens in those 200 milliseconds, but explain <em>why</em> it happens, <em>how</em> it could fail, and <em>what</em> the system does to recover.</p>
+
+    <blockquote>
+      <p>"The art of cellular engineering is making the impossibly complex feel instantaneous to the user. Every millisecond of perceived simplicity is purchased with years of standardization effort."</p>
+    </blockquote>
+
+    <p>As we move through this course, keep returning to the lifecycle map in your mind. Each new concept — whether it's OFDM subcarrier spacing, HARQ processes, or Xn handover — snaps into place at a specific point in this journey. The map is your compass.</p>
+
+    <div class="takeaways">
+      <h2>Key Takeaways</h2>
+      <ul>
+        <li>A 5G NR UE connection involves eight major stages — from cell search through active data transfer — each solving a specific prerequisite problem before the next can begin.</li>
+        <li>The coverage-capacity tradeoff is the fundamental design tension in cellular systems: lower frequencies (FR1) cover more area, while higher frequencies (FR2/mmWave) offer vastly more capacity but require beam management and line-of-sight propagation.</li>
+        <li>The 5G NR protocol stack (PHY → MAC → RLC → PDCP → RRC → NAS) organizes radio communication into layered responsibilities, enabling modularity and independent evolution of each layer.</li>
+        <li>Control plane signaling (connection management, registration, authentication) is architecturally separated from user plane data forwarding, enabling independent scaling through CUPS.</li>
+        <li>Five key network elements — UE, gNB, AMF, SMF, UPF — form the essential cast of the connection story, each with sharply defined responsibilities.</li>
+        <li>FR2 (mmWave) deployments require fundamentally different approaches to beam management compared to FR1, due to the directional propagation and obstacle sensitivity of millimeter-wave signals.</li>
+      </ul>
+    </div>
+
+    <div class="looking-ahead">
+      <h3>Looking Ahead</h3>
+      <p>In Class 2, we dive into the very first thing a phone does when it wakes up: <strong>Cell Search and Synchronization</strong>. We will dissect the structure of Synchronization Signal Blocks (SSBs), understand how Primary and Secondary Synchronization Signals (PSS/SSS) are designed for robust detection in noise, and explore the mathematics of OFDM that makes precise timing synchronization possible. You'll see exactly how a phone, starting from nothing, locks onto a cell in tens of milliseconds.</p>
+    </div>
+
+    <div class="references">
+      <h2>References</h2>
+      <p>3GPP. (2023). <em>5G system overview</em>. <a href="https://www.3gpp.org/technologies/5g-system-overview">https://www.3gpp.org/technologies/5g-system-overview</a></p>
+      <p>Dahlman, E., Parkvall, S., & Sköld, J. (2021). <em>5G NR: The next generation wireless access technology</em> (2nd ed.). Academic Press. <a href="https://shop.elsevier.com/books/5g-nr-the-next-generation-wireless-access-technology/dahlman/978-0-12-814323-0">https://shop.elsevier.com/books/5g-nr-the-next-generation-wireless-access-technology/dahlman/978-0-12-814323-0</a></p>
+      <p>Ghosh, A., Maeder, A., Baker, M., & Chandramouli, D. (2019). 5G new radio: Unveiling the essentials of the next generation wireless access technology. <em>IEEE Communications Standards Magazine, 3</em>(4), 30–37. <a href="https://ieeexplore.ieee.org/document/8928165/">https://ieeexplore.ieee.org/document/8928165/</a></p>
+      <p>Giordani, M., Polese, M., Mezzavilla, M., Rangan, S., & Zorzi, M. (2019). A tutorial on beam management for 3GPP NR at mmWave frequencies. <em>IEEE Communications Surveys & Tutorials, 21</em>(1), 173–196. <a href="https://ieeexplore.ieee.org/document/8458146/">https://ieeexplore.ieee.org/document/8458146/</a></p>
+      <p>Omri, A., & Shaqfeh, M. (2019). Synchronization and cell search procedure in 3GPP 5G NR systems. In <em>2019 IEEE Wireless Communications and Networking Conference (WCNC)</em> (pp. 1–6). IEEE. <a href="https://ieeexplore.ieee.org/document/8701920/">https://ieeexplore.ieee.org/document/8701920/</a></p>
+      <p>Sesia, S., Toufik, I., & Baker, M. (2011). <em>LTE – The UMTS long term evolution: From theory to practice</em> (2nd ed.). Wiley. <a href="https://onlinelibrary.wiley.com/doi/book/10.1002/9780470742891">https://onlinelibrary.wiley.com/doi/book/10.1002/9780470742891</a></p>
+      <p>TechPlayon. (2023). 5G NR radio protocol stack (Layer 2 and Layer 3). <a href="https://www.techplayon.com/5g-nr-radio-protocol-stack-layer-2-layer-3/">https://www.techplayon.com/5g-nr-radio-protocol-stack-layer-2-layer-3/</a></p>
+      <p>TechPlayon. (2023b). 5G RACH procedure overview – CBRA & CFRA. <a href="https://www.techplayon.com/5g-nr-rach-procedure-overview-cbra-cfra/">https://www.techplayon.com/5g-nr-rach-procedure-overview-cbra-cfra/</a></p>
+      <p>Zarrinkoub, H., & Mekkawy, T. (2023). A comprehensive study on the synchronization procedure in 5G NR with 3GPP-compliant link-level simulator. <em>EURASIP Journal on Wireless Communications and Networking, 2023</em>, Article 129. <a href="https://link.springer.com/article/10.1186/s13638-023-02317-5">https://link.springer.com/article/10.1186/s13638-023-02317-5</a></p>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById('progress-bar').style.width = pct + '%';
+    });
+  </script>
+
+  <!-- Widget 1: Frequency-Coverage-Capacity Tradeoff Simulator -->
+  <script>
+  (function() {
+    try {
+      var container = document.getElementById('freq-widget');
+      var canvas = document.getElementById('freq-canvas');
+      var ctx = canvas.getContext('2d');
+      var freqSlider = document.getElementById('freq-slider');
+      var bwSlider = document.getElementById('bw-slider');
+      var pwrSlider = document.getElementById('pwr-slider');
+      var freqLabel = document.getElementById('freq-label');
+      var bwLabel = document.getElementById('bw-label');
+      var pwrLabel = document.getElementById('pwr-label');
+      var statRange = document.getElementById('stat-range');
+      var statThroughput = document.getElementById('stat-throughput');
+      var statBand = document.getElementById('stat-band');
+      var statNote = document.getElementById('stat-note');
+      var clearBtn = document.getElementById('clear-bldg-btn');
+      var presetFR1 = document.getElementById('preset-fr1-btn');
+      var presetFR2 = document.getElementById('preset-fr2-btn');
+
+      var buildings = [];
+      var W, H, scale;
+
+      function freqFromSlider(v) {
+        var t = v / 100;
+        return Math.round(600 * Math.pow(39000 / 600, t));
+      }
+      function bwFromSlider(v) {
+        var t = v / 100;
+        return Math.round(5 * Math.pow(400 / 5, t));
+      }
+      function pwrFromSlider(v) {
+        return 20 + (v / 100) * 26;
+      }
+
+      function cellRadius(freqMHz, pwrDBm) {
+        var refRadius = 5.0;
+        var r = refRadius * Math.pow(700 / freqMHz, 1.6) * Math.pow(Math.pow(10, (pwrDBm - 46) / 20), 1);
+        return Math.max(0.03, Math.min(r, 15));
+      }
+
+      function peakThroughput(bwMHz, freqMHz) {
+        var se = 7.5;
+        if (freqMHz > 6000) se = 6.5;
+        var layers = freqMHz > 6000 ? 2 : 4;
+        return (bwMHz * se * layers / 1000).toFixed(1);
+      }
+
+      function resize() {
+        var rect = canvas.parentElement.getBoundingClientRect();
+        var w = Math.min(rect.width, 760);
+        canvas.width = w * (window.devicePixelRatio || 1);
+        canvas.height = (w * 0.6) * (window.devicePixelRatio || 1);
+        canvas.style.width = w + 'px';
+        canvas.style.height = (w * 0.6) + 'px';
+        W = canvas.width;
+        H = canvas.height;
+        scale = W / 760;
+        draw();
+      }
+
+      function mapToCanvas(km, radiusKm) {
+        return (km / (radiusKm * 2.5)) * (W * 0.45);
+      }
+
+      function draw() {
+        var freq = freqFromSlider(parseFloat(freqSlider.value));
+        var bw = bwFromSlider(parseFloat(bwSlider.value));
+        var pwr = pwrFromSlider(parseFloat(pwrSlider.value));
+        var radius = cellRadius(freq, pwr);
+        var tp = peakThroughput(bw, freq);
+        var isMMW = freq > 6000;
+        var frLabel = freq <= 7125 ? 'FR1 (Sub-6 GHz)' : 'FR2 (mmWave)';
+
+        freqLabel.textContent = 'Carrier Frequency: ' + freq + ' MHz (' + (isMMW ? 'FR2' : 'FR1') + ')';
+        bwLabel.textContent = 'Bandwidth: ' + bw + ' MHz';
+        pwrLabel.textContent = 'Transmit Power: ' + pwr.toFixed(0) + ' dBm';
+        statRange.textContent = 'Cell Radius: ' + (radius >= 1 ? radius.toFixed(1) + ' km' : (radius * 1000).toFixed(0) + ' m');
+        statThroughput.textContent = 'Peak Throughput: ' + tp + ' Gbps';
+        statBand.textContent = 'Band: ' + frLabel;
+        statNote.textContent = isMMW ? '⚠ High path loss, building blockage expected' : 'Good penetration, wide area coverage';
+
+        ctx.clearRect(0, 0, W, H);
+
+        // Background grid (streets)
+        var bgColor = getComputedStyle(document.documentElement).getPropertyValue('--elevated').trim();
+        var pageColor = getComputedStyle(document.documentElement).getPropertyValue('--page-bg').trim();
+        ctx.fillStyle = pageColor;
+        ctx.fillRect(0, 0, W, H);
+
+        var cx = W / 2, cy = H / 2;
+
+        // Grid lines (streets)
+        ctx.strokeStyle = '#252540';
+        ctx.lineWidth = 1 * scale;
+        var gridStep = 40 * scale;
+        for (var gx = gridStep; gx < W; gx += gridStep) {
+          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+        }
+        for (var gy = gridStep; gy < H; gy += gridStep) {
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+        }
+
+        // Coverage area
+        var displayRadius = mapToCanvas(radius, Math.max(radius * 1.2, 0.5));
+        displayRadius = Math.min(displayRadius, Math.min(W, H) * 0.45);
+        displayRadius = Math.max(displayRadius, 15 * scale);
+
+        if (!isMMW) {
+          // FR1: smooth circle
+          var grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, displayRadius);
+          grad.addColorStop(0, 'rgba(139,92,246,0.35)');
+          grad.addColorStop(0.6, 'rgba(139,92,246,0.15)');
+          grad.addColorStop(1, 'rgba(139,92,246,0.02)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, displayRadius, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = 'rgba(139,92,246,0.5)';
+          ctx.lineWidth = 2 * scale;
+          ctx.setLineDash([4 * scale, 4 * scale]);
+          ctx.beginPath();
+          ctx.arc(cx, cy, displayRadius, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        } else {
+          // FR2: irregular coverage with shadow zones
+          var grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, displayRadius);
+          grad.addColorStop(0, 'rgba(245,158,11,0.4)');
+          grad.addColorStop(0.5, 'rgba(245,158,11,0.2)');
+          grad.addColorStop(1, 'rgba(245,158,11,0.02)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, displayRadius, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = 'rgba(245,158,11,0.5)';
+          ctx.lineWidth = 2 * scale;
+          ctx.setLineDash([3 * scale, 5 * scale]);
+          ctx.beginPath();
+          ctx.arc(cx, cy, displayRadius, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Draw buildings and shadow zones
+        for (var i = 0; i < buildings.length; i++) {
+          var b = buildings[i];
+          var bx = b.x * W, by = b.y * H;
+          var bw2 = 18 * scale, bh2 = 14 * scale;
+
+          // Shadow zone for mmWave
+          if (isMMW) {
+            var dx = bx - cx, dy = by - cy;
+            var dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist > 1 && dist < displayRadius * 1.5) {
+              var angle = Math.atan2(dy, dx);
+              var shadowLen = displayRadius * 0.8;
+              ctx.fillStyle = 'rgba(15,15,26,0.7)';
+              ctx.beginPath();
+              ctx.moveTo(bx - Math.sin(angle) * bw2, by + Math.cos(angle) * bw2);
+              ctx.lineTo(bx + Math.sin(angle) * bw2, by - Math.cos(angle) * bw2);
+              ctx.lineTo(bx + Math.cos(angle) * shadowLen + Math.sin(angle) * bw2 * 2, by + Math.sin(angle) * shadowLen - Math.cos(angle) * bw2 * 2);
+              ctx.lineTo(bx + Math.cos(angle) * shadowLen - Math.sin(angle) * bw2 * 2, by + Math.sin(angle) * shadowLen + Math.cos(angle) * bw2 * 2);
+              ctx.closePath();
+              ctx.fill();
+            }
+          }
+
+          // Building rectangle
+          ctx.fillStyle = '#3a3a5c';
+          ctx.fillRect(bx - bw2, by - bh2, bw2 * 2, bh2 * 2);
+          ctx.strokeStyle = '#5a5a8c';
+          ctx.lineWidth = 1 * scale;
+          ctx.strokeRect(bx - bw2, by - bh2, bw2 * 2, bh2 * 2);
+        }
+
+        // Tower
+        ctx.fillStyle = isMMW ? '#f59e0b' : '#8b5cf6';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 6 * scale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 3 * scale, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Beams for mmWave
+        if (isMMW) {
+          for (var beam = 0; beam < 8; beam++) {
+            var a = (beam / 8) * Math.PI * 2;
+            ctx.strokeStyle = 'rgba(245,158,11,0.15)';
+            ctx.lineWidth = 1 * scale;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + Math.cos(a) * displayRadius * 0.9, cy + Math.sin(a) * displayRadius * 0.9);
+            ctx.stroke();
+          }
+        }
+
+        // Label
+        ctx.font = (11 * scale) + 'px system-ui, sans-serif';
+        ctx.fillStyle = '#94a3b8';
+        ctx.textAlign = 'center';
+        ctx.fillText('gNB', cx, cy - 12 * scale);
+
+        // Scale bar
+        var scaleBarKm = radius < 0.5 ? 0.1 : (radius < 2 ? 0.5 : (radius < 5 ? 1 : 2));
+        var scaleBarPx = mapToCanvas(scaleBarKm, Math.max(radius * 1.2, 0.5));
+        scaleBarPx = Math.min(scaleBarPx, W * 0.3);
+        var sbx = 20 * scale, sby = H - 20 * scale;
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 2 * scale;
+        ctx.beginPath();
+        ctx.moveTo(sbx, sby); ctx.lineTo(sbx + scaleBarPx, sby);
+        ctx.moveTo(sbx, sby - 4 * scale); ctx.lineTo(sbx, sby + 4 * scale);
+        ctx.moveTo(sbx + scaleBarPx, sby - 4 * scale); ctx.lineTo(sbx + scaleBarPx, sby + 4 * scale);
+        ctx.stroke();
+        ctx.font = (10 * scale) + 'px system-ui, sans-serif';
+        ctx.fillStyle = '#64748b';
+        ctx.textAlign = 'center';
+        ctx.fillText(scaleBarKm >= 1 ? scaleBarKm + ' km' : (scaleBarKm * 1000) + ' m', sbx + scaleBarPx / 2, sby - 8 * scale);
+      }
+
+      canvas.addEventListener('click', function(e) {
+        var rect = canvas.getBoundingClientRect();
+        var x = (e.clientX - rect.left) / rect.width;
+        var y = (e.clientY - rect.top) / rect.height;
+        var dx = x - 0.5, dy = y - 0.5;
+        if (Math.sqrt(dx * dx + dy * dy) > 0.04) {
+          buildings.push({ x: x, y: y });
+          if (buildings.length > 20) buildings.shift();
+          draw();
+        }
+      });
+
+      clearBtn.addEventListener('click', function() { buildings = []; draw(); });
+      presetFR1.addEventListener('click', function() { freqSlider.value = 35; bwSlider.value = 45; pwrSlider.value = 80; draw(); });
+      presetFR2.addEventListener('click', function() { freqSlider.value = 85; bwSlider.value = 85; pwrSlider.value = 55; draw(); });
+
+      freqSlider.addEventListener('input', draw);
+      bwSlider.addEventListener('input', draw);
+      pwrSlider.addEventListener('input', draw);
+      window.addEventListener('resize', resize);
+      resize();
+
+    } catch(e) {
+      var fc = document.getElementById('freq-sim-content');
+      if (fc) fc.innerHTML = '<p style="color: var(--text-muted);">Interactive simulator could not load. The concept: as carrier frequency increases from 600 MHz to 39 GHz, cell radius shrinks dramatically (from ~5 km to ~200 m) while peak throughput increases due to wider bandwidth availability. mmWave signals are blocked by buildings, creating shadow zones that require beam management.</p>';
+    }
+  })();
+  </script>
+
+  <!-- Widget 2: UE Lifecycle Timeline Explorer -->
+  <script>
+  (function() {
+    try {
+      var container = document.getElementById('timeline-widget');
+      var timelineDiv = document.getElementById('tl-timeline');
+      var detailDiv = document.getElementById('tl-detail');
+      var quizArea = document.getElementById('tl-quiz-area');
+      var saBtn = document.getElementById('tl-sa-btn');
+      var nsaBtn = document.getElementById('tl-nsa-btn');
+      var quizBtn = document.getElementById('tl-quiz-btn');
+      var resetBtn = document.getElementById('tl-reset-btn');
+      var modeNote = document.getElementById('tl-mode-note');
+
+      var currentMode = 'sa';
+      var isQuizMode = false;
+
+      var stages = {
+        sa: [
+          { id:'cellsearch', name:'Cell Search & Sync', time:'20–100 ms', layers:'PHY', elements:'UE, gNB', desc:'The UE scans for Synchronization Signal Blocks (SSBs) to find nearby cells, achieve time/frequency synchronization, and determine the Physical Cell ID (PCI). This is a purely listen-only stage — the UE makes no transmissions.', color:'#8b5cf6' },
+          { id:'sysinfo', name:'System Info Acquisition', time:'40–160 ms', layers:'PHY, MAC', elements:'UE, gNB', desc:'The UE decodes the Master Information Block (MIB) and System Information Blocks (SIBs) broadcast by the gNB. These contain essential parameters: cell bandwidth, RACH configuration, paging setup, and more.', color:'#7c3aed' },
+          { id:'rach', name:'Random Access (RACH)', time:'10–50 ms', layers:'PHY, MAC', elements:'UE, gNB', desc:'The UE\'s first transmission! It sends a random preamble on the PRACH. The 4-step procedure (Msg1–Msg4) establishes uplink timing alignment and grants the UE initial uplink resources.', color:'#6d28d9' },
+          { id:'rrc', name:'RRC Connection Setup', time:'10–30 ms', layers:'RRC', elements:'UE, gNB', desc:'The UE transitions from RRC_IDLE to RRC_CONNECTED. The gNB configures Signaling Radio Bearers (SRBs) enabling the UE to send NAS messages to the core network.', color:'#5b21b6' },
+          { id:'nas', name:'NAS Registration & Auth', time:'50–100 ms', layers:'NAS', elements:'UE, gNB, AMF, AUSF, UDM', desc:'The UE registers with the core network via the AMF. Mutual authentication occurs using 5G-AKA or EAP-AKA\'. The AMF verifies credentials against the AUSF and subscriber data in the UDM.', color:'#4c1d95' },
+          { id:'security', name:'Security Activation', time:'10–20 ms', layers:'NAS, RRC', elements:'UE, gNB, AMF', desc:'NAS security (ciphering + integrity) is activated between UE and AMF. AS security is activated between UE and gNB. All subsequent communication is encrypted.', color:'#f59e0b' },
+          { id:'pdu', name:'PDU Session Setup', time:'30–60 ms', layers:'NAS, RRC', elements:'UE, gNB, AMF, SMF, UPF', desc:'A PDU session (data tunnel) is established. The SMF allocates resources, the UPF is configured as the anchor point, and Data Radio Bearers (DRBs) are set up on the radio interface.', color:'#d97706' },
+          { id:'data', name:'Active Data & Mobility', time:'Ongoing', layers:'All layers', elements:'UE, gNB, UPF', desc:'User plane data flows. The UE continuously measures signal quality for mobility decisions. Handovers, beam switching (FR2), and DRX cycles manage the ongoing connection.', color:'#22c55e' }
+        ],
+        nsa: [
+          { id:'cellsearch', name:'LTE Cell Search', time:'20–80 ms', layers:'PHY', elements:'UE, eNB', desc:'In NSA mode, the UE first connects to an LTE (4G) cell. It searches for LTE synchronization signals (PSS/SSS) and acquires the LTE cell\'s identity.', color:'#8b5cf6' },
+          { id:'sysinfo', name:'LTE System Info', time:'40–160 ms', layers:'PHY, MAC', elements:'UE, eNB', desc:'The UE reads LTE MIB and SIBs from the master eNB. LTE serves as the control plane anchor in NSA mode (Option 3x architecture).', color:'#7c3aed' },
+          { id:'rach', name:'LTE Random Access', time:'10–40 ms', layers:'PHY, MAC', elements:'UE, eNB', desc:'The UE performs the LTE RACH procedure to establish initial uplink timing with the LTE eNB (the master node).', color:'#6d28d9' },
+          { id:'rrc', name:'LTE RRC + NR Addition', time:'20–50 ms', layers:'RRC', elements:'UE, eNB, gNB', desc:'RRC connection is established via LTE. The eNB then initiates Secondary Node Addition, configuring the UE to also connect to a 5G NR gNB (secondary node) for user plane data.', color:'#5b21b6' },
+          { id:'nas', name:'EPC Authentication', time:'50–100 ms', layers:'NAS', elements:'UE, eNB, MME, HSS', desc:'Authentication occurs via the 4G core (EPC), not the 5G core. The MME authenticates the UE against the HSS. No AMF or 5G core is involved in NSA.', color:'#4c1d95' },
+          { id:'security', name:'Security Activation', time:'10–20 ms', layers:'NAS, RRC', elements:'UE, eNB, gNB, MME', desc:'LTE NAS/AS security is activated. Additionally, security keys are derived for the NR secondary node (gNB) to protect the NR radio link.', color:'#f59e0b' },
+          { id:'pdu', name:'Bearer Setup (EPC)', time:'30–60 ms', layers:'NAS, RRC', elements:'UE, eNB, gNB, SGW, PGW', desc:'EPS bearers are established through the LTE core (SGW/PGW). The NR leg is configured as a split bearer, with user plane data offloaded to the gNB.', color:'#d97706' },
+          { id:'data', name:'Dual Connectivity Data', time:'Ongoing', layers:'All layers', elements:'UE, eNB, gNB, PGW', desc:'Data flows via both LTE (master) and NR (secondary) links simultaneously (EN-DC). The eNB coordinates scheduling. Control plane remains on LTE.', color:'#22c55e' }
+        ]
+      };
+
+      function renderTimeline() {
+        var data = stages[currentMode];
+        timelineDiv.innerHTML = '';
+        var tlRow = document.createElement('div');
+        tlRow.style.cssText = 'display:flex;gap:3px;min-width:max-content;';
+
+        data.forEach(function(stage, idx) {
+          var seg = document.createElement('div');
+          seg.style.cssText = 'flex:1;min-width:80px;padding:8px 6px;border-radius:6px;cursor:pointer;text-align:center;transition:all 0.2s;border:2px solid transparent;position:relative;';
+          seg.style.background = stage.color + '25';
+          seg.style.borderBottom = '3px solid ' + stage.color;
+
+          if (!isQuizMode) {
+            seg.innerHTML = '<div style="font-size:0.7rem;font-weight:600;color:' + stage.color + ';letter-spacing:0.05em;margin-bottom:2px;">' + (idx + 1) + '</div>' +
+              '<div style="font-size:0.75rem;color:var(--text-primary);font-weight:600;line-height:1.2;">' + stage.name + '</div>' +
+              '<div style="font-size:0.65rem;color:var(--text-muted);margin-top:2px;">' + stage.time + '</div>';
+          } else {
+            seg.innerHTML = '<div style="font-size:0.7rem;font-weight:600;color:' + stage.color + ';letter-spacing:0.05em;margin-bottom:2px;">' + (idx + 1) + '</div>' +
+              '<div style="font-size:0.75rem;color:var(--text-muted);font-style:italic;line-height:1.2;" class="quiz-slot" data-idx="' + idx + '">?</div>';
+            seg.style.minHeight = '60px';
+          }
+
+          seg.addEventListener('click', function() {
+            if (isQuizMode) {
+              handleQuizSlotClick(idx);
+            } else {
+              showDetail(idx);
+              var allSegs = tlRow.querySelectorAll('div[data-seg]');
+              allSegs.forEach(function(s) { s.style.borderColor = 'transparent'; s.style.transform = 'none'; });
+              seg.style.borderColor = stage.color;
+              seg.style.transform = 'translateY(-2px)';
+            }
+          });
+          seg.setAttribute('data-seg', idx);
+          tlRow.appendChild(seg);
+
+          if (idx < data.length - 1) {
+            var arrow = document.createElement('div');
+            arrow.style.cssText = 'display:flex;align-items:center;color:var(--text-muted);font-size:0.8rem;user-select:none;';
+            arrow.textContent = '→';
+            tlRow.appendChild(arrow);
+          }
+        });
+
+        timelineDiv.appendChild(tlRow);
+      }
+
+      function showDetail(idx) {
+        var data = stages[currentMode];
+        var s = data[idx];
+        detailDiv.innerHTML = '<div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start;">' +
+          '<div style="flex:1;min-width:200px;">' +
+            '<div style="font-weight:700;color:' + s.color + ';font-size:1.05rem;margin-bottom:0.4rem;">' + s.name + '</div>' +
+            '<p style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:0.75rem;">' + s.desc + '</p>' +
+          '</div>' +
+          '<div style="flex:0 0 auto;min-width:150px;">' +
+            '<div style="background:var(--page-bg);border-radius:6px;padding:0.5rem 0.75rem;font-size:0.8rem;">' +
+              '<div style="color:var(--text-muted);margin-bottom:0.25rem;">⏱ <strong style="color:var(--text-primary);">' + s.time + '</strong></div>' +
+              '<div style="color:var(--text-muted);margin-bottom:0.25rem;">📡 Layers: <strong style="color:var(--text-primary);">' + s.layers + '</strong></div>' +
+              '<div style="color:var(--text-muted);">🔗 Elements: <strong style="color:var(--text-primary);">' + s.elements + '</strong></div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }
+
+      // Quiz mode
+      var selectedQuizBtn = null;
+      var quizAnswers = {};
+
+      function shuffleArray(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+        }
+        return a;
+      }
+
+      function enterQuizMode() {
+        isQuizMode = true;
+        quizAnswers = {};
+        selectedQuizBtn = null;
+        quizBtn.style.display = 'none';
+        resetBtn.style.display = 'inline-block';
+        detailDiv.innerHTML = '<p style="color:var(--text-muted);margin-bottom:0;font-style:italic;">Select a stage name below, then click a numbered slot on the timeline to place it.</p>';
+        renderTimeline();
+
+        var data = stages[currentMode];
+        var names = shuffleArray(data.map(function(s, i) { return { name: s.name, idx: i }; }));
+
+        quizArea.style.display = 'block';
+        quizArea.innerHTML = '<div style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:0.5rem;font-weight:600;">Drag stage names to the correct positions:</div>';
+        var btnRow = document.createElement('div');
+        btnRow.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;';
+        names.forEach(function(n) {
+          var btn = document.createElement('button');
+          btn.textContent = n.name;
+          btn.style.cssText = 'font-size:0.78rem;padding:0.35rem 0.65rem;';
+          btn.setAttribute('data-answer-idx', n.idx);
+          btn.addEventListener('click', function() {
+            if (btn.disabled) return;
+            var allBtns = btnRow.querySelectorAll('button');
+            allBtns.forEach(function(b) { b.style.outline = 'none'; });
+            btn.style.outline = '2px solid var(--accent-light)';
+            selectedQuizBtn = btn;
+          });
+          btnRow.appendChild(btn);
+        });
+        quizArea.appendChild(btnRow);
+
+        var checkBtn = document.createElement('button');
+        checkBtn.textContent = 'Check Answers';
+        checkBtn.style.cssText = 'margin-top:0.75rem;background:var(--success);';
+        checkBtn.addEventListener('click', checkQuizAnswers);
+        quizArea.appendChild(checkBtn);
+      }
+
+      function handleQuizSlotClick(slotIdx) {
+        if (!selectedQuizBtn) return;
+        var answerIdx = parseInt(selectedQuizBtn.getAttribute('data-answer-idx'));
+        quizAnswers[slotIdx] = answerIdx;
+
+        var slot = timelineDiv.querySelector('.quiz-slot[data-idx="' + slotIdx + '"]');
+        if (slot) {
+          slot.textContent = selectedQuizBtn.textContent;
+          slot.style.color = 'var(--text-primary)';
+          slot.style.fontStyle = 'normal';
+        }
+
+        selectedQuizBtn.disabled = true;
+        selectedQuizBtn.style.opacity = '0.4';
+        selectedQuizBtn.style.outline = 'none';
+        selectedQuizBtn = null;
+      }
+
+      function checkQuizAnswers() {
+        var data = stages[currentMode];
+        var correct = 0;
+        var total = data.length;
+
+        data.forEach(function(s, idx) {
+          var slot = timelineDiv.querySelector('.quiz-slot[data-idx="' + idx + '"]');
+          if (slot) {
+            if (quizAnswers[idx] === idx) {
+              slot.style.color = '#22c55e';
+              correct++;
+            } else {
+              slot.style.color = '#ef4444';
+              slot.textContent = (quizAnswers[idx] !== undefined ? slot.textContent + ' ✗' : '—');
+              var correctNote = document.createElement('div');
+              correctNote.style.cssText = 'font-size:0.6rem;color:#22c55e;margin-top:2px;';
+              correctNote.textContent = '→ ' + s.name;
+              slot.parentElement.appendChild(correctNote);
+            }
+          }
+        });
+
+        detailDiv.innerHTML = '<p style="color:var(--text-primary);margin-bottom:0;font-weight:600;">Score: ' + correct + ' / ' + total + ' correct' + (correct === total ? ' 🎉 Perfect!' : '') + '</p>';
+      }
+
+      function exitQuizMode() {
+        isQuizMode = false;
+        quizArea.style.display = 'none';
+        quizBtn.style.display = 'inline-block';
+        resetBtn.style.display = 'none';
+        detailDiv.innerHTML = '<p style="color:var(--text-muted);margin-bottom:0;font-style:italic;">Click a stage above to see its details.</p>';
+        renderTimeline();
+      }
+
+      saBtn.addEventListener('click', function() {
+        currentMode = 'sa';
+        saBtn.style.opacity = '1'; nsaBtn.style.opacity = '0.6';
+        modeNote.textContent = 'Standalone (SA): UE connects directly to the 5G core network via gNB.';
+        if (isQuizMode) exitQuizMode();
+        else renderTimeline();
+        detailDiv.innerHTML = '<p style="color:var(--text-muted);margin-bottom:0;font-style:italic;">Click a stage above to see its details.</p>';
+      });
+
+      nsaBtn.addEventListener('click', function() {
+        currentMode = 'nsa';
+        nsaBtn.style.opacity = '1'; saBtn.style.opacity = '0.6';
+        modeNote.textContent = 'Non-Standalone (NSA): UE uses LTE as the control plane anchor, with NR as secondary node for user plane.';
+        if (isQuizMode) exitQuizMode();
+        else renderTimeline();
+        detailDiv.innerHTML = '<p style="color:var(--text-muted);margin-bottom:0;font-style:italic;">Click a stage above to see its details.</p>';
+      });
+
+      quizBtn.addEventListener('click', enterQuizMode);
+      resetBtn.addEventListener('click', exitQuizMode);
+
+      renderTimeline();
+
+    } catch(e) {
+      var tc = document.getElementById('timeline-content');
+      if (tc) tc.innerHTML = '<p style="color: var(--text-muted);">Interactive timeline could not load. The UE connection lifecycle consists of eight stages: (1) Cell Search & Synchronization, (2) System Information Acquisition, (3) Random Access, (4) RRC Connection Setup, (5) NAS Registration & Authentication, (6) Security Activation, (7) PDU Session Establishment, and (8) Active Data Transfer & Mobility. In NSA mode, the control plane runs over LTE while NR serves as a secondary node for user plane data.</p>';
+    }
+  })();
+  </script>
+</body>
+</html>

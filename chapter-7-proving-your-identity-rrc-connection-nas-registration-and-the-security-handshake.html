@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proving Your Identity — RRC Connection, NAS Registration, and the Security Handshake</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=system-ui,+-apple-system,+sans-serif:wght@400;600;700&family='Georgia',+'Times+New+Roman',+serif:ital,wght@0,400;0,600;1,400&display=swap');
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --page-bg: #0f0f1a;
+    --card-bg: #1a1a2e;
+    --elevated: #252540;
+    --accent: #8b5cf6;
+    --accent-light: #a78bfa;
+    --warm: #f59e0b;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --success: #22c55e;
+    --heading-font: 'system-ui, -apple-system, sans-serif', Georgia, serif;
+    --body-font: ''Georgia', 'Times New Roman', serif', system-ui, sans-serif;
+  }
+
+  body {
+    background: var(--page-bg);
+    color: var(--text-primary);
+    font-family: var(--body-font);
+    line-height: 1.8;
+    font-size: 1.05rem;
+  }
+
+  #progress-bar {
+    position: fixed; top: 0; left: 0; height: 3px; z-index: 100;
+    background: linear-gradient(90deg, var(--accent), var(--accent-light));
+    width: 0%; transition: width 0.2s ease;
+  }
+
+  .container {
+    max-width: 800px; margin: 0 auto; padding: 3rem 1.5rem 4rem;
+  }
+
+  .chapter-header {
+    text-align: center; margin-bottom: 3rem; padding-bottom: 2rem;
+    border-bottom: 1px solid #8b5cf620;
+  }
+  .chapter-label {
+    display: inline-block; font-family: var(--heading-font);
+    font-size: 0.8rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 0.75rem;
+  }
+  .chapter-title {
+    font-family: var(--heading-font); font-size: 2.4rem; font-weight: 700;
+    color: var(--text-primary); line-height: 1.2; margin-bottom: 0.75rem;
+  }
+  .chapter-subtitle {
+    font-size: 1.05rem; color: var(--text-secondary); font-style: italic; max-width: 600px; margin: 0 auto;
+  }
+
+  .hook-box {
+    background: var(--card-bg); border-radius: 12px; padding: 1.75rem;
+    border-left: 3px solid var(--accent); margin-bottom: 2.5rem;
+    box-shadow: 0 4px 24px #8b5cf60d;
+  }
+
+  h2 {
+    font-family: var(--heading-font); font-size: 1.6rem; font-weight: 700;
+    color: var(--text-primary); margin: 2.5rem 0 1rem;
+    padding-bottom: 0.5rem; border-bottom: 2px solid #8b5cf630;
+  }
+  h3 {
+    font-family: var(--heading-font); font-size: 1.25rem; font-weight: 600;
+    color: var(--accent-light); margin: 2rem 0 0.75rem;
+  }
+
+  p { margin-bottom: 1.25rem; color: var(--text-primary); }
+
+  .key-term {
+    background: #f59e0b1a; padding: 2px 6px; border-radius: 4px;
+    color: var(--warm); font-weight: 600;
+  }
+
+  .callout {
+    background: var(--elevated); border-radius: 8px; padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0; border-left: 3px solid var(--accent);
+  }
+  .callout-label {
+    font-size: 0.8rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--accent); margin-bottom: 0.5rem;
+  }
+  .callout p { margin-bottom: 0; color: var(--text-secondary); }
+
+  blockquote {
+    border-left: 3px solid var(--accent); padding: 0.75rem 1.25rem;
+    margin: 1.5rem 0; background: var(--card-bg); border-radius: 0 8px 8px 0;
+  }
+  blockquote p { color: var(--text-secondary); margin-bottom: 0; }
+
+  ul, ol { padding-left: 1.5rem; margin-bottom: 1.25rem; }
+  li { margin-bottom: 0.5rem; color: var(--text-primary); }
+
+  .widget-container {
+    background: var(--card-bg); border: 1px solid #8b5cf620;
+    border-radius: 12px; padding: 1.5rem; margin: 2rem 0;
+    box-shadow: 0 4px 24px #8b5cf60d;
+  }
+
+  .widget-container input[type="range"] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+    border-radius: 3px; background: var(--elevated); outline: none; cursor: pointer;
+  }
+  .widget-container input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 18px; height: 18px;
+    border-radius: 50%; background: var(--accent); cursor: pointer;
+    border: 2px solid var(--accent-light); box-shadow: 0 2px 6px #8b5cf640;
+  }
+  .widget-container input[type="range"]::-moz-range-thumb {
+    width: 18px; height: 18px; border-radius: 50%; background: var(--accent);
+    cursor: pointer; border: 2px solid var(--accent-light); box-shadow: 0 2px 6px #8b5cf640;
+  }
+  .widget-container input[type="range"]::-moz-range-track {
+    height: 6px; border-radius: 3px; background: var(--elevated);
+  }
+  .widget-container button {
+    background: var(--accent); color: #fff; border: none; border-radius: 6px;
+    padding: 0.5rem 1rem; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    font-family: var(--body-font); transition: opacity 0.15s;
+  }
+  .widget-container button:hover { opacity: 0.85; }
+  .widget-container select,
+  .widget-container input[type="text"],
+  .widget-container input[type="number"] {
+    background: var(--elevated); color: var(--text-primary); border: 1px solid #8b5cf630;
+    border-radius: 6px; padding: 0.4rem 0.75rem; font-size: 0.9rem;
+    font-family: var(--body-font); outline: none;
+  }
+  .widget-container select:focus,
+  .widget-container input[type="text"]:focus,
+  .widget-container input[type="number"]:focus { border-color: var(--accent); }
+  .widget-container label {
+    color: var(--text-secondary); font-size: 0.9rem; display: block; margin-bottom: 0.35rem;
+  }
+
+  .widget-container ::-webkit-scrollbar { width: 8px; height: 8px; }
+  .widget-container ::-webkit-scrollbar-track { background: var(--elevated); border-radius: 4px; }
+  .widget-container ::-webkit-scrollbar-thumb { background: #8b5cf650; border-radius: 4px; }
+  .widget-container ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  .takeaways {
+    background: var(--card-bg); border-radius: 12px; padding: 1.75rem;
+    margin: 2.5rem 0; border: 1px solid #8b5cf630;
+    box-shadow: 0 4px 24px #8b5cf60d;
+  }
+  .takeaways h2 { border-bottom: none; margin-top: 0; padding-bottom: 0; }
+  .takeaways ul { list-style: none; padding-left: 0; }
+  .takeaways li { padding-left: 1.5rem; position: relative; margin-bottom: 0.75rem; }
+  .takeaways li::before {
+    content: '✓'; position: absolute; left: 0; color: var(--success); font-weight: 700;
+  }
+
+  .looking-ahead {
+    background: linear-gradient(135deg, #8b5cf610, #a78bfa10);
+    border-radius: 12px; padding: 1.5rem; margin: 2rem 0;
+    border: 1px solid #8b5cf620;
+  }
+
+  .references {
+    border-top: 2px solid #8b5cf630; margin-top: 3rem; padding-top: 1.5rem;
+  }
+  .references h2 { font-size: 1.2rem; margin-top: 0; border-bottom: none; }
+  .references p {
+    font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6;
+    padding-left: 2em; text-indent: -2em; margin-bottom: 0.5rem;
+  }
+  .references a { color: var(--accent-light); text-decoration: none; }
+  .references a:hover { text-decoration: underline; }
+
+  .section-divider {
+    height: 1px; border: none; margin: 2.5rem auto;
+    background: linear-gradient(90deg, transparent, #8b5cf640, transparent);
+  }
+
+  @media (max-width: 640px) {
+    .container { padding: 2rem 1rem; }
+    .chapter-title { font-size: 1.8rem; }
+    h2 { font-size: 1.35rem; }
+  }
+</style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <div class="container">
+    <header class="chapter-header">
+      <div class="chapter-label">Class 7</div>
+      <h1 class="chapter-title">Proving Your Identity — RRC Connection, NAS Registration, and the Security Handshake</h1>
+      <p class="chapter-subtitle">From anonymous radio arrival to authenticated, encrypted session — how the UE earns the network's trust</p>
+    </header>
+
+    <div class="hook-box">
+      <p>Imagine walking into a high-security government building. You pass through the front door — that's synchronization. You step up to the reception desk and say, "I'd like to speak to someone" — that's random access. But standing at the desk doesn't mean you're trusted. A guard checks your photo ID, calls a background-check service, confirms your clearance, and then — and only then — hands you a visitor badge and an encrypted radio. Only now can you roam freely and communicate securely.</p>
+      <p>Your UE is standing at that reception desk right now. It has completed the RACH procedure and received a basic radio connection from the gNB. But the core network has no idea who this device is, whether its subscription is valid, or whether the radio link is eavesdrop-safe. Everything that follows — identity verification, cryptographic authentication, and the activation of security on two separate layers — is the handshake that transforms an anonymous radio arrival into a fully trusted network participant.</p>
+    </div>
+
+    <h2>Where We Left Off: Msg3, Msg4, and the Birth of an RRC Connection</h2>
+
+    <p>In Chapter 6, you saw the four-step random access procedure culminate in Msg3 and Msg4. What we glossed over was the <em>content</em> of those messages. Msg3 doesn't just carry a preamble confirmation — it carries the <span class="key-term">RRC Setup Request</span>, the UE's first formal plea for a radio-level connection. Inside that request is a minimal identity: either a randomly generated number (if the UE has never connected before) or a resume identity (if it has a stored context). The gNB responds with Msg4, which contains the <span class="key-term">RRC Setup</span> message, configuring the first Signaling Radio Bearer (SRB1) (3GPP, 2018–2022).</p>
+
+    <p>Upon receiving RRC Setup, the UE transitions from <span class="key-term">RRC_IDLE</span> to <span class="key-term">RRC_CONNECTED</span>. It now has a radio bearer capable of carrying signaling — but nothing more. There is no encryption, no integrity protection, and the core network hasn't been contacted at all. The UE immediately constructs an <span class="key-term">RRC Setup Complete</span> message, and this is where two protocol worlds meet: embedded inside that RRC message is a NAS container — the <span class="key-term">Registration Request</span> destined for the core network's Access and Mobility Management Function (AMF). This piggyback design is elegant: the gNB doesn't need to understand NAS content; it simply relays the container upward (3GPP, 2018).</p>
+
+    <div class="callout">
+      <div class="callout-label">Think About It</div>
+      <p>Why doesn't the network encrypt the radio link <em>before</em> the UE sends its Registration Request? Think about the chicken-and-egg problem: encryption requires keys, keys require authentication, and authentication requires the core network to know who the UE is — which is exactly what the Registration Request initiates.</p>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>The RRC State Machine: Three States, Three Philosophies</h2>
+
+    <p>Before diving deeper into the registration procedure, let's anchor ourselves in the RRC state model that governs the UE's radio-level existence. In LTE, the UE lived in two states: RRC_IDLE and RRC_CONNECTED. 5G NR introduces a third state, <span class="key-term">RRC_INACTIVE</span>, that fundamentally changes how devices balance responsiveness against power consumption (Da Silva et al., 2016).</p>
+
+    <h3>RRC_IDLE: The Stranger</h3>
+
+    <p>In RRC_IDLE, the UE has no connection context with any gNB. The network doesn't track the UE at the cell level — only at the coarse granularity of a registration area (a group of cells). Mobility is entirely UE-driven: the UE performs cell reselection autonomously based on signal measurements. When data arrives for an idle UE, the network must page it across all cells in its registration area. To send data, the UE must perform the full connection establishment from scratch: random access, RRC Setup, NAS procedures, security activation. This is the highest-latency path back to active communication.</p>
+
+    <h3>RRC_CONNECTED: The Trusted Insider</h3>
+
+    <p>In RRC_CONNECTED, everything is active. The UE has dedicated radio resources, established security contexts for both the access stratum and the non-access stratum, and an active signaling connection through the gNB to the AMF. Mobility is network-controlled via handovers. Data can flow immediately. The cost: continuous radio monitoring consumes battery, and the network must maintain per-UE state at the cell level.</p>
+
+    <h3>RRC_INACTIVE: The Sleeping Partner</h3>
+
+    <p>RRC_INACTIVE is the innovation. When the network suspends a connected UE, both sides store the UE's context: security keys, bearer configuration, and core network connection state. The UE appears "idle" from a radio perspective — it performs autonomous cell reselection and can be paged — but when it needs to resume, it skips the full RRC Setup and NAS registration. Instead, it uses the <span class="key-term">RRC Resume</span> procedure, presenting a resume identity that lets the gNB (or a new gNB that retrieves the context) restore the connection in a fraction of the time (Hailu et al., 2019).</p>
+
+    <p>The performance implications are striking. Hailu et al. (2019) demonstrated that the RRC_INACTIVE state can reduce control-plane latency by up to 8× compared to transitioning from RRC_IDLE, while achieving 5× improvement in power efficiency and 3.5× reduction in signaling overhead. For IoT devices that transmit a few bytes of sensor data every few minutes, the difference between draining a battery in months versus years often comes down to whether the device uses RRC Resume or full connection establishment.</p>
+
+    <div class="callout">
+      <div class="callout-label">Think About It</div>
+      <p>Consider a smartwatch that checks for notifications every 30 seconds. If each check required a full RRC connection setup from IDLE (random access, RRC Setup, NAS authentication, security activation), the signaling cost would be enormous. How does RRC_INACTIVE change the calculus? What information must be preserved to make the resume fast?</p>
+    </div>
+
+    <div class="widget-container" id="rrc-state-widget">
+      <h3 style="margin-top:0; margin-bottom:0.75rem;">RRC State Machine Transition Simulator</h3>
+      <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:1rem;">Click on the available transitions (highlighted buttons) to move the UE through states. Observe message flows, latency, and preserved context.</p>
+      <div id="rrc-widget-area"><p style="color:var(--text-muted);">Loading widget...</p></div>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>NAS Registration: Introducing Yourself to the Core</h2>
+
+    <p>With the RRC connection established, the UE's Registration Request is relayed by the gNB to the AMF. This is the beginning of the <span class="key-term">Non-Access Stratum (NAS)</span> registration procedure — a protocol exchange that occurs logically between the UE and the core network, completely transparent to the gNB. The gNB is merely a relay; it wraps NAS messages inside RRC DL/UL Information Transfer containers without interpreting them (3GPP, 2018).</p>
+
+    <p>Understanding this layered architecture is perhaps the single most important insight for anyone analyzing 5G protocol traces. <span class="key-term">RRC (Access Stratum)</span> manages the radio connection between UE and gNB. <span class="key-term">NAS</span> manages identity, authentication, and session management between UE and AMF. They run in parallel, have separate security contexts, and are activated independently. Confusing the two is the most common source of misunderstanding in 5G protocol analysis.</p>
+
+    <h3>Step 1: Identity — Who Are You?</h3>
+
+    <p>The Registration Request includes the UE's identity. On first contact, this is the <span class="key-term">SUCI</span> (Subscription Concealed Identifier) — a privacy-preserving, encrypted form of the permanent SUPI (Subscription Permanent Identifier). The SUCI is encrypted using the home network's public key via Elliptic Curve Integrated Encryption Scheme (ECIES), so even an eavesdropper with access to the radio link cannot learn the subscriber's permanent identity (3GPP, 2018–2024). This is a major privacy improvement over 4G, where the IMSI was sometimes transmitted in cleartext.</p>
+
+    <p>The AMF may issue an Identity Request if it needs additional information, though with SUCI, the primary identity is already present. The AMF forwards the SUCI to the UDM (Unified Data Management), whose SIDF (Subscription Identifier De-concealing Function) decrypts it to recover the SUPI (Huang et al., 2021).</p>
+
+    <h3>Step 2: Authentication — Can You Prove It?</h3>
+
+    <p>Knowing a claimed identity is not enough; the network must verify it cryptographically. The AMF invokes the <span class="key-term">AUSF</span> (Authentication Server Function), which in turn contacts the UDM to retrieve authentication vectors. Two primary methods are defined (3GPP, 2018–2024):</p>
+
+    <ul>
+      <li><strong>5G-AKA</strong> (Authentication and Key Agreement): The evolved form of the AKA protocol used in 3G and 4G, enhanced with a home-network confirmation step that prevents certain roaming fraud attacks. The UDM generates a random challenge (RAND) and expected response (XRES*). The challenge travels to the UE, which uses its USIM's permanent key K to compute a response (RES*). If RES* matches XRES*, authentication succeeds.</li>
+      <li><strong>EAP-AKA'</strong>: An Extensible Authentication Protocol variant that provides the same cryptographic assurance but follows EAP framing, allowing integration with non-3GPP access networks such as Wi-Fi.</li>
+    </ul>
+
+    <p>A critical feature of 5G-AKA is <em>mutual authentication</em>: not only does the network verify the UE, but the UE also verifies the network by checking an authentication token (AUTN) against values derived from its permanent key. If the AUTN is invalid — suggesting a fake base station — the UE rejects the authentication (Huang et al., 2021).</p>
+
+    <h3>Step 3: NAS Security Activation</h3>
+
+    <p>Upon successful authentication, both sides have derived a shared key hierarchy. The AMF now issues a <span class="key-term">NAS Security Mode Command</span>, selecting specific ciphering and integrity-protection algorithms. The UE responds with NAS Security Mode Complete, and from this point forward, all NAS messages are integrity-protected and ciphered. This is the activation of <span class="key-term">NAS security</span> — the core-network layer of protection (3GPP, 2018–2024).</p>
+
+    <h3>Step 4: Registration Accept</h3>
+
+    <p>The AMF completes the registration by sending a <span class="key-term">Registration Accept</span> message containing the <span class="key-term">5G-GUTI</span> (5G Globally Unique Temporary Identifier) — a temporary identity the UE will use in future interactions to avoid exposing its permanent identity. The message also includes the list of allowed network slices, registration area information, and various timers (3GPP, 2018). The UE acknowledges with Registration Complete, and the NAS registration is finished.</p>
+
+    <hr class="section-divider">
+
+    <h2>AS Security: Protecting the Radio Link</h2>
+
+    <p>While NAS security protects messages between the UE and AMF, the radio link between UE and gNB remains unprotected until a separate procedure activates <span class="key-term">Access Stratum (AS) security</span>. The AMF derives a key called K<sub>gNB</sub> from K<sub>AMF</sub> and sends it to the gNB. The gNB then issues an <span class="key-term">RRC SecurityModeCommand</span>, specifying algorithms for RRC ciphering (K<sub>RRCenc</sub>), RRC integrity protection (K<sub>RRCint</sub>), and user-plane ciphering (K<sub>UPenc</sub>) (3GPP, 2018–2022).</p>
+
+    <p>The UE applies the corresponding keys and responds with RRC SecurityModeComplete — the first message that is itself integrity-protected and ciphered at the radio level. From this point on, all signaling and user data on the radio interface is cryptographically protected. Importantly, AS security and NAS security are independent: AS keys change during handovers (since K<sub>gNB</sub> is re-derived), while NAS keys persist as long as the UE remains registered with the same AMF.</p>
+
+    <blockquote>
+      <p>The key hierarchy flows downward: K (permanent, in USIM) → K<sub>AUSF</sub> → K<sub>SEAF</sub> → K<sub>AMF</sub> → K<sub>gNB</sub> → {K<sub>RRCenc</sub>, K<sub>RRCint</sub>, K<sub>UPenc</sub>, K<sub>UPint</sub>}. Each derivation step adds context (serving network name, access type) ensuring keys are bound to their intended purpose.</p>
+    </blockquote>
+
+    <p>Hu et al. (2019) performed formal verification of 5G NAS signaling security using the TAMARIN prover and identified vulnerabilities in the Security Mode Command procedure, including scenarios where an adversary could exploit unconditional UE trust of gNBs. Nie et al. (2022) later measured real-world deployments and found significant gaps between the 3GPP specification and actual operator implementations, including failures in initial NAS message protection and inconsistent algorithm selection. These findings underscore that protocol design and deployment are two different things — a lesson worth remembering throughout your career.</p>
+
+    <div class="callout">
+      <div class="callout-label">Think About It</div>
+      <p>If NAS security and AS security are independent, what happens during a handover to a new gNB? Which keys change and which stay the same? Why is this separation beneficial?</p>
+    </div>
+
+    <div class="widget-container" id="auth-security-widget">
+      <h3 style="margin-top:0; margin-bottom:0.75rem;">Authentication and Security Layer Visualizer</h3>
+      <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:1rem;">Step through each phase of authentication and security activation. Toggle between SA and NSA mode to see how the flows differ. Watch the security status and key hierarchy build up at each step.</p>
+      <div id="auth-widget-area"><p style="color:var(--text-muted);">Loading widget...</p></div>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>SA vs. NSA: Two Very Different Registration Stories</h2>
+
+    <p>Everything described above applies to <span class="key-term">Standalone (SA)</span> 5G, where the NR radio connects directly to the 5G Core (5GC). In <span class="key-term">Non-Standalone (NSA)</span> deployments — specifically EN-DC (E-UTRAN–NR Dual Connectivity) — the story is fundamentally different.</p>
+
+    <p>In NSA, the UE first connects to an LTE eNB (the master node) and performs a conventional 4G attach procedure: RRC connection to the eNB, NAS Attach Request to the MME, EPS-AKA authentication, and NAS/AS security activation — all within the EPC (Evolved Packet Core). The UE is now a fully authenticated LTE user. NR enters the picture only when the eNB decides to add a secondary node (SgNB) for additional throughput. This <span class="key-term">SgNB Addition</span> procedure is an X2/Xn-level exchange between the eNB and the gNB; the UE receives an RRC Reconfiguration adding NR carriers, but there is <em>no separate NAS registration with a 5GC</em>. The gNB in NSA never talks to an AMF — it talks to the eNB, which remains the signaling anchor (3GPP, 2018–2022).</p>
+
+    <p>The practical implication is stark: in NSA, NR provides raw radio throughput but not 5G Core features like network slicing, SUCI privacy, or 5G-AKA authentication. The security context is inherited from LTE. This is why many operators describe their NSA deployments as "5G speed with 4G brains." The full protocol richness we've discussed in this chapter — SUCI concealment, 5G-AKA mutual authentication, separate NAS and AS security activation with 5GC — is a Standalone-only experience.</p>
+
+    <hr class="section-divider">
+
+    <h2>RRC_INACTIVE in Practice: The Fast Lane Back</h2>
+
+    <p>Let's return to the RRC state model and examine how RRC_INACTIVE interacts with security. When the gNB suspends a UE (via RRC Release with suspend indication), it provides the UE with a <span class="key-term">resume identity</span> (I-RNTI) and stores the UE's AS security context. The AMF-to-gNB connection (NG interface) remains active, and the AMF keeps its NAS security context intact (3GPP, 2018–2022).</p>
+
+    <p>When the UE needs to transmit again, it initiates random access on the target cell and sends an <span class="key-term">RRC Resume Request</span> instead of an RRC Setup Request. The target gNB — which may be different from the original one — retrieves the stored context (from the anchor gNB if necessary), verifies the UE's identity using a short MAC-I (a truncated integrity check computed from the stored keys), and sends an <span class="key-term">RRC Resume</span> message. The UE is back in RRC_CONNECTED with its security context restored, without re-running authentication or NAS registration (Hailu et al., 2019).</p>
+
+    <p>The security implications are specified in 3GPP TS 33.501: upon resume, the AS security context may be refreshed (new K<sub>gNB</sub> derived from the next hop chaining count), but the NAS security context survives the suspension entirely. This layered independence — NAS keys surviving radio-level state transitions — is another manifestation of the AS/NAS separation principle (3GPP, 2018–2024).</p>
+
+    <p>Da Silva et al. (2016) originally motivated this design by analyzing IoT and machine-type communication patterns: devices that transmit small, infrequent payloads should not bear the signaling cost of full connection establishment each time. Their pre-standardization proposal envisioned a configurable inactive state where the network could tune the trade-off between context storage overhead and connection resumption speed — a vision that was largely realized in the final 3GPP specification.</p>
+
+    <hr class="section-divider">
+
+    <h2>Putting It All Together: The Complete Sequence</h2>
+
+    <p>Let's trace the full journey of a UE in SA mode from power-on through authenticated connection, assembling the pieces from this and previous chapters:</p>
+
+    <ol>
+      <li><strong>Synchronization</strong> (Chapters 3–4): PSS/SSS detection, MIB/SIB reading</li>
+      <li><strong>Random Access</strong> (Chapter 6): Msg1 preamble → Msg2 RAR → Msg3 (carrying RRC Setup Request) → Msg4 (carrying RRC Setup)</li>
+      <li><strong>RRC Connection</strong>: UE enters RRC_CONNECTED, sends RRC Setup Complete containing the NAS Registration Request</li>
+      <li><strong>NAS Identity/Authentication</strong>: AMF extracts SUCI, AUSF runs 5G-AKA, mutual authentication succeeds</li>
+      <li><strong>NAS Security Activation</strong>: NAS Security Mode Command/Complete — NAS messages now protected</li>
+      <li><strong>AS Security Activation</strong>: RRC SecurityModeCommand/Complete — radio link now protected</li>
+      <li><strong>Registration Accept</strong>: UE receives 5G-GUTI, allowed slices, and is fully registered</li>
+      <li><strong>Bearer Setup</strong>: PDU session and data radio bearers configured (Chapter 8 preview)</li>
+    </ol>
+
+    <p>Each step builds on the previous one. Security unfolds in layers: first the radio connection is created (unprotected), then NAS security wraps the core-network signaling, then AS security wraps the radio signaling. The design is intentional — you cannot secure what hasn't been established, and you cannot authenticate before you can communicate.</p>
+
+    <div class="takeaways">
+      <h2>Key Takeaways</h2>
+      <ul>
+        <li>The RRC Setup Request/Setup exchange (Msg3/Msg4 from RACH) creates a radio-level connection but provides no security or core network access — it's just the beginning.</li>
+        <li>5G NR defines three RRC states: IDLE (no context), INACTIVE (suspended context for fast resume), and CONNECTED (full active connection), with RRC_INACTIVE offering up to 8× latency reduction versus IDLE.</li>
+        <li>NAS (UE ↔ AMF) and AS/RRC (UE ↔ gNB) are separate protocol layers with independent security contexts — NAS keys survive handovers and RRC state transitions.</li>
+        <li>NAS Registration involves SUCI-based identity privacy, 5G-AKA or EAP-AKA' mutual authentication, NAS Security Mode Command, and 5G-GUTI assignment.</li>
+        <li>AS security is activated separately via RRC SecurityModeCommand, deriving radio-specific keys (K<sub>RRCenc</sub>, K<sub>UPenc</sub>) from K<sub>gNB</sub>.</li>
+        <li>In NSA (EN-DC), NAS registration occurs over LTE to the EPC/MME — NR is added as a secondary radio leg with no separate 5GC registration, forgoing 5G-native security features.</li>
+        <li>Real-world deployments don't always match specifications: formal analysis and measurement studies have revealed vulnerabilities and implementation gaps in 5G security procedures.</li>
+      </ul>
+    </div>
+
+    <div class="looking-ahead">
+      <h3>Looking Ahead</h3>
+      <p>The UE is now authenticated, encrypted, and registered — but it still can't send user data. In Chapter 8, we'll explore <strong>PDU Session Establishment</strong>: how the UE requests a data path through the core network, how the SMF and UPF allocate tunnel resources, and how Data Radio Bearers (DRBs) are configured on the air interface. The signaling-only connection we've built becomes a pipeline for actual packets.</p>
+    </div>
+
+    <div class="references">
+      <h2>References</h2>
+      <p>3rd Generation Partnership Project. (2018–2022). <em>TS 38.331: NR; Radio Resource Control (RRC); Protocol specification (Release 15/16/17)</em>. ETSI. <a href="https://www.etsi.org/deliver/etsi_ts/138300_138399/138331/16.01.00_60/ts_138331v160100p.pdf">https://www.etsi.org/deliver/etsi_ts/138300_138399/138331/16.01.00_60/ts_138331v160100p.pdf</a></p>
+      <p>3rd Generation Partnership Project. (2018–2024). <em>TS 33.501: Security architecture and procedures for 5G system (Release 15/16)</em>. ETSI. <a href="https://www.etsi.org/deliver/etsi_ts/133500_133599/133501/16.03.00_60/ts_133501v160300p.pdf">https://www.etsi.org/deliver/etsi_ts/133500_133599/133501/16.03.00_60/ts_133501v160300p.pdf</a></p>
+      <p>3rd Generation Partnership Project. (2018). <em>TS 23.502: Procedures for the 5G system (Stage 2) (Release 15)</em>. ETSI. <a href="https://www.etsi.org/deliver/etsi_ts/123500_123599/123502/15.03.00_60/ts_123502v150300p.pdf">https://www.etsi.org/deliver/etsi_ts/123500_123599/123502/15.03.00_60/ts_123502v150300p.pdf</a></p>
+      <p>Da Silva, I. L., Mildh, G., Säily, M., &amp; Hailu, S. (2016). A novel state model for 5G radio access networks. <em>2016 IEEE International Conference on Communications Workshops (ICC)</em>, 632–637. <a href="https://doi.org/10.1109/ICCW.2016.7503858">https://doi.org/10.1109/ICCW.2016.7503858</a></p>
+      <p>Hailu, S., Säily, M., &amp; Tirkkonen, O. (2019). RRC state handling for 5G. <em>IEEE Communications Magazine, 57</em>(1), 106–113. <a href="https://doi.org/10.1109/MCOM.2018.1700957">https://doi.org/10.1109/MCOM.2018.1700957</a></p>
+      <p>Hu, X., Liu, C., Liu, S., You, W., Li, Y., &amp; Zhao, Y. (2019). A systematic analysis method for 5G non-access stratum signalling security. <em>IEEE Access, 7</em>, 125424–125441. <a href="https://doi.org/10.1109/ACCESS.2019.2937997">https://doi.org/10.1109/ACCESS.2019.2937997</a></p>
+      <p>Huang, X., et al. (2021). Authentication mechanisms in the 5G system. <em>Journal of ICT Standardization, 9</em>(1), 1–34. River Publishers. <a href="https://journals.riverpublishers.com/index.php/JICTS/article/download/5707/5725/25323">https://journals.riverpublishers.com/index.php/JICTS/article/download/5707/5725/25323</a></p>
+      <p>Nie, S., Zhang, Y., Wan, T., Duan, H., &amp; Li, S. (2022). Measuring the deployment of 5G security enhancement. <em>Proceedings of the ACM Web Conference 2022</em>, 2484–2494. <a href="https://doi.org/10.1145/3507657.3528559">https://doi.org/10.1145/3507657.3528559</a></p>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById('progress-bar').style.width = pct + '%';
+    });
+  </script>
+
+  <!-- Widget 1: RRC State Machine Transition Simulator -->
+  <script>
+  (function() {
+    try {
+      var root = document.getElementById('rrc-widget-area');
+      if (!root) return;
+
+      var state = 'IDLE';
+      var transitionCount = 0;
+      var history = [];
+
+      var stateInfo = {
+        'IDLE': {
+          color: '#ef4444',
+          preserved: ['Cell reselection info (SIBs)', 'PLMN selection config'],
+          notPreserved: ['UE context', 'Security keys', 'Bearer config', 'C-RNTI', 'gNB association'],
+          desc: 'No connection context. UE-based mobility. Full setup required to communicate.'
+        },
+        'INACTIVE': {
+          color: '#f59e0b',
+          preserved: ['UE AS context (suspended)', 'Security keys (AS + NAS)', 'Bearer configuration', 'AMF/UPF connection (core side)', 'I-RNTI (resume ID)'],
+          notPreserved: ['Active radio resources', 'Network-controlled mobility'],
+          desc: 'Suspended context stored. Fast resume via RRC Resume. UE-based mobility with RAN notifications.'
+        },
+        'CONNECTED': {
+          color: '#22c55e',
+          preserved: ['Active UE context', 'Security keys (AS + NAS)', 'Active bearers (SRBs + DRBs)', 'C-RNTI', 'Full gNB association', 'Network-controlled handovers'],
+          notPreserved: [],
+          desc: 'Fully active. Data flows immediately. Network-controlled mobility via handovers.'
+        }
+      };
+
+      var transitions = {
+        'IDLE': [
+          { label: 'Connection Establishment', target: 'CONNECTED', latency: '~50–80 ms', messages: ['RRC Setup Request (Msg3)', 'RRC Setup (Msg4)', 'RRC Setup Complete + NAS Registration'], full: true }
+        ],
+        'CONNECTED': [
+          { label: 'RRC Release → IDLE', target: 'IDLE', latency: '~5 ms', messages: ['RRC Release'] },
+          { label: 'RRC Suspend → INACTIVE', target: 'INACTIVE', latency: '~5 ms', messages: ['RRC Release (with suspend config + I-RNTI)'] },
+          { label: 'Data Transfer (stay)', target: 'CONNECTED', latency: '0 ms', messages: ['UL/DL data on DRBs (already active)'] }
+        ],
+        'INACTIVE': [
+          { label: 'RRC Resume → CONNECTED', target: 'CONNECTED', latency: '~10–15 ms', messages: ['RRC Resume Request (with I-RNTI + short MAC-I)', 'RRC Resume (context restored)','RRC Resume Complete'], full: false },
+          { label: 'RRC Release → IDLE', target: 'IDLE', latency: 'N/A (context discarded)', messages: ['Context expiry / explicit release'] }
+        ]
+      };
+
+      function render() {
+        var avail = transitions[state] || [];
+        var si = stateInfo[state];
+
+        var html = '';
+        // State diagram
+        html += '<div style="display:flex; justify-content:center; gap:1rem; flex-wrap:wrap; margin-bottom:1.25rem;">';
+        ['IDLE', 'INACTIVE', 'CONNECTED'].forEach(function(s) {
+          var isCurrent = s === state;
+          var sc = stateInfo[s].color;
+          html += '<div style="text-align:center; padding:0.75rem 1.25rem; border-radius:10px; border:2px solid ' + (isCurrent ? sc : 'var(--elevated)') + '; background:' + (isCurrent ? sc + '20' : 'var(--elevated)') + '; min-width:130px; transition: all 0.3s;">';
+          html += '<div style="font-size:0.7rem; text-transform:uppercase; letter-spacing:0.1em; color:' + (isCurrent ? sc : 'var(--text-muted)') + '; margin-bottom:0.25rem;">RRC</div>';
+          html += '<div style="font-weight:700; font-size:1rem; color:' + (isCurrent ? sc : 'var(--text-muted)') + ';">' + s + '</div>';
+          if (isCurrent) html += '<div style="font-size:0.65rem; margin-top:0.25rem; color:var(--text-secondary);">● Current</div>';
+          html += '</div>';
+        });
+        html += '</div>';
+
+        // State description
+        html += '<div style="background:var(--elevated); border-radius:8px; padding:1rem; margin-bottom:1rem;">';
+        html += '<div style="font-weight:600; color:' + si.color + '; margin-bottom:0.35rem; font-size:0.95rem;">RRC_' + state + '</div>';
+        html += '<div style="color:var(--text-secondary); font-size:0.85rem; margin-bottom:0.75rem;">' + si.desc + '</div>';
+        html += '<div style="display:flex; gap:1rem; flex-wrap:wrap;">';
+        html += '<div style="flex:1; min-width:180px;"><div style="font-size:0.75rem; color:var(--success); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.3rem;">✓ Preserved</div>';
+        if (si.preserved.length) {
+          si.preserved.forEach(function(p) { html += '<div style="font-size:0.8rem; color:var(--text-secondary); padding:1px 0;">• ' + p + '</div>'; });
+        } else {
+          html += '<div style="font-size:0.8rem; color:var(--text-muted);">Everything active</div>';
+        }
+        html += '</div>';
+        html += '<div style="flex:1; min-width:180px;"><div style="font-size:0.75rem; color:var(--warm); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.3rem;">✗ Not Available</div>';
+        if (si.notPreserved.length) {
+          si.notPreserved.forEach(function(p) { html += '<div style="font-size:0.8rem; color:var(--text-secondary); padding:1px 0;">• ' + p + '</div>'; });
+        } else {
+          html += '<div style="font-size:0.8rem; color:var(--text-muted);">—</div>';
+        }
+        html += '</div></div></div>';
+
+        // Transition buttons
+        html += '<div style="margin-bottom:1rem;"><label style="font-size:0.8rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--accent);">Available Transitions</label>';
+        html += '<div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.4rem;">';
+        avail.forEach(function(t, i) {
+          html += '<button onclick="window._rrcDoTransition(' + i + ')" style="font-size:0.8rem; padding:0.45rem 0.85rem;">' + t.label + ' → ' + t.target + '</button>';
+        });
+        html += '</div></div>';
+
+        // Last transition message flow
+        if (history.length > 0) {
+          var last = history[history.length - 1];
+          html += '<div style="background:var(--elevated); border-radius:8px; padding:1rem; margin-bottom:0.75rem;">';
+          html += '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">';
+          html += '<span style="font-size:0.8rem; color:var(--accent); font-weight:600;">Last Transition: ' + last.from + ' → ' + last.to + '</span>';
+          html += '<span style="font-size:0.8rem; color:var(--warm); font-weight:600;">⏱ Latency: ' + last.latency + '</span>';
+          html += '</div>';
+          last.messages.forEach(function(m, mi) {
+            var dir = mi % 2 === 0 ? '→' : '←';
+            html += '<div style="font-size:0.82rem; color:var(--text-secondary); padding:3px 0; padding-left:' + (mi * 8) + 'px;">' + (mi + 1) + '. ' + m + '</div>';
+          });
+          if (last.from === 'IDLE' && last.to === 'CONNECTED') {
+            html += '<div style="margin-top:0.5rem; font-size:0.78rem; color:var(--text-muted); font-style:italic;">Full setup: 3 RRC messages + NAS registration + authentication + security activation required.</div>';
+          }
+          if (last.from === 'INACTIVE' && last.to === 'CONNECTED') {
+            html += '<div style="margin-top:0.5rem; font-size:0.78rem; color:var(--success); font-style:italic;">Fast resume: Only 3 RRC messages, no NAS re-registration needed. Context restored from suspension. ~5–8× faster than from IDLE!</div>';
+          }
+          html += '</div>';
+        }
+
+        // Transition counter
+        html += '<div style="font-size:0.8rem; color:var(--text-muted);">Total transitions: ' + transitionCount + '</div>';
+
+        root.innerHTML = html;
+      }
+
+      window._rrcDoTransition = function(idx) {
+        var avail = transitions[state];
+        if (!avail || !avail[idx]) return;
+        var t = avail[idx];
+        var from = state;
+        state = t.target;
+        transitionCount++;
+        history.push({ from: from, to: t.target, latency: t.latency, messages: t.messages, full: t.full });
+        if (history.length > 5) history.shift();
+        render();
+      };
+
+      render();
+    } catch(e) {
+      var fb = document.getElementById('rrc-widget-area');
+      if (fb) fb.innerHTML = '<p style="color:var(--text-muted);">Widget failed to load. The RRC state machine has three states: IDLE (no context), INACTIVE (suspended context for fast resume), and CONNECTED (fully active). Transitions between INACTIVE→CONNECTED are significantly faster than IDLE→CONNECTED because stored context eliminates the need for full registration.</p>';
+    }
+  })();
+  </script>
+
+  <!-- Widget 2: Authentication and Security Layer Visualizer -->
+  <script>
+  (function() {
+    try {
+      var root = document.getElementById('auth-widget-area');
+      if (!root) return;
+
+      var mode = 'SA';
+      var phase = 0;
+
+      var saPhases = [
+        {
+          name: 'Initial State',
+          color: 'var(--text-muted)',
+          messages: [],
+          security: { nasInt: false, nasCiph: false, asInt: false, asCiph: false },
+          keys: ['K (in USIM)'],
+          desc: 'UE has completed RACH. RRC connection not yet established. No security active.'
+        },
+        {
+          name: 'Phase 1: RRC Setup',
+          color: '#3b82f6',
+          messages: [
+            { from: 'UE', to: 'gNB', label: 'RRC Setup Request (Msg3)' },
+            { from: 'gNB', to: 'UE', label: 'RRC Setup (Msg4)' },
+            { from: 'UE', to: 'gNB', label: 'RRC Setup Complete [contains NAS PDU]' }
+          ],
+          security: { nasInt: false, nasCiph: false, asInt: false, asCiph: false },
+          keys: ['K (in USIM)'],
+          desc: 'SRB1 established. UE enters RRC_CONNECTED. NAS Registration Request embedded in RRC Setup Complete is forwarded to AMF. No security yet — all messages in cleartext.'
+        },
+        {
+          name: 'Phase 2: NAS Identity',
+          color: '#eab308',
+          messages: [
+            { from: 'UE', to: 'AMF', label: 'Registration Request (SUCI, requested NSSAI)' },
+            { from: 'AMF', to: 'UE', label: 'Identity Request (optional)' },
+            { from: 'UE', to: 'AMF', label: 'Identity Response (SUCI)' }
+          ],
+          security: { nasInt: false, nasCiph: false, asInt: false, asCiph: false },
+          keys: ['K (in USIM)', 'SUCI → UDM SIDF → SUPI'],
+          desc: 'AMF receives the SUCI (encrypted SUPI). UDM de-conceals it using ECIES. The subscriber identity is now known to the home network, but nothing is secured yet.'
+        },
+        {
+          name: 'Phase 3: 5G-AKA Authentication',
+          color: '#ef4444',
+          messages: [
+            { from: 'AMF', to: 'UE', label: 'Authentication Request (RAND, AUTN, ngKSI)' },
+            { from: 'UE', to: 'AMF', label: 'Authentication Response (RES*)' },
+            { from: 'AMF', to: 'AMF', label: 'AUSF/UDM verify RES* = XRES*' }
+          ],
+          security: { nasInt: false, nasCiph: false, asInt: false, asCiph: false },
+          keys: ['K → K_AUSF', 'K_AUSF → K_SEAF', 'K_SEAF → K_AMF'],
+          desc: 'Mutual authentication: network verifies UE (RES* match), UE verifies network (AUTN validation). Anchor keys K_AUSF, K_SEAF, and K_AMF are derived. Authentication succeeds, but security algorithms not yet activated.'
+        },
+        {
+          name: 'Phase 4: NAS Security Activation',
+          color: '#f97316',
+          messages: [
+            { from: 'AMF', to: 'UE', label: 'NAS Security Mode Command (algorithms, ngKSI)' },
+            { from: 'UE', to: 'AMF', label: 'NAS Security Mode Complete ● integrity + ciphered' }
+          ],
+          security: { nasInt: true, nasCiph: true, asInt: false, asCiph: false },
+          keys: ['K_AMF → K_NASint', 'K_AMF → K_NASenc'],
+          desc: 'NAS integrity and ciphering activated. All subsequent NAS messages between UE and AMF are protected. Radio link (AS) is still unprotected.'
+        },
+        {
+          name: 'Phase 5: AS Security Activation',
+          color: '#22c55e',
+          messages: [
+            { from: 'gNB', to: 'UE', label: 'RRC SecurityModeCommand (algorithms)' },
+            { from: 'UE', to: 'gNB', label: 'RRC SecurityModeComplete ● integrity + ciphered' }
+          ],
+          security: { nasInt: true, nasCiph: true, asInt: true, asCiph: true },
+          keys: ['K_AMF → K_gNB', 'K_gNB → K_RRCint', 'K_gNB → K_RRCenc', 'K_gNB → K_UPenc'],
+          desc: 'AS integrity and ciphering activated on the radio link. Both the signaling (RRC) and user-plane are now cryptographically protected. The gNB derived K_gNB from AMF-provided material.'
+        },
+        {
+          name: 'Phase 6: Registration Accept',
+          color: '#3b82f6',
+          messages: [
+            { from: 'AMF', to: 'UE', label: 'Registration Accept (5G-GUTI, allowed NSSAI, TAI list)' },
+            { from: 'UE', to: 'AMF', label: 'Registration Complete' }
+          ],
+          security: { nasInt: true, nasCiph: true, asInt: true, asCiph: true },
+          keys: ['All keys active', '5G-GUTI assigned (temporary identity)'],
+          desc: 'Registration complete. UE receives 5G-GUTI for future identification. All layers fully secured. UE is now a trusted, authenticated participant in the 5G system.'
+        }
+      ];
+
+      var nsaPhases = [
+        {
+          name: 'Initial State (NSA)',
+          color: 'var(--text-muted)',
+          messages: [],
+          security: { nasInt: false, nasCiph: false, asInt: false, asCiph: false },
+          keys: ['K (in USIM)'],
+          desc: 'UE targets LTE eNB (master node). NR is not yet involved.'
+        },
+        {
+          name: 'Phase 1: LTE RRC + EPC Attach',
+          color: '#3b82f6',
+          messages: [
+            { from: 'UE', to: 'eNB', label: 'LTE RRC Connection Setup' },
+            { from: 'UE', to: 'MME', label: 'NAS Attach Request (IMSI/GUTI)' },
+            { from: 'MME', to: 'UE', label: 'EPS-AKA Authentication' },
+            { from: 'MME', to: 'UE', label: 'NAS Security Mode Command (EPC)' },
+            { from: 'eNB', to: 'UE', label: 'AS Security Mode Command (LTE)' },
+            { from: 'MME', to: 'UE', label: 'Attach Accept (GUTI)' }
+          ],
+          security: { nasInt: true, nasCiph: true, asInt: true, asCiph: true },
+          keys: ['K → K_ASME (EPC)', 'K_ASME → K_NASint/enc', 'K_ASME → K_eNB → K_RRC/UP'],
+          desc: 'Complete LTE attach with EPC. Uses EPS-AKA (not 5G-AKA). NAS goes to MME (not AMF). No 5GC involved. IMSI may be exposed (no SUCI). All security activated over LTE.'
+        },
+        {
+          name: 'Phase 2: SgNB Addition (Adding NR)',
+          color: '#f97316',
+          messages: [
+            { from: 'eNB', to: 'gNB', label: 'SgNB Addition Request (via X2/Xn)' },
+            { from: 'gNB', to: 'eNB', label: 'SgNB Addition Acknowledge (NR config)' },
+            { from: 'eNB', to: 'UE', label: 'RRC Reconfiguration (add NR SCG)' },
+            { from: 'UE', to: 'gNB', label: 'Random access on NR cell' },
+            { from: 'UE', to: 'eNB', label: 'RRC Reconfiguration Complete' }
+          ],
+          security: { nasInt: true, nasCiph: true, asInt: true, asCiph: true },
+          keys: ['S-K_gNB derived from K_eNB', 'S-K_gNB → NR K_RRC/UP keys', 'NAS keys: unchanged (EPC)'],
+          desc: 'NR leg added for throughput only. No NAS registration with 5GC occurs. gNB gets security keys derived from LTE master key. NAS remains anchored at MME/EPC. No SUCI, no 5G-AKA, no network slicing.'
+        }
+      ];
+
+      function getPhases() { return mode === 'SA' ? saPhases : nsaPhases; }
+
+      function render() {
+        var phases = getPhases();
+        var p = phases[phase];
+        var maxPhase = phases.length - 1;
+
+        var html = '';
+
+        // Mode toggle
+        html += '<div style="display:flex; gap:0.5rem; margin-bottom:1.25rem;">';
+        html += '<button onclick="window._authSetMode(\'SA\')" style="' + (mode === 'SA' ? 'opacity:1;' : 'opacity:0.45;') + '">SA Mode (5GC)</button>';
+        html += '<button onclick="window._authSetMode(\'NSA\')" style="' + (mode === 'NSA' ? 'opacity:1;' : 'opacity:0.45;') + '">NSA Mode (EN-DC)</button>';
+        html += '</div>';
+
+        // Phase indicator
+        html += '<div style="display:flex; gap:4px; margin-bottom:1rem; flex-wrap:wrap;">';
+        for (var i = 0; i < phases.length; i++) {
+          var active = i <= phase;
+          html += '<div style="flex:1; min-width:20px; height:6px; border-radius:3px; background:' + (active ? phases[i].color : 'var(--elevated)') + '; transition:background 0.3s;"></div>';
+        }
+        html += '</div>';
+
+        // Phase title
+        html += '<div style="font-weight:700; color:' + p.color + '; font-size:1.05rem; margin-bottom:0.75rem;">' + p.name + '</div>';
+
+        // Message sequence
+        if (p.messages.length > 0) {
+          var cols = mode === 'SA' ? ['UE', 'gNB', 'AMF'] : ['UE', 'eNB', (phase >= 2 ? 'gNB' : 'MME')];
+          html += '<div style="background:var(--elevated); border-radius:8px; padding:1rem; margin-bottom:1rem; overflow-x:auto;">';
+          // Column headers
+          html += '<div style="display:flex; justify-content:space-between; margin-bottom:0.75rem; min-width:300px;">';
+          cols.forEach(function(c) {
+            html += '<div style="text-align:center; font-size:0.8rem; font-weight:700; color:var(--accent-light); flex:1;">' + c + '</div>';
+          });
+          html += '</div>';
+          // Messages
+          p.messages.forEach(function(m, mi) {
+            var colMap = {};
+            cols.forEach(function(c, ci) { colMap[c] = ci; });
+            var fromIdx = colMap[m.from] !== undefined ? colMap[m.from] : 0;
+            var toIdx = colMap[m.to] !== undefined ? colMap[m.to] : 2;
+            var leftPct, widthPct, arrow;
+            if (fromIdx < toIdx) {
+              leftPct = (fromIdx / (cols.length - 1)) * 100;
+              widthPct = ((toIdx - fromIdx) / (cols.length - 1)) * 100;
+              arrow = '→';
+            } else if (fromIdx > toIdx) {
+              leftPct = (toIdx / (cols.length - 1)) * 100;
+              widthPct = ((fromIdx - toIdx) / (cols.length - 1)) * 100;
+              arrow = '←';
+            } else {
+              leftPct = (fromIdx / (cols.length - 1)) * 100;
+              widthPct = 10;
+              arrow = '↻';
+            }
+            html += '<div style="position:relative; min-width:300px; height:28px; margin-bottom:4px;">';
+            html += '<div style="position:absolute; left:' + leftPct + '%; width:' + widthPct + '%; top:12px; height:2px; background:' + p.color + '; border-radius:1px;"></div>';
+            var labelLeft = Math.min(fromIdx, toIdx) / (cols.length - 1) * 100;
+            html += '<div style="position:absolute; left:' + labelLeft + '%; width:' + widthPct + '%; text-align:center; font-size:0.72rem; color:var(--text-secondary); top:0; white-space:nowrap; overflow:visible;">' + arrow + ' ' + m.label + '</div>';
+            html += '</div>';
+          });
+          html += '</div>';
+        }
+
+        // Description
+        html += '<div style="color:var(--text-secondary); font-size:0.88rem; margin-bottom:1rem; line-height:1.6;">' + p.desc + '</div>';
+
+        // Security status panel
+        html += '<div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-bottom:1rem;">';
+        var secItems = [
+          { label: 'NAS Integrity', active: p.security.nasInt },
+          { label: 'NAS Ciphering', active: p.security.nasCiph },
+          { label: 'AS Integrity', active: p.security.asInt },
+          { label: 'AS Ciphering', active: p.security.asCiph }
+        ];
+        secItems.forEach(function(s) {
+          html += '<div style="flex:1; min-width:100px; text-align:center; padding:0.5rem; border-radius:6px; background:' + (s.active ? '#22c55e18' : 'var(--elevated)') + '; border:1px solid ' + (s.active ? '#22c55e40' : 'transparent') + ';">';
+          html += '<div style="font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em; color:' + (s.active ? 'var(--success)' : 'var(--text-muted)') + '; margin-bottom:2px;">' + (s.active ? '🔒' : '🔓') + ' ' + s.label + '</div>';
+          html += '<div style="font-size:0.75rem; font-weight:600; color:' + (s.active ? 'var(--success)' : 'var(--text-muted)') + ';">' + (s.active ? 'ACTIVE' : 'INACTIVE') + '</div>';
+          html += '</div>';
+        });
+        html += '</div>';
+
+        // Key hierarchy
+        html += '<div style="background:var(--elevated); border-radius:8px; padding:0.75rem 1rem; margin-bottom:1rem;">';
+        html += '<div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--accent); margin-bottom:0.4rem;">🔑 Key Hierarchy</div>';
+        p.keys.forEach(function(k) {
+          html += '<div style="font-size:0.8rem; color:var(--text-secondary); padding:2px 0; font-family:monospace;">' + k + '</div>';
+        });
+        html += '</div>';
+
+        // Navigation
+        html += '<div style="display:flex; gap:0.5rem; justify-content:space-between; align-items:center;">';
+        html += '<button onclick="window._authPrev()" ' + (phase === 0 ? 'style="opacity:0.3; pointer-events:none;"' : '') + '>← Previous</button>';
+        html += '<span style="font-size:0.8rem; color:var(--text-muted);">Step ' + (phase + 1) + ' of ' + (maxPhase + 1) + '</span>';
+        html += '<button onclick="window._authNext()" ' + (phase >= maxPhase ? 'style="opacity:0.3; pointer-events:none;"' : '') + '>Next Phase →</button>';
+        html += '</div>';
+
+        root.innerHTML = html;
+      }
+
+      window._authSetMode = function(m) {
+        mode = m;
+        phase = 0;
+        render();
+      };
+      window._authPrev = function() {
+        if (phase > 0) { phase--; render(); }
+      };
+      window._authNext = function() {
+        var phases = getPhases();
+        if (phase < phases.length - 1) { phase++; render(); }
+      };
+
+      render();
+    } catch(e) {
+      var fb = document.getElementById('auth-widget-area');
+      if (fb) fb.innerHTML = '<p style="color:var(--text-muted);">Widget failed to load. In SA mode, authentication follows six phases: RRC Setup, NAS Identity (SUCI), 5G-AKA Authentication, NAS Security Activation, AS Security Activation, and Registration Accept. In NSA mode, LTE handles the full attach with the EPC first, then NR is added purely as a secondary radio leg with no 5GC involvement.</p>';
+    }
+  })();
+  </script>
+</body>
+</html>
